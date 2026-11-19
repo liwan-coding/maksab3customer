@@ -171,17 +171,19 @@ Device: Galaxy S25 Ultra, Android 16, 120 Hz, profile mode (size: release).
 | Android cold start `am start -W` TotalTime (avg of 3) | 508 ms (513 / 493 / 517) | 518 ms (534 / 518 / 501) — no change, within noise | | |
 | Flutter time to first frame (`--trace-startup`) | 170 ms (raster 239 ms) | **99 ms (raster 157 ms)** | | |
 | `main()` → MainScreen mounted (benchmark, warm process) | 205 ms ¹ | 205 ms ¹ | | |
-| Home scroll **down** — jank % @120 Hz (12 flings, 2332 frames) | 0.51 % (12) | 0.47 % (11) | | |
-| Home scroll down — avg / p99 / worst build | 0.70 / 2.38 / 10.7 ms | 0.74 / 2.33 / 9.3 ms | | |
-| Home scroll down — avg / p99 / worst raster | 1.86 / 5.33 / 23.2 ms | 1.75 / 5.17 / 24.1 ms | | |
-| Home scroll **up** — jank % @120 Hz (6 flings, 840 frames) | **4.52 % (38; 34 build-bound)** | **1.19 % (11; 7 build-bound)** | | |
-| Home scroll up — avg / p99 / worst build | 2.06 / 10.6 / 13.9 ms | 1.28 / 6.37 / 14.8 ms | | |
-| Home scroll up — avg / p99 / worst raster | 1.83 / 4.98 / 27.1 ms | 1.81 / 5.12 / 22.2 ms | | |
+| Home scroll **down** — jank % @120 Hz (12 flings, 2332 frames) | 0.51 % (12) | 0.47 % (11) | 0.64 % (15) — noise | | |
+| Home scroll down — avg / p99 / worst build | 0.70 / 2.38 / 10.7 ms | 0.74 / 2.33 / 9.3 ms | 0.77 / 2.27 / 9.9 ms | | |
+| Home scroll down — avg / p99 / worst raster | 1.86 / 5.33 / 23.2 ms | 1.75 / 5.17 / 24.1 ms | 2.07 / 5.30 / 27.2 ms | | |
+| Home scroll **up** — jank % @120 Hz (6 flings, 840 frames) | **4.52 % (38; 34 build-bound)** | **1.19 % (11; 7 build-bound)** | 1.18 % (11; 6 build-bound) | | |
+| Home scroll up — avg / p99 / worst build | 2.06 / 10.6 / 13.9 ms | 1.28 / 6.37 / 14.8 ms | 1.31 / 5.64 / 14.9 ms | | |
+| Home scroll up — avg / p99 / worst raster | 1.83 / 4.98 / 27.1 ms | 1.81 / 5.12 / 22.2 ms | 2.00 / 5.13 / 20.2 ms | | |
 | Search results scroll (3 pages) | not yet measured | | | |
 | Store screen scroll | not yet measured | | | |
 | Release APK, arm64 | 33.2 MB (flutter_assets 13 MB, native 13 MB, dex 3 MB; Dart AOT 17 MB decompressed) | 49.9 MB file — native libs now stored uncompressed (extractNativeLibs off); not comparable, measure Play download size via AAB instead | | |
 
 ¹ Measures when MainScreen first mounts (start of the 700 ms transition), not when content is loaded — treat as a lower bound.
+
+**After P2:** home numbers flat (Phase 2 targeted paths this benchmark barely exercises: deep explore pagination, search, store screen, idle frames). Remaining visible stutter is ~16 raster frames at 17–27 ms per run → next: timeline trace to attribute them (image decode/upload vs layers).
 
 **Baseline observations**
 - Scroll-up jank is **build-bound** (widget rebuilds), not raster — consistent with search pin/unpin `setState` rebuilding all module screens (2.4) and whole-app rebuilds (1.1).
@@ -192,6 +194,7 @@ Device: Galaxy S25 Ultra, Android 16, 120 Hz, profile mode (size: release).
 ## Log
 
 - 2026-11-19 — Audit completed, plan created.
+- 2026-11-20 — After-P2 home benchmark recorded (flat). User-reported lag was on a **debug** build (kernel_blob.bin, JIT); profile build installed for hands-on check.
 - 2026-11-20 — Phase 2 code mostly done (see notes); device numbers pending — benchmark run uninstalled the app (fixed: `--keep-app-running`), app needs onboarding again.
 - 2026-11-20 — Phase 1 done except 1.7 owner items (keystore, Flutter stable). After-P1 numbers recorded (single run each; S25 Ultra).
 - 2026-11-19 — Phase 0 Android baseline recorded (S25 Ultra). Added `integration_test/perf_home_scroll_test.dart` + `test_driver/perf_driver.dart`.
