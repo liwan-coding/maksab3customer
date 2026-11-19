@@ -1,28 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:sixam_mart/util/app_constants.dart';
+import 'package:sixam_mart/theme/app_theme_builder.dart';
+import 'package:sixam_mart/theme/brand/active_brand.dart';
 
-ThemeData light({Color color = const Color(0xFF039D55)}) => ThemeData(
-  fontFamily: AppConstants.fontFamily,
-  primaryColor: color,
-  secondaryHeaderColor: const Color(0xFF1ED7AA),
-  disabledColor: const Color(0xFF9F9F9F),
+/// Light theme for the active brand. [color] overrides the brand primary.
+ThemeData light({Color? color}) => buildAppTheme(
+  fontFamily: ActiveBrand.fontFamily,
+  palette: ActiveBrand.light,
   brightness: Brightness.light,
-  hintColor: const Color(0xFF9F9F9F),
-  cardColor: Colors.white,
-  shadowColor: Colors.black.withValues(alpha: 0.03),
-  textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(foregroundColor: color)),
-  colorScheme: ColorScheme.light(primary: color, secondary: color).copyWith(
-      surface: const Color(0xFFF5F5F5)).copyWith(error: const Color(0xFFE84D4F),
-      surfaceBright: const Color(0xFFEFEFEF)),
-  popupMenuTheme: const PopupMenuThemeData(color: Colors.white, surfaceTintColor: Colors.white),
-  dialogTheme: const DialogThemeData(surfaceTintColor: Colors.white),
-  floatingActionButtonTheme: FloatingActionButtonThemeData(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(500))),
-  bottomAppBarTheme: const BottomAppBarThemeData(
-    surfaceTintColor: Colors.white, height: 60,
-    padding: EdgeInsets.symmetric(vertical: 5),
-  ),
-  dividerTheme: const DividerThemeData(thickness: 0.2, color: Color(0xFFA0A4A8)),
-  tabBarTheme: const TabBarThemeData(dividerColor: Colors.transparent),
+  primaryOverride: color,
 );
 
 const Map<String, Color> buttonBackgroundColorMap ={

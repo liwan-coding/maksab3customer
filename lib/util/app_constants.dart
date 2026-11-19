@@ -1,13 +1,14 @@
 import 'package:get/get.dart';
+import 'package:sixam_mart/theme/brand/active_brand.dart';
 import 'package:sixam_mart/common/models/choose_us_model.dart';
 import 'package:sixam_mart/features/language/domain/models/language_model.dart';
 import 'package:sixam_mart/util/images.dart';
 
 class AppConstants {
-  static const String appName = '6amMart';
+  static const String appName = ActiveBrand.appName;
   static const double appVersion = 4.2; ///Flutter sdk 3.47.5
 
-  static const String fontFamily = 'DMSans';
+  static const String fontFamily = ActiveBrand.fontFamily;
   static const bool payInWevView = false;
   static const int balanceInputLen = 10;
   static const String webHostedUrl = 'https://6ammart-react.6amtech.com';

@@ -1,5 +1,7 @@
+import 'package:sixam_mart/theme/brand/active_brand.dart';
+
 class Images {
-  static const String logo = 'assets/image/logo.png';
+  static const String logo = ActiveBrand.logoAsset;
   static const String placeholder = 'assets/image/placeholder.jpg';
   static const String notificationPlaceholder = 'assets/image/notification_placeholder.jpg';
   static const String arabic = 'assets/image/arabic.jpg';

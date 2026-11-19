@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:sixam_mart/theme/brand/active_brand.dart';
 
 class Dimensions {
   /// 8
@@ -33,16 +34,16 @@ class Dimensions {
   /// 35.0
   static const double paddingSizeExtraOverLarge = 35.0;
 
-  /// 5.0
-  static const double radiusSmall = 5.0;
-  /// 8.0
-  static const double radiusMedium = 8.0;
-  /// 10.0
-  static const double radiusDefault = 10.0;
-  /// 15.0
-  static const double radiusLarge = 15.0;
-  /// 20.0
-  static const double radiusExtraLarge = 20.0;
+  /// 5 classic, 6 Maksab
+  static const double radiusSmall = ActiveBrand.radiusSmall;
+  /// 8 classic, 10 Maksab
+  static const double radiusMedium = ActiveBrand.radiusMedium;
+  /// 10 classic, 12 Maksab
+  static const double radiusDefault = ActiveBrand.radiusDefault;
+  /// 15 classic, 16 Maksab
+  static const double radiusLarge = ActiveBrand.radiusLarge;
+  /// 20 classic, 24 Maksab
+  static const double radiusExtraLarge = ActiveBrand.radiusExtraLarge;
 
   static const double webMaxWidth = 1170;
   static const int messageInputLength = 1000;
