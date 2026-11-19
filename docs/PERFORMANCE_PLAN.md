@@ -11,12 +11,24 @@ Status legend: `[ ]` todo · `[~]` in progress · `[x]` done · `[-]` dropped (s
 
 ## Phase 0 — Baseline (do first, ~1h)
 
-- [ ] Run `flutter run --profile` on a mid-range Android device + an iPhone; record in DevTools:
-  - cold start → first frame, and splash → interactive home (stopwatch / timeline)
-  - home scroll (explore stores, 3+ pages loaded): avg/worst UI & raster frame times, jank %
-  - store screen scroll, search results scroll (3+ pages)
-  - release APK size (`flutter build apk --release --analyze-size`)
-- [ ] Paste numbers in the **Results** table at the bottom.
+- [x] Android baseline on Galaxy S25 Ultra (SM-S938B, Android 16, 120 Hz) — 2026-11-19. Flagship: understates jank vs mid-range; use for before/after only.
+- [ ] Repeat on a mid-range Android device + an iPhone.
+- [ ] Add store-screen and search-results scenarios to the benchmark.
+
+**How to re-measure** (same device, phone awake/unlocked, app already past onboarding with a saved address):
+
+```bash
+# 1. Startup: first frame (writes build/start_up_info.json)
+flutter run --profile --trace-startup -d <device>
+# 2. Android cold start x3 (profile APK installed by step 1)
+adb shell am force-stop om.thawani.user && adb shell am start -W -n om.thawani.user/com.sixamtech.sixam_mart_user.MainActivity
+# 3. Home scroll benchmark (writes build/startup.json, build/home_scroll_down.json, build/home_scroll_up.json)
+flutter drive --profile --no-dds --driver=test_driver/perf_driver.dart --target=integration_test/perf_home_scroll_test.dart -d <device>
+# 4. Size
+flutter build apk --release --analyze-size --target-platform android-arm64
+```
+
+Jank % = frames where build **or** raster time > 8.33 ms (120 Hz budget), computed from `frame_build_times` / `frame_rasterizer_times` in the scroll JSON. The JSON's own `missed_*_budget_count` uses a 16 ms budget and undercounts on 120 Hz phones.
 
 ---
 
@@ -128,15 +140,32 @@ Status legend: `[ ]` todo · `[~]` in progress · `[x]` done · `[-]` dropped (s
 
 ## Results
 
-| Metric | Baseline | After P1 | After P2 | After P3–5 |
+Device: Galaxy S25 Ultra, Android 16, 120 Hz, profile mode (size: release).
+
+| Metric | Baseline (2026-11-19) | After P1 | After P2 | After P3–5 |
 |---|---|---|---|---|
-| Cold start → first frame (Android) | | | | |
-| Splash → interactive home (logged in) | | | | |
-| Home scroll worst frame / jank % | | | | |
-| Search results scroll (3 pages) | | | | |
-| Store screen scroll | | | | |
-| Release APK size | | | | |
+| Android cold start `am start -W` TotalTime (avg of 3) | 508 ms (513 / 493 / 517) | | | |
+| Flutter time to first frame (`--trace-startup`) | 170 ms (raster 239 ms) | | | |
+| `main()` → MainScreen mounted (benchmark, warm process) | 205 ms ¹ | | | |
+| Home scroll **down** — jank % @120 Hz (12 flings, 2332 frames) | 0.51 % (12) | | | |
+| Home scroll down — avg / p99 / worst build | 0.70 / 2.38 / 10.7 ms | | | |
+| Home scroll down — avg / p99 / worst raster | 1.86 / 5.33 / 23.2 ms | | | |
+| Home scroll **up** — jank % @120 Hz (6 flings, 840 frames) | **4.52 % (38; 34 build-bound)** | | | |
+| Home scroll up — avg / p99 / worst build | 2.06 / 10.6 / 13.9 ms | | | |
+| Home scroll up — avg / p99 / worst raster | 1.83 / 4.98 / 27.1 ms | | | |
+| Search results scroll (3 pages) | not yet measured | | | |
+| Store screen scroll | not yet measured | | | |
+| Release APK, arm64 | 33.2 MB (flutter_assets 13 MB, native 13 MB, dex 3 MB; Dart AOT 17 MB decompressed) | | | |
+
+¹ Measures when MainScreen first mounts (start of the 700 ms transition), not when content is loaded — treat as a lower bound.
+
+**Baseline observations**
+- Scroll-up jank is **build-bound** (widget rebuilds), not raster — consistent with search pin/unpin `setState` rebuilding all module screens (2.4) and whole-app rebuilds (1.1).
+- Scroll-down raster spikes (10 frames > 16.7 ms) likely image decode / first paint of new sections during pagination (3.1, 2.6).
+- Log confirms duplicate work at startup: `Topic Subscription Successful` printed twice (1.5).
+- Facebook SDK logs `OAuthException … Application has been deleted` on every launch — the FB app id is dead; remove or replace (adds startup work + network for nothing).
 
 ## Log
 
 - 2026-11-19 — Audit completed, plan created.
+- 2026-11-19 — Phase 0 Android baseline recorded (S25 Ultra). Added `integration_test/perf_home_scroll_test.dart` + `test_driver/perf_driver.dart`.
