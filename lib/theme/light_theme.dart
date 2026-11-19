@@ -2,8 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:sixam_mart/theme/app_theme_builder.dart';
 import 'package:sixam_mart/theme/brand/active_brand.dart';
 
+// Built once: the brand is compile-time, and handing GetMaterialApp a fresh
+// ThemeData on every root rebuild re-notifies every Theme.of dependent.
+final ThemeData _light = buildAppTheme(
+  fontFamily: ActiveBrand.fontFamily,
+  palette: ActiveBrand.light,
+  brightness: Brightness.light,
+);
+
 /// Light theme for the active brand. [color] overrides the brand primary.
-ThemeData light({Color? color}) => buildAppTheme(
+ThemeData light({Color? color}) => color == null ? _light : buildAppTheme(
   fontFamily: ActiveBrand.fontFamily,
   palette: ActiveBrand.light,
   brightness: Brightness.light,

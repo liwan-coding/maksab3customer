@@ -34,32 +34,44 @@ Jank % = frames where build **or** raster time > 8.33 ms (120 Hz budget), comput
 
 ## Phase 1 — Quick wins, highest perceived impact (~1 day)
 
-- [ ] **1.1 Stop whole-app rebuilds** — `lib/main.dart:181-183`, `lib/theme/app_colors.dart:8`, `lib/theme/app_theme_builder.dart:61`
+- [x] **1.1 Stop whole-app rebuilds** — `lib/main.dart:181-183`, `lib/theme/app_colors.dart:8`, `lib/theme/app_theme_builder.dart:61`
   - `GetMaterialApp` is wrapped in Theme/Localization/Splash `GetBuilder`s; each build calls `light()`/`dark()` → new `ThemeData`; `AppColors` has no `==`/`hashCode` → every `Theme.of` dependent rebuilds.
   - Fix: cache `_light`/`_dark` once in State; add `operator ==`/`hashCode` to `AppColors` (or cache it); drop `GetBuilder<SplashController>` around `GetMaterialApp` (gate web null-config with `id: 'app_root'`, updated only from `getConfigData`).
-  - Fix: `setModule(module, notify: false)` on card taps — `store_card.dart:62`, `store_card_with_distance.dart:56,261`, `food_item_card.dart:42`, `item_new_bottom_sheet.dart:1321`; also `getModules()` and `setRefreshing()` (`main_screen.dart:251,269`).
-- [ ] **1.2 Native transitions** — `lib/main.dart:205-206`
+  - **Done:** `light()`/`dark()` memoised (`_light`/`_dark` top-level finals); `AppColors` got `==`/`hashCode`; root `GetBuilder<SplashController>` now has `filter: (c) => isWeb && c.configModel == null` so its update()s no longer rebuild the root on mobile.
+  - **Not done (on purpose):** `notify: false` on card taps — `setModule` genuinely changes which module MainScreen shows, so silencing it changes behaviour. The root rebuild was the expensive part and is gone.
+  - ~~Fix: `setModule(module, notify: false)` on card taps — `store_card.dart:62`, `store_card_with_distance.dart:56,261`, `food_item_card.dart:42`, `item_new_bottom_sheet.dart:1321`; also `getModules()` and `setRefreshing()` (`main_screen.dart:251,269`).~~
+- [x] **1.2 Native transitions** — `lib/main.dart:205-206`
   - `defaultTransition: GetPlatform.isIOS ? Transition.cupertino : Transition.native`, `transitionDuration: 300ms`.
-  - Splash → home: `Transition.fadeIn`/`noTransition`.
+  - **Done:** iOS `Transition.cupertino`, Android `Transition.native`, 300 ms. Shared dialog (`custom_dialog.dart`) 500 ms linear scale-from-0 + `Opacity` → 250 ms fade + 0.92→1 scale (easeOutCubic); flip variant unchanged.
+  - Not done: splash → home special transition (GetX `offNamed` has no per-call transition; 300 ms default is fine). Per-route `downToUp` 300 ms overrides left as is.
+  - ~~Splash → home: `Transition.fadeIn`/`noTransition`.~~
   - Review per-route overrides in `route_helper.dart:586,590,620,641,650`.
-- [ ] **1.3 Flash-sale timer** — `lib/features/flash_sale/controllers/flash_sale_controller.dart:71,102`
+- [x] **1.3 Flash-sale timer** — `lib/features/flash_sale/controllers/flash_sale_controller.dart:71,102`
   - Recompute `endTime.difference(DateTime.now())`, `update(['flash_timer'])`, cancel at zero, add `onClose`. Wrap only countdown text in `GetBuilder(id: 'flash_timer')`. Template: `happy_hour_controller.dart:266-288`.
-- [ ] **1.4 Shared HTTP client** — `lib/api/api_client.dart:141,173,255` (+ delete)
+  - **Done:** `_startCountdown(endTime)` — recomputes from end time, ticks `update([FlashSaleController.timerId])`, one full `update()` + cancel when ≤1 s, `onClose` cancels. Countdown widgets wrapped in id-scoped builders: shop header, details screen, `flash_sale_view_widget`, web view.
+- [x] **1.4 Shared HTTP client** — `lib/api/api_client.dart:141,173,255` (+ delete)
   - `static final http.Client _client = http.Client();` → `_client.get/post/put/delete`. Add timeout to multipart `request.send()` (~:248). Consider 20–25s timeout instead of 40s.
-- [ ] **1.5 Unblock splash → home**
+  - **Done:** `static final http.Client _httpClient` for get/post/put/delete/multipart; multipart now has a 120 s timeout (was none). 40 s request timeout left unchanged.
+- [x] **1.5 Unblock splash → home**
   - `lib/helper/splash_route_helper.dart:88` — don't `await getFavouriteList()` before `Get.offNamed`. Same in `splash_controller.dart:241` (`_mainConfigRouting`).
   - `lib/features/splash/screens/splash_screen.dart:58-61` & `:69-71` — config fetched twice; keep one call. Guard `handleInitialTopicSubscription()` (`splash_repository.dart:330`) with a once flag.
   - `splash_screen.dart:75-78` — move `initSharedData()`/address parsing from `build()` to `initState`.
   - `lib/features/home/screens/home_screen.dart:122` — don't `await getUserInfo()` before `getModules()` (:134).
-  - `home_screen.dart:125,127` — `getLastOrders` called twice; `:97,:100` `getBrandList` twice.
-- [ ] **1.6 Parallel startup** — `lib/main.dart:64-92`
+  - ~~`home_screen.dart:125,127` — `getLastOrders` called twice; `:97,:100` `getBrandList` twice.~~ Audit was wrong: the two `getLastOrders` load different lists (`isHome` true/false) and the `getBrandList` calls are in mutually exclusive grocery/ecommerce branches.
+  - **Done:** favourites no longer awaited (both places); duplicate `getConfigData` in splash `initState` removed; topic subscription once per process; address check moved from `build()` to `initState`; `getUserInfo()` no longer awaited in `HomeScreen.loadData`.
+- [x] **1.6 Parallel startup** — `lib/main.dart:64-92`
   - Run `Firebase.initializeApp` and `di.init()` concurrently; move `NotificationHelper.initialize` + `onBackgroundMessage` to post-frame.
   - `lib/helper/language_loader.dart:75-81` — load active+fallback language with `Future.wait`. Decide if es/bn languages are needed (`app_constants.dart:549-550`).
-- [ ] **1.7 Release build config** — `android/app/build.gradle.kts:53`, `AndroidManifest.xml:36`
+  - **Done:** Firebase init + `di.init()` run concurrently (checked: DI is all `lazyPut`, no Firebase in constructors); initial language files read with `Future.wait`.
+  - **Not done:** moving `NotificationHelper.initialize` post-frame (risk to notification-tap launch handling for little gain). **Open question for product:** drop es/bn languages?
+- [~] **1.7 Release build config** — `android/app/build.gradle.kts:53`, `AndroidManifest.xml:36`
   - Sign release with `signingConfigs.getByName("release")` (currently debug key!).
   - `isMinifyEnabled = true`, `isShrinkResources = true` + proguard rules (Firebase/Facebook/Maps).
   - Remove `android:extractNativeLibs="true"`.
   - Move toolchain from Flutter master `3.51.0-0.1.pre` to stable.
+  - **Done:** release uses the `release` signing config when `android/key.properties` exists, else debug + Gradle warning (no keystore on this dev machine). `isMinifyEnabled`/`isShrinkResources` + `proguard-rules.pro` (Flutter already ran R8 by default, so dex barely changed). `extractNativeLibs` removed. Release APK smoke-tested on device: launches, home loads, no crashes.
+  - Note: APK *file* grew 33.2 → 49.9 MB because native libs are now stored uncompressed (expected with extractNativeLibs off; Play compresses for download, installed size drops).
+  - **Open (needs owner):** provide release keystore / `key.properties` on the release machine; move to Flutter stable; `android:label="6amMart"` in the manifest should be the Maksab name; Facebook app id is dead (`OAuthException … Application has been deleted`).
 
 ---
 
@@ -144,18 +156,18 @@ Device: Galaxy S25 Ultra, Android 16, 120 Hz, profile mode (size: release).
 
 | Metric | Baseline (2026-11-19) | After P1 | After P2 | After P3–5 |
 |---|---|---|---|---|
-| Android cold start `am start -W` TotalTime (avg of 3) | 508 ms (513 / 493 / 517) | | | |
-| Flutter time to first frame (`--trace-startup`) | 170 ms (raster 239 ms) | | | |
-| `main()` → MainScreen mounted (benchmark, warm process) | 205 ms ¹ | | | |
-| Home scroll **down** — jank % @120 Hz (12 flings, 2332 frames) | 0.51 % (12) | | | |
-| Home scroll down — avg / p99 / worst build | 0.70 / 2.38 / 10.7 ms | | | |
-| Home scroll down — avg / p99 / worst raster | 1.86 / 5.33 / 23.2 ms | | | |
-| Home scroll **up** — jank % @120 Hz (6 flings, 840 frames) | **4.52 % (38; 34 build-bound)** | | | |
-| Home scroll up — avg / p99 / worst build | 2.06 / 10.6 / 13.9 ms | | | |
-| Home scroll up — avg / p99 / worst raster | 1.83 / 4.98 / 27.1 ms | | | |
+| Android cold start `am start -W` TotalTime (avg of 3) | 508 ms (513 / 493 / 517) | 518 ms (534 / 518 / 501) — no change, within noise | | |
+| Flutter time to first frame (`--trace-startup`) | 170 ms (raster 239 ms) | **99 ms (raster 157 ms)** | | |
+| `main()` → MainScreen mounted (benchmark, warm process) | 205 ms ¹ | 205 ms ¹ | | |
+| Home scroll **down** — jank % @120 Hz (12 flings, 2332 frames) | 0.51 % (12) | 0.47 % (11) | | |
+| Home scroll down — avg / p99 / worst build | 0.70 / 2.38 / 10.7 ms | 0.74 / 2.33 / 9.3 ms | | |
+| Home scroll down — avg / p99 / worst raster | 1.86 / 5.33 / 23.2 ms | 1.75 / 5.17 / 24.1 ms | | |
+| Home scroll **up** — jank % @120 Hz (6 flings, 840 frames) | **4.52 % (38; 34 build-bound)** | **1.19 % (11; 7 build-bound)** | | |
+| Home scroll up — avg / p99 / worst build | 2.06 / 10.6 / 13.9 ms | 1.28 / 6.37 / 14.8 ms | | |
+| Home scroll up — avg / p99 / worst raster | 1.83 / 4.98 / 27.1 ms | 1.81 / 5.12 / 22.2 ms | | |
 | Search results scroll (3 pages) | not yet measured | | | |
 | Store screen scroll | not yet measured | | | |
-| Release APK, arm64 | 33.2 MB (flutter_assets 13 MB, native 13 MB, dex 3 MB; Dart AOT 17 MB decompressed) | | | |
+| Release APK, arm64 | 33.2 MB (flutter_assets 13 MB, native 13 MB, dex 3 MB; Dart AOT 17 MB decompressed) | 49.9 MB file — native libs now stored uncompressed (extractNativeLibs off); not comparable, measure Play download size via AAB instead | | |
 
 ¹ Measures when MainScreen first mounts (start of the 700 ms transition), not when content is loaded — treat as a lower bound.
 
@@ -168,4 +180,5 @@ Device: Galaxy S25 Ultra, Android 16, 120 Hz, profile mode (size: release).
 ## Log
 
 - 2026-11-19 — Audit completed, plan created.
+- 2026-11-20 — Phase 1 done except 1.7 owner items (keystore, Flutter stable). After-P1 numbers recorded (single run each; S25 Ultra).
 - 2026-11-19 — Phase 0 Android baseline recorded (S25 Ultra). Added `integration_test/perf_home_scroll_test.dart` + `test_driver/perf_driver.dart`.

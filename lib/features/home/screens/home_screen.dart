@@ -119,7 +119,9 @@ class HomeScreen {
       }
     }
     if(AuthHelper.isLoggedIn()) {
-      await Get.find<ProfileController>().getUserInfo();
+      // Not awaited: nothing below needs the profile, and waiting delayed
+      // getModules() (the header's module tabs) by a full round trip.
+      Get.find<ProfileController>().getUserInfo();
       Get.find<NotificationController>().getNotificationList(reload);
       if(Get.find<SplashController>().configModel!.repeatOrderOption == 1) {
         Get.find<OrderController>().getLastOrders(reload: reload, isHome: true);

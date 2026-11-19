@@ -326,10 +326,16 @@ class SplashRepository implements SplashRepositoryInterface {
     return appDownloadSectionModel;
   }
 
+  // The topics are fixed, so once per process is enough; config is handled
+  // several times per launch (cache, then network).
+  static bool _initialTopicsSubscribed = false;
+
   @override
   bool handleInitialTopicSubscription() {
+    if (_initialTopicsSubscribed) return true;
     try{
       if(!GetPlatform.isWeb) {
+        _initialTopicsSubscribed = true;
         FirebaseMessaging.instance.subscribeToTopic(AppConstants.topic);
         FirebaseMessaging.instance.subscribeToTopic(AppConstants.maintenanceModeTopic);
       }

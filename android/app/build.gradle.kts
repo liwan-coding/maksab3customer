@@ -50,7 +50,18 @@ android {
 
     buildTypes {
         getByName("release") {
-            signingConfig = signingConfigs.getByName("debug") // or "release" if you have real keystore
+            // Real keystore when android/key.properties exists (CI / release machine);
+            // debug key only for local release builds, which the stores will reject.
+            signingConfig = if (keystorePropertiesFile.exists()) {
+                signingConfigs.getByName("release")
+            } else {
+                logger.warn("android/key.properties not found: release build is signed with the DEBUG key.")
+                signingConfigs.getByName("debug")
+            }
+            // R8 code shrinking/optimisation + unused resource removal.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
 }

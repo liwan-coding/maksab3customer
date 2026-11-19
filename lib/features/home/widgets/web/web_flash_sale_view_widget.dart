@@ -62,7 +62,7 @@ class _WebFlashSaleViewWidgetState extends State<WebFlashSaleViewWidget> {
               ),
               const SizedBox(width: Dimensions.paddingSizeSmall),
 
-              Flexible(child: FlashSaleTimerWebHomeView(eventDuration: flashSaleController.duration)),
+              Flexible(child: GetBuilder<FlashSaleController>(id: FlashSaleController.timerId, builder: (c) => FlashSaleTimerWebHomeView(eventDuration: c.duration))),
             ]),
           ),
 

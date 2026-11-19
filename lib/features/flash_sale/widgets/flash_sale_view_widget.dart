@@ -68,7 +68,7 @@ class _FlashSaleViewWidgetState extends State<FlashSaleViewWidget> {
           ),
 
           Row(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.center, children: [
-            FlashSaleTimerView(eventDuration: flashSaleController.duration),
+            GetBuilder<FlashSaleController>(id: FlashSaleController.timerId, builder: (c) => FlashSaleTimerView(eventDuration: c.duration)),
           ]),
 
           flashSaleController.flashSaleModel!.activeProducts != null

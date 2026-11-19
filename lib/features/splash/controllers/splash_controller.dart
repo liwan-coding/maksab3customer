@@ -238,7 +238,7 @@ class SplashController extends GetxController implements GetxService {
     if (Get.find<AuthController>().isLoggedIn()) {
       Get.find<AuthController>().updateToken();
       if(Get.find<SplashController>().module != null && Get.find<SplashController>().module!.moduleType.toString() != AppConstants.ride ) {
-        await Get.find<FavouriteController>().getFavouriteList();
+        Get.find<FavouriteController>().getFavouriteList();
       }
     }
   }

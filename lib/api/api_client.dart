@@ -22,6 +22,11 @@ class ApiClient extends GetxService {
   final SharedPreferences sharedPreferences;
   static final String noInternetMessage = 'connection_to_api_server_failed'.tr;
   final int timeoutInSeconds = 40;
+  static const int _uploadTimeoutInSeconds = 120;
+
+  /// One client for the app's lifetime so connections (DNS + TLS) are reused
+  /// across requests; the top-level `http.get` etc. open and close one per call.
+  static final http.Client _httpClient = http.Client();
 
   /// Characters of a raw (off-isolate parsed) response body to print in debug logs.
   static const int _rawBodyLogLimit = 1000;
@@ -138,7 +143,7 @@ class ApiClient extends GetxService {
       if (kDebugMode) {
         log('====> API Call: $uri\nHeader: $requestHeaders');
       }
-      http.Response response = await http.get(Uri.parse(appBaseUrl + uri), headers: requestHeaders).timeout(Duration(seconds: timeoutInSeconds));
+      http.Response response = await _httpClient.get(Uri.parse(appBaseUrl + uri), headers: requestHeaders).timeout(Duration(seconds: timeoutInSeconds));
       // Module switched while this was in flight — drop it so it can't overwrite the
       // shared controllers bound to the now-active module's screen. A slug and the
       // numeric id of the module that is still selected are the same selection.
@@ -170,7 +175,7 @@ class ApiClient extends GetxService {
         });
       }
 
-      http.Response response = await http.post(
+      http.Response response = await _httpClient.post(
         Uri.parse(appBaseUrl + uri),
         body: jsonEncode(newBody), headers: headers ?? _mainHeaders).timeout(Duration(seconds: timeout ?? timeoutInSeconds)
       );
@@ -237,7 +242,7 @@ class ApiClient extends GetxService {
       debugPrint(
         '====> API Multipart file parts: ${request.files.map((f) => '${f.field} (${f.filename}, ${f.length} bytes)').toList()}',
       );
-      http.Response response = await http.Response.fromStream(await request.send());
+      http.Response response = await http.Response.fromStream(await _httpClient.send(request).timeout(const Duration(seconds: _uploadTimeoutInSeconds)));
       return handleResponse(response, uri, handleError);
     } catch (e) {
       return Response(statusCode: 1, statusText: noInternetMessage);
@@ -252,7 +257,7 @@ class ApiClient extends GetxService {
         print('====> API Call: $uri\nHeader: ${headers ?? _mainHeaders}');
         print('====> API Body: $body');
       }
-      http.Response response = await http.put(Uri.parse(appBaseUrl + uri), body: jsonEncode(body), headers: headers ?? _mainHeaders).timeout(Duration(seconds: timeoutInSeconds));
+      http.Response response = await _httpClient.put(Uri.parse(appBaseUrl + uri), body: jsonEncode(body), headers: headers ?? _mainHeaders).timeout(Duration(seconds: timeoutInSeconds));
       return handleResponse(response, uri, handleError);
     } catch (e) {
       return Response(statusCode: 1, statusText: noInternetMessage);
@@ -269,7 +274,7 @@ class ApiClient extends GetxService {
       if (kDebugMode) {
         print('====> API Call: $uri\nHeader: ${headers ?? _mainHeaders}');
       }
-      http.Response response = await http
+      http.Response response = await _httpClient
           .delete(Uri.parse(appBaseUrl + uri), headers: headers ?? _mainHeaders, body: body != null ? jsonEncode(body) : null)
           .timeout(Duration(seconds: timeoutInSeconds));
       return handleResponse(response, uri, handleError);

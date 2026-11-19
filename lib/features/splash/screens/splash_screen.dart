@@ -52,14 +52,15 @@ class SplashScreenState extends State<SplashScreen> {
     });
 
     Get.find<SplashController>().initSharedData();
+    // Moved from build(): parse the saved address once, not on every rebuild.
+    if(AddressHelper.getUserAddressFromSharedPref() != null && AddressHelper.getUserAddressFromSharedPref()!.zoneIds == null) {
+      Get.find<AuthController>().clearSharedAddress();
+    }
     if((AuthHelper.getGuestId().isNotEmpty || AuthHelper.isLoggedIn()) && Get.find<SplashController>().cacheModule != null) {
       Get.find<CartController>().getAllCarts();
     }
-    // _route();
-    print('=========here coming-----2-->> ${Get.find<SplashController>().deeplinkRoute == null}');
-    if(Get.find<SplashController>().deeplinkRoute == null) {
-      Get.find<SplashController>().getConfigData(notificationBody: widget.body, fromSplash: true);
-    }
+    // One config load (cache, then network). A second identical call here
+    // used to double the config fetch, parse and DB write on every launch.
     _route();
   }
 
@@ -76,11 +77,6 @@ class SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    Get.find<SplashController>().initSharedData();
-    if(AddressHelper.getUserAddressFromSharedPref() != null && AddressHelper.getUserAddressFromSharedPref()!.zoneIds == null) {
-      Get.find<AuthController>().clearSharedAddress();
-    }
-
     return Scaffold(
       key: _globalKey,
       body: GetBuilder<SplashController>(builder: (splashController) {

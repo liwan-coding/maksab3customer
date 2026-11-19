@@ -52,8 +52,11 @@ Future<void> main() async {
     return true;
   };*/
 
+  // Firebase and DI are independent (DI registers lazily and never touches
+  // Firebase), so start both and wait once instead of back to back.
+  final Future<FirebaseApp> firebaseInit;
   if(GetPlatform.isWeb){
-    await Firebase.initializeApp(options: const FirebaseOptions(
+    firebaseInit = Firebase.initializeApp(options: const FirebaseOptions(
         apiKey: "AIzaSyBMEqWRV6IufIK8vGwa92gd7Ml9BQnbhPQ",
         authDomain: "maksab-production-c93fb.firebaseapp.com",
         projectId: "maksab-production-c93fb",
@@ -62,7 +65,7 @@ Future<void> main() async {
         appId: "1:1091888758486:web:9284cba638c5a8c35b9377"
     ));
   } else if(GetPlatform.isAndroid) {
-    await Firebase.initializeApp(
+    firebaseInit = Firebase.initializeApp(
       options: const FirebaseOptions(
         apiKey: "AIzaSyBMEqWRV6IufIK8vGwa92gd7Ml9BQnbhPQ",
         appId: "1:1091888758486:android:9284cba638c5a8c35b9377",
@@ -72,7 +75,7 @@ Future<void> main() async {
       ),
     );
   } else {
-    await Firebase.initializeApp(
+    firebaseInit = Firebase.initializeApp(
       options: const FirebaseOptions(
         apiKey: "AIzaSyAlC7ZR0HFyqfLFFsVrUS_qlvODqX_bVus",
         appId: "1:1091888758486:ios:ca4c1ac31f28e0025b9377",
@@ -84,7 +87,9 @@ Future<void> main() async {
     );
   }
 
-  Map<String, Map<String, String>> languages = await di.init();
+  final Future<Map<String, Map<String, String>>> diInit = di.init();
+  await firebaseInit;
+  Map<String, Map<String, String>> languages = await diInit;
 
   NotificationBodyModel? body;
   try {
@@ -180,7 +185,9 @@ class _MyAppState extends State<MyApp> {
   Widget build(BuildContext context) {
     return GetBuilder<ThemeController>(builder: (themeController) {
       return GetBuilder<LocalizationController>(builder: (localizeController) {
-        return GetBuilder<SplashController>(builder: (splashController) {
+        // Only the web "config not loaded yet" gate depends on SplashController
+        // here; the filter stops its many update() calls rebuilding the app root.
+        return GetBuilder<SplashController>(filter: (c) => GetPlatform.isWeb && c.configModel == null, builder: (splashController) {
           return (GetPlatform.isWeb && splashController.configModel == null) ? const SizedBox() : GetMaterialApp(
             title: AppConstants.appName,
             debugShowCheckedModeBanner: false,
@@ -202,8 +209,10 @@ class _MyAppState extends State<MyApp> {
                 Get.find<ProController>().maybeShowRenewOnRoute(routing.current);
               }
             },
-            defaultTransition: GetPlatform.isWeb ? Transition.fadeIn : Transition.topLevel,
-            transitionDuration: const Duration(milliseconds: 700),
+            // Platform-native page transitions at native speed: Cupertino slide
+            // (with edge swipe-back) on iOS, the platform default on Android.
+            defaultTransition: GetPlatform.isWeb ? Transition.fadeIn : GetPlatform.isIOS ? Transition.cupertino : Transition.native,
+            transitionDuration: const Duration(milliseconds: 300),
             builder: (BuildContext context, widget) {
               return MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1)), child: Material(
                 child: SafeArea(

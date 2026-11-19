@@ -53,10 +53,10 @@ class _ShopFlashSaleHeaderWidgetState extends State<ShopFlashSaleHeaderWidget> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: Dimensions.paddingSizeDefault),
-            FlashSaleHeaderBanner(
-              duration: duration,
+            GetBuilder<FlashSaleController>(id: FlashSaleController.timerId, builder: (c) => FlashSaleHeaderBanner(
+              duration: c.duration,
               onTap: () => Get.toNamed(RouteHelper.getFlashSaleDetailsScreen(flashSaleId)),
-            ),
+            )),
             const SizedBox(height: Dimensions.paddingSizeDefault),
 
             SizedBox(

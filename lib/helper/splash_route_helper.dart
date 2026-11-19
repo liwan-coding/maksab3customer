@@ -85,7 +85,9 @@ import 'package:sixam_mart/util/app_constants.dart';
     Get.find<AuthController>().updateToken();
     if (AddressHelper.getUserAddressFromSharedPref() != null) {
       if(Get.find<SplashController>().module != null && Get.find<SplashController>().module!.moduleType.toString() != AppConstants.ride) {
-        await Get.find<FavouriteController>().getFavouriteList();
+        // Not awaited: favourites fill in via their GetBuilders; waiting held
+        // the splash for a full round trip.
+        Get.find<FavouriteController>().getFavouriteList();
       }
       Get.offNamed(RouteHelper.getInitialRoute(fromSplash: true));
     } else {

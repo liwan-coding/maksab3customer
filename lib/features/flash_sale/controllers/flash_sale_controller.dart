@@ -10,6 +10,8 @@ class FlashSaleController extends GetxController implements GetxService {
   final FlashSaleServiceInterface flashSaleServiceInterface;
   FlashSaleController({required this.flashSaleServiceInterface});
 
+  static const String timerId = 'flash_sale_timer';
+
   Duration? _duration;
   Duration? get duration => _duration;
   
@@ -65,16 +67,37 @@ class FlashSaleController extends GetxController implements GetxService {
       _flashSaleModel = flashSaleModel;
       if(_flashSaleModel?.endDate != null) {
         DateTime endTime = DateFormat('yyyy-MM-ddTHH:mm:ss.SSS').parse(_flashSaleModel!.endDate!, true).toLocal();
-        _duration = endTime.difference(DateTime.now());
-        _timer?.cancel();
-        _timer = null;
-        _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-          _duration = _duration! - const Duration(seconds: 1);
-          update();
-        });
+        _startCountdown(endTime);
       }
     }
     update();
+  }
+
+  /// Ticks only the countdown text (`GetBuilder(id: timerId)`). Builders that
+  /// show/hide the sale get a full update once, when it ends.
+  void _startCountdown(DateTime endTime) {
+    _timer?.cancel();
+    _duration = endTime.difference(DateTime.now());
+    if (_duration!.inSeconds <= 1) {
+      _timer = null;
+      return;
+    }
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      // Recomputed from the end time so it doesn't drift.
+      _duration = endTime.difference(DateTime.now());
+      if (_duration!.inSeconds <= 1) {
+        _timer?.cancel();
+        _timer = null;
+        update();
+      }
+      update([timerId]);
+    });
+  }
+
+  @override
+  void onClose() {
+    _timer?.cancel();
+    super.onClose();
   }
 
   Future<void> getFlashSaleWithId(int offset, bool reload, int id) async {
@@ -96,13 +119,7 @@ class FlashSaleController extends GetxController implements GetxService {
 
       if(_productFlashSale!.flashSale!.endDate != null) {
         DateTime endTime = DateFormat('yyyy-MM-ddTHH:mm:ss.SSS').parse(_productFlashSale!.flashSale!.endDate!, true).toLocal();
-        _duration = endTime.difference(DateTime.now());
-        _timer?.cancel();
-        _timer = null;
-        _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-          _duration = _duration! - const Duration(seconds: 1);
-          update();
-        });
+        _startCountdown(endTime);
       }
       update();
     }

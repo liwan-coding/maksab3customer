@@ -72,6 +72,19 @@ class AppColors extends ThemeExtension<AppColors> {
     rating: rating ?? this.rating,
   );
 
+  // Value equality so ThemeData == holds across rebuilds and Theme.of
+  // dependents aren't notified when nothing changed.
+  @override
+  bool operator ==(Object other) => identical(this, other) || other is AppColors
+      && background == other.background && card == other.card && surfaceMuted == other.surfaceMuted
+      && headerTint == other.headerTint && textPrimary == other.textPrimary && textSecondary == other.textSecondary
+      && textHint == other.textHint && border == other.border && success == other.success
+      && warning == other.warning && info == other.info && offer == other.offer && rating == other.rating;
+
+  @override
+  int get hashCode => Object.hash(background, card, surfaceMuted, headerTint, textPrimary, textSecondary,
+      textHint, border, success, warning, info, offer, rating);
+
   @override
   AppColors lerp(ThemeExtension<AppColors>? other, double t) {
     if (other is! AppColors) return this;

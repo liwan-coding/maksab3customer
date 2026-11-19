@@ -70,11 +70,14 @@ class LanguageLoader {
     final Map<String, Map<String, String>> languages = <String, Map<String, String>>{};
     // A Set so 'en' is not read twice when it is also the active locale — these
     // are the same instances out of AppConstants.languages, so identity dedupes.
-    for (final LanguageModel language in <LanguageModel>{active, fallback}) {
-      final Map<String, String>? values = await _read(language);
+    // Read in parallel: each file is decoded on its own worker isolate.
+    final List<LanguageModel> initial = <LanguageModel>{active, fallback}.toList();
+    final List<Map<String, String>?> results = await Future.wait(initial.map(_read));
+    for (int i = 0; i < initial.length; i++) {
+      final Map<String, String>? values = results[i];
       if (values != null) {
-        languages[localeKeyOf(language)] = values;
-        _loaded.add(localeKeyOf(language));
+        languages[localeKeyOf(initial[i])] = values;
+        _loaded.add(localeKeyOf(initial[i]));
       }
     }
     return languages;

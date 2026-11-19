@@ -48,7 +48,7 @@ class _FlashSaleDetailsScreenState extends State<FlashSaleDetailsScreen> {
                   child: FlashSaleHeaderBackground(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault),
-                      child: FlashSaleHeaderBanner(duration: flashSaleController.duration),
+                      child: GetBuilder<FlashSaleController>(id: FlashSaleController.timerId, builder: (c) => FlashSaleHeaderBanner(duration: c.duration)),
                     ),
                   ),
                 ),
