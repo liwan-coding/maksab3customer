@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:sixam_mart/features/dashboard/screens/dashboard_screen.dart';
 import 'package:sixam_mart/features/home/screens/all_stores_screen.dart';
 import 'package:sixam_mart/features/offer/offer_screen.dart';
+import 'package:sixam_mart/theme/app_colors.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/images.dart';
 import 'package:sixam_mart/util/styles.dart';
@@ -21,7 +22,7 @@ class QuickFiltersWidget extends StatelessWidget {
     this.items = const [
       FoodModuleQuickFilterItem(titleKey: 'offers', image: Images.offerImage),
       FoodModuleQuickFilterItem(titleKey: 'express_delivery', image: Images.expressDelivery),
-      FoodModuleQuickFilterItem(titleKey: 'top_rated', icon: Icons.workspace_premium_rounded, color: Color(0xFFFFB800)),
+      FoodModuleQuickFilterItem(titleKey: 'top_rated', icon: Icons.workspace_premium_rounded),
       FoodModuleQuickFilterItem(titleKey: 'nearby', image: Images.nearByIcon),
     ],
   });
@@ -82,7 +83,7 @@ class _QuickFilterCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color borderColor = Theme.of(context).disabledColor.withValues(alpha: 0.18);
+    final Color borderColor = context.appColors.border;
     // final Color shadowColor = Theme.of(context).disabledColor.withValues(alpha: 0.06);
     final BorderRadius radius = BorderRadius.circular(Dimensions.radiusExtraLarge + Dimensions.radiusSmall);
 
@@ -100,14 +101,14 @@ class _QuickFilterCard extends StatelessWidget {
             ),
             decoration: BoxDecoration(
               borderRadius: radius,
-              border: Border.all(color: borderColor, width: 1.5),
+              border: Border.all(color: borderColor),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 (item.image != null)
                     ? Image.asset(item.image!, height: 14)
-                    : Icon(item.icon, size: 14, color: item.color),
+                    : Icon(item.icon, size: 14, color: item.color ?? context.appColors.warning),
                 const SizedBox(width: Dimensions.paddingSizeSmall),
                 Text(
                   item.titleKey.tr,

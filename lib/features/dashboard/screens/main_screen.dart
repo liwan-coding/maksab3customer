@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:sixam_mart/common/controllers/theme_controller.dart';
+import 'package:sixam_mart/theme/app_colors.dart';
 import 'package:sixam_mart/common/widgets/back_to_top.dart';
 import 'package:sixam_mart/common/widgets/lazy_sliver.dart';
 import 'package:sixam_mart/features/home/screens/home_screen.dart';
@@ -374,10 +375,8 @@ class _MainScreenState extends State<MainScreen> with AutomaticKeepAliveClientMi
       final bool showPinnedExploreRestaurantFilter = !isHomeModule && _isSearchPinned && _isExploreRestaurantFilterPinned;
 
       final bool isDark = Get.find<ThemeController>().darkTheme;
-      final Color topStatusBarColor = Color.alphaBlend(
-        Theme.of(context).disabledColor.withAlpha(30),
-        Theme.of(context).cardColor,
-      );
+      // Matches TopHeaderWidget's band so the status bar reads as part of it.
+      final Color topStatusBarColor = context.appColors.headerTint;
       final Color statusBarColor = (_isSearchPinned || _isTopHeaderScrolledOut) ? Theme.of(context).cardColor : topStatusBarColor;
 
       if (!ResponsiveHelper.isWeb()) {

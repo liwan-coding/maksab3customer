@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:sixam_mart/features/dashboard/controllers/food_module_home_controller.dart';
 import 'package:sixam_mart/helper/route_helper.dart';
+import 'package:sixam_mart/theme/app_colors.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/styles.dart';
 
@@ -20,8 +21,8 @@ class SearchNewWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color borderColor = Theme.of(context).disabledColor.withValues(alpha: 0.18);
-    final Color backgroundColor = Theme.of(context).disabledColor.withValues(alpha: 0.15);
+    final AppColors colors = context.appColors;
+    final BorderRadius radius = BorderRadius.circular(Dimensions.radiusLarge);
 
     return GetBuilder<FoodModuleController>(
       init: FoodModuleController(searchTitle: title),
@@ -40,12 +41,25 @@ class SearchNewWidget extends StatelessWidget {
                     vertical: Dimensions.paddingSizeSmall + 2.5,
                   ),
                   decoration: BoxDecoration(
-                    color: backgroundColor,
-                    borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge + Dimensions.radiusDefault),
-                    border: Border.all(color: borderColor, width: 0.1),
+                    color: Theme.of(context).cardColor,
+                    borderRadius: radius,
+                    boxShadow: [BoxShadow(color: Theme.of(context).shadowColor, blurRadius: 8, offset: const Offset(0, 2))],
+                  ),
+                  // Drawn on top rather than as `border` so it adds no height:
+                  // the pinned-search offsets in MainScreen assume this bar's size.
+                  foregroundDecoration: BoxDecoration(
+                    borderRadius: radius,
+                    border: Border.all(color: colors.border),
                   ),
                   child: Row(
                     children: [
+                      Icon(
+                        CupertinoIcons.search,
+                        size: 20,
+                        color: Theme.of(context).primaryColor,
+                      ),
+                      const SizedBox(width: Dimensions.paddingSizeSmall),
+
                       // Fixed "Search for" prefix.
                       Text(
                         '${newHomeController.searchTitle} ',
@@ -83,16 +97,10 @@ class SearchNewWidget extends StatelessWidget {
                               key: ValueKey<String>(newHomeController.currentWord),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge!.color!.withValues(alpha: 0.7)),
+                              style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge!.color),
                             ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: Dimensions.paddingSizeDefault),
-                      Icon(
-                        CupertinoIcons.search,
-                        size: 20,
-                        color: Theme.of(context).textTheme.bodyLarge!.color,
                       ),
                     ],
                   ),

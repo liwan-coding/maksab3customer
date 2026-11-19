@@ -1,4 +1,5 @@
 {
+  "amount_off": "@value OFF",
   "connection_to_api_server_failed": "Connection to API server failed due to internet connection",
   "current_location": "Current Location",
   "add_contact_info": "Add Contact Info",

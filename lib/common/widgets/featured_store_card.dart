@@ -10,6 +10,7 @@ import 'package:sixam_mart/features/category/controllers/category_controller.dar
 import 'package:sixam_mart/common/widgets/offer_card_widget.dart';
 import 'package:sixam_mart/features/splash/controllers/splash_controller.dart';
 import 'package:sixam_mart/helper/image_cache_helper.dart';
+import 'package:sixam_mart/theme/app_colors.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/images.dart';
 import 'package:sixam_mart/util/styles.dart';
@@ -28,10 +29,14 @@ class FeaturedStoreCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
 
-    double discount = data.discount?.discount ?? 0;
-    String discountType = data.discount?.discountType ?? '';
-    bool isRightSide = Get.find<SplashController>().configModel!.currencySymbolDirection == 'right';
-    String currencySymbol = Get.find<SplashController>().configModel!.currencySymbol!;
+    final StoreDeal? deal = StoreDeal.of(data,
+      currencySymbol: Get.find<SplashController>().configModel!.currencySymbol!,
+      isCurrencyRight: Get.find<SplashController>().configModel!.currencySymbolDirection == 'right',
+    );
+    // The photo already says "free delivery" when that is the headline deal,
+    // so the chip below is only for when a discount took the photo.
+    final bool showFreeDeliveryChip = (data.freeDelivery ?? false) && !(deal?.isFreeDelivery ?? false);
+    final bool showOfferChips = showFreeDeliveryChip || data.offerLabel != null;
 
     return CustomInkWell(
       onTap: onTap,
@@ -45,6 +50,7 @@ class FeaturedStoreCard extends StatelessWidget {
           children: [
             _TopPickImageHeader(
               data: data,
+              deal: deal,
               imageHeight: imageHeight,
               favoriteButtonSize: 22,
               favoriteIconSize: 13,
@@ -57,49 +63,36 @@ class FeaturedStoreCard extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Expanded(
-                        child: Row(
-                          children: [
-                            data.verifiedSeller == 1 ? Image.asset(Images.verifiedBadge2, width: 16, height: 16) : const SizedBox.shrink(),
-                            SizedBox(width: data.verifiedSeller == 1 ? 5 : 0),
+                      data.verifiedSeller == 1 ? Image.asset(Images.verifiedBadge2, width: 16, height: 16) : const SizedBox.shrink(),
+                      SizedBox(width: data.verifiedSeller == 1 ? 5 : 0),
 
-                            Flexible(
-                              child: Text(
-                                data.name ?? '',
-                                maxLines: 1, overflow: TextOverflow.ellipsis,
-                                style: robotoSemiBold.copyWith(fontSize: Dimensions.fontSizeDefault),
-                              ),
-                            ),
-                          ],
+                      Flexible(
+                        child: Text(
+                          data.name ?? '',
+                          maxLines: 1, overflow: TextOverflow.ellipsis,
+                          style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge),
                         ),
-                      ),
-                      const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                      _TopPickRating(
-                        rating: data.avgRating ?? 0,
-                        reviewCount: data.ratingCount ?? data.reviewsCount ?? 0,
                       ),
                     ],
                   ),
 
+                  const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+                  _TopPickMetaRow(
+                    data: data,
+                    rating: data.avgRating ?? 0,
+                    reviewCount: data.ratingCount ?? data.reviewsCount ?? 0,
+                  ),
+
                   if (!isFeatured! && ((data.categoryIds?.isNotEmpty ?? false) || (data.categoryNames?.isNotEmpty ?? false))) ...[
-                    const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+                    const SizedBox(height: 3),
                     _CategoryTagsRow(categoryIds: data.categoryIds ?? const <int>[], categoryNames: data.categoryNames),
                   ],
 
-                  const SizedBox(height: Dimensions.paddingSizeExtraSmall - 1),
-                  _TopPickMetaRow(data: data),
-
-                  ...[
-                    const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+                  if (showOfferChips) ...[
+                    const SizedBox(height: Dimensions.paddingSizeExtraSmall + 1),
                     Wrap(spacing: Dimensions.paddingSizeExtraSmall, runSpacing: Dimensions.paddingSizeExtraSmall, children: [
-
-                      if(data.discount != null && data.discount?.discount != 0.0)
-                        OfferCardWidget(
-                          label: discount > 0 ? '${(isRightSide || discountType == 'percent') ? '' : currencySymbol}-$discount${discountType == 'percent' ? '%' : isRightSide ? currencySymbol : ''}' : 'free_delivery'.tr,
-                          textDirection: discount > 0 ? TextDirection.ltr : null,
-                        ),
-                      if(data.freeDelivery ?? false)
-                        OfferCardWidget(label: 'free'.tr,iconData: Icons.directions_bike_outlined),
+                      if(showFreeDeliveryChip)
+                        OfferCardWidget(label: 'free_delivery'.tr, iconData: Icons.directions_bike_outlined),
                       if(data.offerLabel != null)
                         OfferCardWidget(label: data.offerLabel! ,iconData: Icons.discount),
                     ]),
@@ -113,15 +106,45 @@ class FeaturedStoreCard extends StatelessWidget {
   }
 }
 
+/// The headline deal printed on a store's photo: its discount, or free
+/// delivery when the store has no discount. Mirrors the conditions the card
+/// used for its first offer chip, so the same stores get the same deal.
+@immutable
+class StoreDeal {
+  /// "20%", "OMR 2.5", "2.5 OMR". Null for free delivery.
+  final String? amount;
+  final bool isFreeDelivery;
+
+  const StoreDeal._({this.amount, this.isFreeDelivery = false});
+
+  static StoreDeal? of(Store data, {required String currencySymbol, required bool isCurrencyRight}) {
+    final double discount = data.discount?.discount ?? 0;
+    final bool isPercent = data.discount?.discountType == 'percent';
+
+    if (data.discount != null && discount != 0.0) {
+      // The old chip read "free delivery" for a non-positive discount; keep that.
+      if (discount < 0) return const StoreDeal._(isFreeDelivery: true);
+      final String value = discount == discount.roundToDouble() ? discount.toStringAsFixed(0) : discount.toString();
+      final String amount = isPercent ? '$value%' : isCurrencyRight ? '$value $currencySymbol' : '$currencySymbol $value';
+      return StoreDeal._(amount: amount);
+    }
+    if (data.freeDelivery ?? false) return const StoreDeal._(isFreeDelivery: true);
+    return null;
+  }
+
+  String get headline => isFreeDelivery ? 'free_delivery'.tr : 'amount_off'.trParams({'value': amount!});
+}
+
 class _TopPickImageHeader extends StatelessWidget {
   final Store data;
+  final StoreDeal? deal;
   final double imageHeight;
   final double favoriteButtonSize;
   final double favoriteIconSize;
   final bool isQuick;
 
   const _TopPickImageHeader({
-    required this.data, required this.imageHeight, required this.favoriteButtonSize, required this.favoriteIconSize, required this.isQuick,
+    required this.data, this.deal, required this.imageHeight, required this.favoriteButtonSize, required this.favoriteIconSize, required this.isQuick,
   });
 
   @override
@@ -144,6 +167,36 @@ class _TopPickImageHeader extends StatelessWidget {
             }),
           ),
 
+          if(deal != null) ...[
+            Positioned(
+              left: 0, right: 0, bottom: 0, height: imageHeight * 0.55,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: const BorderRadius.vertical(bottom: Radius.circular(Dimensions.radiusLarge)),
+                    gradient: LinearGradient(
+                      begin: Alignment.bottomCenter, end: Alignment.topCenter,
+                      colors: [Colors.black.withValues(alpha: 0.75), Colors.black.withValues(alpha: 0)],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            // Left in both directions, like the card's other badges, so it never
+            // meets the AD tag, which is pinned bottom-right.
+            Positioned(
+              left: Dimensions.paddingSizeSmall,
+              right: data.ad == 1 ? 44 : Dimensions.paddingSizeSmall,
+              bottom: Dimensions.paddingSizeSmall - 2,
+              child: Text(
+                deal!.headline.toUpperCase(),
+                key: const ValueKey('store-card-deal'),
+                maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.left,
+                style: robotoBlack.copyWith(fontSize: Dimensions.fontSizeExtraLarge, color: Colors.white, letterSpacing: -0.3, height: 1.1),
+              ),
+            ),
+          ],
+
           isAvailable
               ? const Positioned(top: 0, right: 0, left: 0, bottom: 0, child: SizedBox())
               : NotAvailableWidget(isStore: true, store: data, fontSize: Dimensions.fontSizeExtraSmall, isAllSideRound: true, radius: Dimensions.radiusLarge,),
@@ -155,7 +208,7 @@ class _TopPickImageHeader extends StatelessWidget {
 
           Positioned(
             left: Dimensions.paddingSizeSmall,
-            bottom: Dimensions.paddingSizeSmall,
+            top: Dimensions.paddingSizeSmall,
             child: Row(spacing: Dimensions.paddingSizeExtraSmall,
               children: [
                 if(data.isNew ?? false) Container(
@@ -228,55 +281,75 @@ class _TopPickRating extends StatelessWidget {
   Widget build(BuildContext context) {
     if(rating == 0) return const SizedBox.shrink();
     return Row(
+      key: const ValueKey('store-card-rating'),
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(
-          Icons.star_rounded,
-          size: Dimensions.fontSizeDefault,
-          color: const Color(0xFFFFB400),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+          decoration: BoxDecoration(
+            color: context.appColors.rating,
+            borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            const Icon(Icons.star_rounded, size: 12, color: Colors.white),
+            const SizedBox(width: 2),
+            Text(
+              rating.toStringAsFixed(1),
+              style: robotoBold.copyWith(fontSize: Dimensions.fontSizeSmall, color: Colors.white),
+            ),
+          ]),
         ),
         const SizedBox(width: 3),
         Text(
-          rating.toStringAsFixed(1),
-          style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color,),
-        ),
-        const SizedBox(width: 2),
-        Flexible(
-          child: Text(
-            '($reviewCount)',
-            overflow: TextOverflow.ellipsis,
-            style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).disabledColor,),
-          ),
+          '($reviewCount)',
+          style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).disabledColor,),
         ),
       ],
     );
   }
 }
 
+/// Rating pill, then delivery time and distance, separated by dots. Each part
+/// is left out when its data is missing, as before.
 class _TopPickMetaRow extends StatelessWidget {
   final Store data;
+  final double rating;
+  final int reviewCount;
 
-  const _TopPickMetaRow({required this.data,});
+  const _TopPickMetaRow({required this.data, required this.rating, required this.reviewCount});
 
   @override
   Widget build(BuildContext context) {
-    final String timeText = data.deliveryTime ?? '';
+    final String timeText = (data.deliveryTime ?? '').trim();
     final double? meters = data.distance ?? (data.distanceKm != null ? data.distanceKm! * 1000 : null);
     final String? distLabel = data.distanceLabel ?? (meters != null ? formatDistance(meters) : null);
-    final String distText = distLabel != null ? ' ($distLabel)' : '';
-    final String label = '$timeText$distText'.trim();
-    if (label.isEmpty) return const SizedBox.shrink();
+    final List<String> parts = [
+      if (timeText.isNotEmpty) timeText,
+      if (distLabel != null && distLabel.trim().isNotEmpty) distLabel.trim(),
+    ];
+    final bool hasRating = rating != 0;
+    if (!hasRating && parts.isEmpty) return const SizedBox.shrink();
 
-    return Row(
-      children: [
-        Icon(Icons.access_time_filled_rounded, size: 14, color: Theme.of(context).disabledColor),
-        const SizedBox(width: 4),
-        Flexible(
-          child: Text(label, overflow: TextOverflow.ellipsis,
-            style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).disabledColor),
-          ),
-        ),
-      ],
+    final TextStyle style = robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).textTheme.bodyLarge?.color);
+    final List<Widget> children = [];
+    if (hasRating) children.add(_TopPickRating(rating: rating, reviewCount: reviewCount));
+    for (final String part in parts) {
+      if (children.isNotEmpty) children.add(const _MetaDot());
+      children.add(Flexible(child: Text(part, maxLines: 1, overflow: TextOverflow.ellipsis, style: style)));
+    }
+    return Row(children: children);
+  }
+}
+
+class _MetaDot extends StatelessWidget {
+  const _MetaDot();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 3, height: 3,
+      margin: const EdgeInsets.symmetric(horizontal: 6),
+      decoration: BoxDecoration(color: Theme.of(context).hintColor, shape: BoxShape.circle),
     );
   }
 }

@@ -39,6 +39,18 @@ void main() {
       expect(t.colorScheme.surface, const Color(0xFF191A26));
       expect(t.colorScheme.error, const Color(0xFFDD3135));
     });
+
+    test('header band and status bar keep the grey MainScreen used to compute', () {
+      for (final (BrandPalette p, Brightness b) in [(ClassicBrand.light, Brightness.light), (ClassicBrand.dark, Brightness.dark)]) {
+        final ThemeData t = _build(p, b);
+        expect(t.extension<AppColors>()!.headerTint, Color.alphaBlend(t.disabledColor.withAlpha(30), t.cardColor));
+      }
+    });
+  });
+
+  test('Maksab sets its own header tint', () {
+    expect(_build(MaksabBrand.light, Brightness.light).extension<AppColors>()!.headerTint, MaksabBrand.light.headerTint);
+    expect(_build(MaksabBrand.dark, Brightness.dark).extension<AppColors>()!.headerTint, MaksabBrand.dark.headerTint);
   });
 
   group('every legacy slot widgets read is filled from the palette', () {

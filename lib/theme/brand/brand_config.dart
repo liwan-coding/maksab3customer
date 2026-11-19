@@ -33,6 +33,9 @@ class BrandPalette {
   final Color card;
   /// Inputs, chips and wells that sit on a card.
   final Color surfaceMuted;
+  /// Band behind the home header and module tabs, and the status bar above
+  /// it. Null keeps the original look: [textSecondary] at 12% over [card].
+  final Color? headerTint;
 
   final Color textPrimary;
   /// Supporting text and inactive icons. The legacy `disabledColor` slot is
@@ -61,6 +64,7 @@ class BrandPalette {
     required this.background,
     required this.card,
     required this.surfaceMuted,
+    this.headerTint,
     required this.textPrimary,
     required this.textSecondary,
     required this.textHint,

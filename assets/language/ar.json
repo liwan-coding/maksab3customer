@@ -1,4 +1,5 @@
 {
+  "amount_off": "خصم @value",
   "connection_to_api_server_failed": "فشل الاتصال بخادم API بسبب الاتصال بالإنترنت",
   "current_location": "الموقع الحالي",
   "add_contact_info": "إضافة معلومات الاتصال",

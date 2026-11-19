@@ -9,6 +9,7 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color background;
   final Color card;
   final Color surfaceMuted;
+  final Color headerTint;
   final Color textPrimary;
   final Color textSecondary;
   final Color textHint;
@@ -23,6 +24,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.background,
     required this.card,
     required this.surfaceMuted,
+    required this.headerTint,
     required this.textPrimary,
     required this.textSecondary,
     required this.textHint,
@@ -38,6 +40,7 @@ class AppColors extends ThemeExtension<AppColors> {
     background: p.background,
     card: p.card,
     surfaceMuted: p.surfaceMuted,
+    headerTint: p.headerTint ?? Color.alphaBlend(p.textSecondary.withAlpha(30), p.card),
     textPrimary: p.textPrimary,
     textSecondary: p.textSecondary,
     textHint: p.textHint,
@@ -51,12 +54,13 @@ class AppColors extends ThemeExtension<AppColors> {
 
   @override
   AppColors copyWith({
-    Color? background, Color? card, Color? surfaceMuted, Color? textPrimary, Color? textSecondary,
+    Color? background, Color? card, Color? surfaceMuted, Color? headerTint, Color? textPrimary, Color? textSecondary,
     Color? textHint, Color? border, Color? success, Color? warning, Color? info, Color? offer, Color? rating,
   }) => AppColors(
     background: background ?? this.background,
     card: card ?? this.card,
     surfaceMuted: surfaceMuted ?? this.surfaceMuted,
+    headerTint: headerTint ?? this.headerTint,
     textPrimary: textPrimary ?? this.textPrimary,
     textSecondary: textSecondary ?? this.textSecondary,
     textHint: textHint ?? this.textHint,
@@ -75,6 +79,7 @@ class AppColors extends ThemeExtension<AppColors> {
       background: Color.lerp(background, other.background, t)!,
       card: Color.lerp(card, other.card, t)!,
       surfaceMuted: Color.lerp(surfaceMuted, other.surfaceMuted, t)!,
+      headerTint: Color.lerp(headerTint, other.headerTint, t)!,
       textPrimary: Color.lerp(textPrimary, other.textPrimary, t)!,
       textSecondary: Color.lerp(textSecondary, other.textSecondary, t)!,
       textHint: Color.lerp(textHint, other.textHint, t)!,

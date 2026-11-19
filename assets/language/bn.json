@@ -1,4 +1,5 @@
 {
+  "amount_off": "@value ছাড়",
   "connection_to_api_server_failed": "ইন্টারনেট সংযোগের কারণে এপিআই সার্ভারের সাথে সংযোগ ব্যর্থ হয়েছে",
   "current_location": "বর্তমান অবস্থান",
   "add_contact_info": "যোগাযোগের তথ্য যোগ করুন",
