@@ -4,74 +4,80 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
 class DateConverter {
+  // Building a DateFormat parses its pattern and looks up locale symbols, and
+  // these helpers run inside list item builds; reuse one per pattern + locale.
+  static final Map<String, DateFormat> _formats = <String, DateFormat>{};
+  static DateFormat _format(String pattern) =>
+      _formats.putIfAbsent('$pattern|${Intl.getCurrentLocale()}', () => DateFormat(pattern));
+
 
   static String formatDate(DateTime dateTime) {
-    return DateFormat('yyyy-MM-dd hh:mm:ss a').format(dateTime);
+    return _format('yyyy-MM-dd hh:mm:ss a').format(dateTime);
   }
 
   static String dateToTimeOnly(DateTime dateTime) {
-    return DateFormat(_timeFormatter()).format(dateTime);
+    return _format(_timeFormatter()).format(dateTime);
   }
 
   static String dateToDateAndTime(DateTime dateTime) {
-    return DateFormat('yyyy-MM-dd HH:mm').format(dateTime);
+    return _format('yyyy-MM-dd HH:mm').format(dateTime);
   }
 
   static String dateToDateAndTimeAm(DateTime dateTime) {
-    return DateFormat('yyyy-MM-dd ${_timeFormatter()}').format(dateTime);
+    return _format('yyyy-MM-dd ${_timeFormatter()}').format(dateTime);
   }
 
   static String dateToDate(DateTime dateTime) {
-    return DateFormat('yyyy-MM-dd').format(dateTime);
+    return _format('yyyy-MM-dd').format(dateTime);
   }
 
   static String dateToReadableDate(DateTime dateTime) {
-    return DateFormat('dd MMM, yyy').format(dateTime);
+    return _format('dd MMM, yyy').format(dateTime);
   }
 
   static String dateTimeStringToDateTime(String dateTime) {
     DateTime d;
     try{
-      d = DateFormat('yyyy-MM-dd HH:mm:ss').parse(dateTime);
+      d = _format('yyyy-MM-dd HH:mm:ss').parse(dateTime);
     } catch(_) {
      d = isoStringToLocalDate(dateTime);
     }
-    return DateFormat('dd MMM yyyy,  ${_timeFormatter()}').format(d);
+    return _format('dd MMM yyyy,  ${_timeFormatter()}').format(d);
   }
   static String dateTimeStringToShortDateTime(String dateTime) {
     DateTime d;
     try{
-      d = DateFormat('yyyy-MM-dd HH:mm:ss').parse(dateTime);
+      d = _format('yyyy-MM-dd HH:mm:ss').parse(dateTime);
     } catch(_) {
      d = isoStringToLocalDate(dateTime);
     }
-    return DateFormat('d MMM yy, ${_timeFormatter()}').format(d);
+    return _format('d MMM yy, ${_timeFormatter()}').format(d);
   }
 
   static String dateTimeStringToTime(String dateTime) {
     DateTime d;
     try{
-      d = DateFormat('yyyy-MM-dd HH:mm:ss').parse(dateTime);
+      d = _format('yyyy-MM-dd HH:mm:ss').parse(dateTime);
     } catch(_) {
      d = isoStringToLocalDate(dateTime);
     }
-    return DateFormat(_timeFormatter()).format(d);
+    return _format(_timeFormatter()).format(d);
   }
 
   static String taxiDateTimeToString(DateTime dateTime) {
-    return DateFormat('dd MMM yyyy,  ${_timeFormatter()}').format(dateTime);
+    return _format('dd MMM yyyy,  ${_timeFormatter()}').format(dateTime);
   }
 
   static String dateTimeStringToUTCTime(String dateTime) {
-    return DateFormat('dd MMM yyyy  ${_timeFormatter()}').format(DateFormat('yyyy-MM-ddTHH:mm:ss.SSS').parse(dateTime));
+    return _format('dd MMM yyyy  ${_timeFormatter()}').format(_format('yyyy-MM-ddTHH:mm:ss.SSS').parse(dateTime));
   }
 
   static String dateTimeStringToDateOnly(String dateTime) {
-    return DateFormat('dd MMM yyyy').format(DateFormat('yyyy-MM-dd HH:mm:ss').parse(dateTime));
+    return _format('dd MMM yyyy').format(_format('yyyy-MM-dd HH:mm:ss').parse(dateTime));
   }
 
   static DateTime dateTimeStringToDate(String dateTime) {
-    return DateFormat('yyyy-MM-dd HH:mm:ss').parse(dateTime);
+    return _format('yyyy-MM-dd HH:mm:ss').parse(dateTime);
   }
 
   /// A [DateTime] from an API timestamp, or null when the field is absent or
@@ -95,14 +101,14 @@ class DateConverter {
     String timePart = (time == null || time.isEmpty) ? '00:00:00' : time;
     if (timePart.length == 5) timePart = '$timePart:00';
     try {
-      return DateFormat('yyyy-MM-dd HH:mm:ss').parse('${date.split(' ').first} $timePart');
+      return _format('yyyy-MM-dd HH:mm:ss').parse('${date.split(' ').first} $timePart');
     } catch (_) {
       return null;
     }
   }
 
   static DateTime isoStringToLocalDate(String dateTime) {
-    return DateFormat('yyyy-MM-ddTHH:mm:ss.SSS').parse(dateTime);
+    return _format('yyyy-MM-ddTHH:mm:ss.SSS').parse(dateTime);
   }
 
   static DateTime isoStringToLocalDateTime(String dateTime) {
@@ -110,43 +116,43 @@ class DateConverter {
   }
 
   static String isoStringToLocalString(String dateTime) {
-    return DateFormat('yyyy-MM-dd HH:mm:ss').format(DateTime.parse(dateTime).toLocal());
+    return _format('yyyy-MM-dd HH:mm:ss').format(DateTime.parse(dateTime).toLocal());
   }
 
   static String isoStringToReadableString(String dateTime) {
-    return DateFormat('dd MMMM, yyyy HH:mm a').format(DateTime.parse(dateTime).toLocal());
+    return _format('dd MMMM, yyyy HH:mm a').format(DateTime.parse(dateTime).toLocal());
   }
 
   static String stringToReadableString(String dateTime) {
-    return DateFormat('dd MMMM, yyyy').format(DateTime.parse(dateTime).toLocal());
+    return _format('dd MMMM, yyyy').format(DateTime.parse(dateTime).toLocal());
   }
 
   static String isoStringToDateTimeString(String dateTime) {
-    return DateFormat('dd MMM yyyy  ${_timeFormatter()}').format(isoStringToLocalDate(dateTime));
+    return _format('dd MMM yyyy  ${_timeFormatter()}').format(isoStringToLocalDate(dateTime));
   }
 
   static String isoStringToLocalDateOnly(String dateTime) {
-    return DateFormat('dd MMM yyyy').format(isoStringToLocalDate(dateTime));
+    return _format('dd MMM yyyy').format(isoStringToLocalDate(dateTime));
   }
 
   static String stringToLocalDateOnly(String dateTime) {
-    return DateFormat('dd MMM yyyy').format(DateFormat('yyyy-MM-dd').parse(dateTime));
+    return _format('dd MMM yyyy').format(_format('yyyy-MM-dd').parse(dateTime));
   }
 
   static String localDateToIsoString(DateTime dateTime) {
-    return DateFormat('yyyy-MM-ddTHH:mm:ss.SSS').format(dateTime);
+    return _format('yyyy-MM-ddTHH:mm:ss.SSS').format(dateTime);
   }
 
   static String convertTimeToTime(String time) {
-    return DateFormat(_timeFormatter()).format(DateFormat('HH:mm').parse(time));
+    return _format(_timeFormatter()).format(_format('HH:mm').parse(time));
   }
 
   static DateTime convertStringTimeToDate(String time) {
-    return DateFormat('HH:mm').parse(time);
+    return _format('HH:mm').parse(time);
   }
 
   static String convertTimeToTimeDate(DateTime time) {
-    return DateFormat('HH:mm').format(time);
+    return _format('HH:mm').format(time);
   }
 
   static bool isAvailable(String? start, String? end, {DateTime? time}) {
@@ -156,8 +162,8 @@ class DateConverter {
     }else {
       currentTime = Get.find<SplashController>().currentTime;
     }
-    DateTime start0 = start != null ? DateFormat('HH:mm').parse(start) : DateTime(currentTime.year);
-    DateTime end0 = end != null ? DateFormat('HH:mm').parse(end) : DateTime(currentTime.year, currentTime.month, currentTime.day, 23, 59, 59);
+    DateTime start0 = start != null ? _format('HH:mm').parse(start) : DateTime(currentTime.year);
+    DateTime end0 = end != null ? _format('HH:mm').parse(end) : DateTime(currentTime.year, currentTime.month, currentTime.day, 23, 59, 59);
     DateTime startTime = DateTime(currentTime.year, currentTime.month, currentTime.day, start0.hour, start0.minute, start0.second);
     DateTime endTime = DateTime(currentTime.year, currentTime.month, currentTime.day, end0.hour, end0.minute, end0.second);
     if(endTime.isBefore(startTime)) {
@@ -203,7 +209,7 @@ class DateConverter {
   }
 
   static String localDateToIsoStringAMPM(DateTime dateTime) {
-    return DateFormat('${_timeFormatter()} | d-MMM-yyyy ').format(dateTime.toLocal());
+    return _format('${_timeFormatter()} | d-MMM-yyyy ').format(dateTime.toLocal());
   }
 
   static bool isBeforeTime(String? dateTime) {
@@ -229,7 +235,7 @@ class DateConverter {
 
   static String containTAndZToUTCFormat(String time) {
     var newTime = '${time.substring(0,10)} ${time.substring(11,23)}';
-    return DateFormat('dd MMM, yyyy').format(DateFormat('yyyy-MM-dd HH:mm:ss').parse(newTime));
+    return _format('dd MMM, yyyy').format(_format('yyyy-MM-dd HH:mm:ss').parse(newTime));
   }
 
   static String convertTodayYesterdayFormat(String createdAt) {
@@ -252,18 +258,18 @@ class DateConverter {
     if (createdAtDate.year == now.year &&
         createdAtDate.month == now.month &&
         createdAtDate.day == now.day) {
-      return DateFormat('h:mm a').format(createdAtDate);
+      return _format('h:mm a').format(createdAtDate);
     } else {
       return DateConverter.localDateToIsoStringAMPM(createdAtDate);
     }
   }
 
   static String convertRestaurantOpenTime(String time) {
-    return DateFormat('hh:mm a').format(DateFormat('HH:mm:ss').parse(time).toLocal());
+    return _format('hh:mm a').format(_format('HH:mm:ss').parse(time).toLocal());
   }
 
   static String dateTimeStringToFormattedTime(String dateTime) {
-    return DateFormat(_timeFormatter()).format(DateFormat('yyyy-MM-dd HH:mm:ss').parse(dateTime));
+    return _format(_timeFormatter()).format(_format('yyyy-MM-dd HH:mm:ss').parse(dateTime));
   }
 
   static DateTime formattingTripDateTime(DateTime pickedTime, DateTime pickedDate) {
@@ -296,13 +302,13 @@ class DateConverter {
   }
 
   static String dateToDateTime(DateTime dateTime) {
-    return DateFormat('yyyy-MM-dd HH:mm:ss').format(dateTime);
+    return _format('yyyy-MM-dd HH:mm:ss').format(dateTime);
   }
 
   static String convertTodayYesterdayDate(String createdAt) {
-    final DateTime createdDate = DateFormat('yyyy-MM-dd HH:mm:ss').parse(createdAt);
+    final DateTime createdDate = _format('yyyy-MM-dd HH:mm:ss').parse(createdAt);
     final DateTime now = DateTime.now();
-    final DateFormat formatter = DateFormat('dd MMM yyyy');
+    final DateFormat formatter = _format('dd MMM yyyy');
 
     if (createdDate.year == now.year && createdDate.month == now.month && createdDate.day == now.day) {
       return 'Today';
@@ -361,12 +367,12 @@ class DateConverter {
   }
 
   static String stringDateTimeToDate(String dateTime) {
-    return DateFormat('dd MMM, yyyy').format(DateFormat('yyyy-MM-dd').parse(dateTime));
+    return _format('dd MMM, yyyy').format(_format('yyyy-MM-dd').parse(dateTime));
   }
 
   static DateTime dateFormatToShow(String? date){
     return DateTime.now();
-    // return DateFormat('yyyy-MM-dd').parse(
+    // return _format('yyyy-MM-dd').parse(
     //   date ?? DateTime.now().add(Duration(seconds: Get.find<ConfigController>().config?.minimumScheduleBookTime ?? 0)).toString(),
     // );
   }
@@ -377,14 +383,14 @@ class DateConverter {
   }
 
   static String stringDateTimeToTimeOnly(String dateTime) {
-    return DateFormat(_timeFormatter()).format(DateFormat('yyyy-MM-dd HH:mm').parse(dateTime));
+    return _format(_timeFormatter()).format(_format('yyyy-MM-dd HH:mm').parse(dateTime));
   }
 
   /// 2025-04-15T13:45:30Z -> 4 Aug, 2025 10:15 AM
   static String iosStringToFormatedDateTime(String time) {
     try {
       final dateTime = DateTime.parse(time).toLocal();
-      return DateFormat('d MMM, yyyy h:mm a').format(dateTime);
+      return _format('d MMM, yyyy h:mm a').format(dateTime);
     } catch (_) {
       return '';
     }
@@ -393,32 +399,32 @@ class DateConverter {
   static String formatUtcTime(String utcString) {
     DateTime dateTime = DateTime.parse(utcString).toLocal();
 
-    final formatter = DateFormat('dd MMM yyyy');
+    final formatter = _format('dd MMM yyyy');
     return formatter.format(dateTime);
   }
 
   static String convertDateTimeToTime(DateTime time) {
-    return DateFormat(_timeFormatter()).format(time);
+    return _format(_timeFormatter()).format(time);
   }
   static String dateMonthYearTimeTwentyFourFormat(DateTime dateTime) {
     return _localDateFormatter('d MMM, y ${_timeFormatter()}').format(dateTime);
   }
 
   static DateTime isoUtcStringToLocalDate(String dateTime) {
-    return DateFormat('yyyy-MM-ddTHH:mm:ss.SSS').parse(dateTime, true).toLocal();
+    return _format('yyyy-MM-ddTHH:mm:ss.SSS').parse(dateTime, true).toLocal();
   }
 
   static String isoUtcStringToLocalDateOnly(String dateTime) {
-    return DateFormat('dd MMM yyyy').format(isoUtcStringToLocalDate(dateTime));
+    return _format('dd MMM yyyy').format(isoUtcStringToLocalDate(dateTime));
   }
 
   static DateFormat _localDateFormatter(String format){
-    return DateFormat(format);
+    return _format(format);
   }
 
   static String convertDateTimeRangeToString(DateTimeRange dateRange, {String format = 'dd / MM / yy'}) {
-    final startDate = DateFormat(format).format(dateRange.start);
-    final endDate = DateFormat(format).format(dateRange.end);
+    final startDate = _format(format).format(dateRange.start);
+    final endDate = _format(format).format(dateRange.end);
     if (startDate == endDate) {
       return startDate;
     }
@@ -426,13 +432,13 @@ class DateConverter {
   }
 
   static String dateStringMonthYear(DateTime ? dateTime) {
-    return DateFormat('d MMM, y').format(dateTime!);
+    return _format('d MMM, y').format(dateTime!);
   }
 
   /// Day + short month only (e.g. `26 Jul`) — used where a list of dates has to
   /// stay compact, such as the schedule-conflict banner on service checkout.
   static String dayMonthShort(DateTime dateTime) {
-    return DateFormat('d MMM').format(dateTime);
+    return _format('d MMM').format(dateTime);
   }
 
   static String dateMonthYearTime(DateTime ? dateTime) {
@@ -448,7 +454,7 @@ class DateConverter {
   }
 
   static String convertStringDateTimeToTime(String time) {
-    return DateFormat(_timeFormatter()).format(DateFormat('HH:mm').parse(time));
+    return _format(_timeFormatter()).format(_format('HH:mm').parse(time));
   }
 
   static DateTimeRange? convertDateTimeListToDateTimeRange(List<DateTime> dateList) {
@@ -479,11 +485,11 @@ class DateConverter {
   }
 
   static String convertStringTimeToTime(String time) {
-    return DateFormat(_timeFormatter()).format(DateFormat('HH:mm').parse(time));
+    return _format(_timeFormatter()).format(_format('HH:mm').parse(time));
   }
 
   static DateTime convertTimeToDateTime(String time) {
-    return DateFormat('HH:mm').parse(time);
+    return _format('HH:mm').parse(time);
   }
 
   static String formatDateShort(DateTime dateTime) => _localDateFormatter('d MMM yy').format(dateTime);

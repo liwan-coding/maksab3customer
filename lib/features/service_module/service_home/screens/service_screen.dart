@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:sixam_mart/features/dashboard/widgets/quick_filters_widget.dart';
 
@@ -5,10 +6,10 @@ class ServiceScreen extends StatefulWidget {
   final Key searchHeaderKey;
   final Key? exploreRestaurantKey;
   final ScrollController? scrollController;
-  final bool isSearchPinned;
+  final ValueListenable<bool>? isSearchPinned;
 
   const ServiceScreen({super.key,
-    required this.searchHeaderKey, this.exploreRestaurantKey, this.scrollController, this.isSearchPinned = false,
+    required this.searchHeaderKey, this.exploreRestaurantKey, this.scrollController, this.isSearchPinned,
   });
 
   static List<FoodModuleQuickFilterItem> get serviceQuickFilterItems => <FoodModuleQuickFilterItem>[];

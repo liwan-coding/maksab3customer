@@ -134,3 +134,84 @@ class _PaginatedListViewState extends State<PaginatedListView> {
     ]);
   }
 }
+
+/// Sliver counterpart of [PaginatedListView] for mobile feeds: builds only the
+/// visible items (no shrinkWrap Column), with the loader as the last item.
+/// Pagination rules match [PaginatedListView] (10 per page, 1-based offset).
+class PaginatedSliverList extends StatefulWidget {
+  final ScrollController scrollController;
+  final Future<void> Function(int offset) onPaginate;
+  final int? totalSize;
+  final int? offset;
+  final int itemCount;
+  final IndexedWidgetBuilder itemBuilder;
+  const PaginatedSliverList({super.key, required this.scrollController, required this.onPaginate, required this.totalSize,
+    required this.offset, required this.itemCount, required this.itemBuilder});
+
+  @override
+  State<PaginatedSliverList> createState() => _PaginatedSliverListState();
+}
+
+class _PaginatedSliverListState extends State<PaginatedSliverList> {
+  int _requestedOffset = 1;
+  bool _isLoading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.scrollController.addListener(_handleScroll);
+  }
+
+  @override
+  void didUpdateWidget(covariant PaginatedSliverList oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.scrollController != widget.scrollController) {
+      oldWidget.scrollController.removeListener(_handleScroll);
+      widget.scrollController.addListener(_handleScroll);
+    }
+    // A reload (filter change, refresh) starts again from page 1.
+    if ((widget.offset ?? 1) < _requestedOffset && !_isLoading) {
+      _requestedOffset = widget.offset ?? 1;
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.scrollController.removeListener(_handleScroll);
+    super.dispose();
+  }
+
+  void _handleScroll() {
+    if (_isLoading || widget.totalSize == null || !widget.scrollController.hasClients) return;
+    for (final ScrollPosition position in widget.scrollController.positions) {
+      if (position.pixels >= position.maxScrollExtent - 50) {
+        _paginate();
+        return;
+      }
+    }
+  }
+
+  Future<void> _paginate() async {
+    final int current = widget.offset ?? _requestedOffset;
+    final int pageCount = (widget.totalSize! / 10).ceil();
+    if (current >= pageCount || _requestedOffset > current) return;
+    _requestedOffset = current + 1;
+    setState(() => _isLoading = true);
+    await widget.onPaginate(_requestedOffset);
+    if (mounted) setState(() => _isLoading = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SliverList.builder(
+      itemCount: widget.itemCount + 1,
+      itemBuilder: (context, index) {
+        if (index < widget.itemCount) return widget.itemBuilder(context, index);
+        return _isLoading ? const Padding(
+          padding: EdgeInsets.all(Dimensions.paddingSizeSmall),
+          child: Center(child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2))),
+        ) : const SizedBox.shrink();
+      },
+    );
+  }
+}

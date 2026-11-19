@@ -97,7 +97,8 @@ class _ParcelSlider extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        CarouselSlider.builder(
+        // Own layer: autoplay slides repaint only the carousel, not the feed.
+        RepaintBoundary(child: CarouselSlider.builder(
           carouselController: carouselController,
           itemCount: bannerList.length,
           itemBuilder: (context, index, realIndex) => Container(
@@ -125,7 +126,7 @@ class _ParcelSlider extends StatelessWidget {
             autoPlayCurve: Curves.easeInOut,
             onPageChanged: (index, reason) => onPageChanged(index),
           ),
-        ),
+        )),
         const SizedBox(height: Dimensions.paddingSizeSmall),
         _DotIndicator(count: bannerList.length, currentIndexNotifier: currentIndexNotifier, carouselController: carouselController),
       ],
@@ -191,7 +192,8 @@ class _DynamicSlider extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        CarouselSlider.builder(
+        // Own layer: autoplay slides repaint only the carousel, not the feed.
+        RepaintBoundary(child: CarouselSlider.builder(
           carouselController: carouselController,
           itemCount: images.length,
           itemBuilder: (context, index, realIndex) => InkWell(
@@ -227,7 +229,7 @@ class _DynamicSlider extends StatelessWidget {
             autoPlayCurve: Curves.easeInOut,
             onPageChanged: (index, reason) => onPageChanged(index),
           ),
-        ),
+        )),
         const SizedBox(height: Dimensions.paddingSizeSmall),
         _DotIndicator(count: images.length, currentIndexNotifier: currentIndexNotifier, carouselController: carouselController),
       ],

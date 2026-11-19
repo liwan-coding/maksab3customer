@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:sixam_mart/common/widgets/lazy_sliver.dart';
@@ -40,8 +41,8 @@ class PharmacyModuleScreen extends StatefulWidget {
   final Key searchHeaderKey;
   final Key exploreRestaurantKey;
   final ScrollController scrollController;
-  final bool isSearchPinned;
-  const PharmacyModuleScreen({super.key, required this.searchHeaderKey, required this.exploreRestaurantKey, required this.scrollController, this.isSearchPinned = false});
+  final ValueListenable<bool>? isSearchPinned;
+  const PharmacyModuleScreen({super.key, required this.searchHeaderKey, required this.exploreRestaurantKey, required this.scrollController, this.isSearchPinned});
 
   @override
   State<PharmacyModuleScreen> createState() => _PharmacyModuleScreenState();
@@ -54,9 +55,8 @@ class _PharmacyModuleScreenState extends State<PharmacyModuleScreen> {
     return MultiSliver(children: [
       // Section: search and quick filters
       SliverToBoxAdapter(
-        child: Visibility(
-          visible: !widget.isSearchPinned,
-          maintainSize: true, maintainState: true, maintainAnimation: true,
+        child: InFeedSearchHeader(
+          pinned: widget.isSearchPinned,
           child: SearchAndQuickFilterWidget(key: widget.searchHeaderKey, isPinned: false),
         ),
       ),
@@ -64,7 +64,10 @@ class _PharmacyModuleScreenState extends State<PharmacyModuleScreen> {
       sliverGepY(value: Dimensions.paddingSizeExtraSmall),
 
       // shop by condition — section + gap collapse when empty
-      GetBuilder<ItemController>(builder: (controller) {
+      GetBuilder<ItemController>(
+        // Only this section's visibility; its content has its own builders.
+        filter: (controller) => controller.commonConditions == null || controller.commonConditions!.isNotEmpty,
+        builder: (controller) {
         final visible = controller.commonConditions == null || controller.commonConditions!.isNotEmpty;
         return _conditionalSection(visible: visible, slivers: [
           ShopByConditionSection(title: 'shop_by_condition'.tr,),
@@ -220,7 +223,10 @@ class _PharmacyModuleScreenState extends State<PharmacyModuleScreen> {
       // Section: Recommended For You
       LazySliver(
         onReveal: () => Get.find<StoreController>().getRecommendedStoreList(),
-        sliver: GetBuilder<StoreController>(builder: (controller) {
+        sliver: GetBuilder<StoreController>(
+          // Only this section's visibility; its content has its own builders.
+          filter: (controller) => controller.recommendedStoreList == null || controller.recommendedStoreList!.isNotEmpty,
+          builder: (controller) {
           final visible = controller.recommendedStoreList == null || controller.recommendedStoreList!.isNotEmpty;
           return _conditionalSection(visible: visible, slivers: [
             SliverToBoxAdapter(

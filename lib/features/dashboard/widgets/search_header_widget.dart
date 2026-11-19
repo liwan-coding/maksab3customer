@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:sixam_mart/features/dashboard/widgets/quick_filters_widget.dart';
 import 'package:sixam_mart/features/dashboard/widgets/search_widget.dart';
@@ -87,6 +88,28 @@ class SearchAndQuickFilterWidget extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The in-feed copy of the search header, hidden (size kept) while the pinned
+/// copy shows. It listens to [pinned] itself so a pin change rebuilds only this
+/// header, not the whole feed. A null [pinned] means never pinned.
+class InFeedSearchHeader extends StatelessWidget {
+  final ValueListenable<bool>? pinned;
+  final Widget child;
+  const InFeedSearchHeader({super.key, required this.pinned, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final ValueListenable<bool>? pinned = this.pinned;
+    if (pinned == null) return child;
+    return ValueListenableBuilder<bool>(
+      valueListenable: pinned,
+      child: child,
+      builder: (context, isPinned, child) => Visibility(
+        visible: !isPinned, maintainSize: true, maintainState: true, maintainAnimation: true, child: child!,
       ),
     );
   }

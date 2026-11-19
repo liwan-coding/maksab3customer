@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:sixam_mart/features/category/controllers/category_controller.dart';
 import 'package:sixam_mart/features/splash/controllers/splash_controller.dart';
@@ -13,6 +14,7 @@ class FoodModuleController extends GetxController {
   static const Duration _wordChangeDuration = Duration(milliseconds: 2500);
 
   Timer? _wordChangeTimer;
+  AppLifecycleListener? _lifecycle;
   int _wordIndex = 0;
   String _currentWord = '';
   String get currentWord => _currentWord;
@@ -21,10 +23,22 @@ class FoodModuleController extends GetxController {
   void onInit() {
     super.onInit();
     _updateCurrentWord();
+    _startWordTimer();
+    // No point rotating the hint while the app is in the background.
+    _lifecycle = AppLifecycleListener(onHide: _stopWordTimer, onShow: _startWordTimer);
+  }
+
+  void _startWordTimer() {
+    _wordChangeTimer?.cancel();
     _wordChangeTimer = Timer.periodic(_wordChangeDuration, (_) {
       _wordIndex++;
       _updateCurrentWord();
     });
+  }
+
+  void _stopWordTimer() {
+    _wordChangeTimer?.cancel();
+    _wordChangeTimer = null;
   }
 
   // Words shown after "Search for": on Home (no module selected) the available
@@ -67,6 +81,7 @@ class FoodModuleController extends GetxController {
   @override
   void onClose() {
     _wordChangeTimer?.cancel();
+    _lifecycle?.dispose();
     super.onClose();
   }
 }

@@ -430,7 +430,6 @@ class WebNewOnMartShimmer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
-      controller: ScrollController(),
       physics: const BouncingScrollPhysics(),
       scrollDirection: Axis.horizontal,
       itemCount: 10,

@@ -23,7 +23,9 @@ flutter run --profile --trace-startup -d <device>
 # 2. Android cold start x3 (profile APK installed by step 1)
 adb shell am force-stop om.thawani.user && adb shell am start -W -n om.thawani.user/com.sixamtech.sixam_mart_user.MainActivity
 # 3. Home scroll benchmark (writes build/startup.json, build/home_scroll_down.json, build/home_scroll_up.json)
-flutter drive --profile --no-dds --driver=test_driver/perf_driver.dart --target=integration_test/perf_home_scroll_test.dart -d <device>
+# --keep-app-running is REQUIRED: without it flutter drive uninstalls the app afterwards,
+# wiping the onboarding/address state the benchmark needs.
+flutter drive --profile --no-dds --keep-app-running --driver=test_driver/perf_driver.dart --target=integration_test/perf_home_scroll_test.dart -d <device>
 # 4. Size
 flutter build apk --release --analyze-size --target-platform android-arm64
 ```
@@ -77,37 +79,47 @@ Jank % = frames where build **or** raster time > 8.33 ms (120 Hz budget), comput
 
 ## Phase 2 — Scrolling & rebuild smoothness (~3–5 days)
 
-- [ ] **2.1 Virtualize home "Explore stores"** — `lib/features/dashboard/widgets/explore_restaurant_section.dart:131-176`
+- [x] **2.1 Virtualize home "Explore stores"** — `lib/features/dashboard/widgets/explore_restaurant_section.dart:131-176`
   - Replace `SliverToBoxAdapter` → `PaginatedListView` → `Column` → shrinkWrap `ListView` with `SliverList.builder` + `ValueKey(store.id)`; paginate from scroll controller; `GetBuilder(id: 'explore_stores')`. Template: `category_item_screen.dart:288-296`.
-- [ ] **2.2 Virtualize search results** — `lib/features/search/screens/section/search_result_section.dart:199,231,272,341,~304,697`
+  - **Done:** `FoodModuleExploreRestaurantsListWidget` is now a sliver (`SliverPadding` + `PaginatedSliverList`, `ValueKey(store.id)`); its `GetBuilder` has `filter: (storeModel, stores.length, offset)` so other StoreController updates no longer rebuild every card.
+- [x] **2.2 Virtualize search results** — `lib/features/search/screens/section/search_result_section.dart:199,231,272,341,~304,697`
   - `CustomScrollView` + `SliverList.builder` instead of `SingleChildScrollView` + `Column(List.generate)`.
-- [ ] **2.3 Sliver version of PaginatedListView** — `lib/common/widgets/paginated_list_view.dart`
+  - **Done:** all four tabs (services, items, stores, all) go through `_lazyPaginatedList` → `CustomScrollView` + `PaginatedSliverList`; `_ItemsSection`/`_ServicesSection` became `rows()` builders; store rows flattened with `ValueKey`. Not yet profiled (benchmark covers home only).
+- [~] **2.3 Sliver version of PaginatedListView** — `lib/common/widgets/paginated_list_view.dart`
   - Add `PaginatedSliverList`; cache `isDesktop` in `didChangeDependencies` (not per scroll tick, :48); don't rebuild `_offsetList` in `build` (:88-94). Migrate mobile users (17 files: `all_stores_screen.dart:202`, `store_item_search_screen.dart:115`, …).
-- [ ] **2.4 Scroll-driven setState → ValueNotifier**
+  - **Done:** `PaginatedSliverList` added (same 10/page, 1-based offset rules; resets on reload). Migrated: explore stores, search results. **Remaining:** the other 15 `PaginatedListView` users.
+- [x] **2.4 Scroll-driven setState → ValueNotifier**
   - `main_screen.dart:113-120` (`_isSearchPinned` passed into all module screens; reduce `findRenderObject`/`localToGlobal` per frame).
   - `dashboard_screen.dart:109-118` (nav bar visibility) + use `MediaQuery.viewInsetsOf` (:239).
   - `store_screen.dart:231` (`_showBackToTop`).
-- [ ] **2.5 Scoped `update()` ids** — start with StoreController (59 bare updates), ItemController (61)
+  - **Done:** MainScreen search/filter pin, back-to-top and header-scrolled-out are `ValueNotifier`s; module screens take `ValueListenable<bool>? isSearchPinned` via `InFeedSearchHeader`; status bar via `ListenableBuilder`. Dashboard `_navBarVisible` notifier (FAB, fade strip, nav pill) + `MediaQuery.viewInsetsOf`. Store `_showBackToTop` notifier. Not done: `findRenderObject`/`localToGlobal` per scroll frame in MainScreen (cheap on device; revisit if it shows in profiles).
+- [~] **2.5 Scoped `update()` ids** — start with StoreController (59 bare updates), ItemController (61)
   - Per-section ids for `features/dashboard/modules/*` (e.g. `food_module_screen.dart` ~173,208,225,237) and the 32 `GetBuilder<StoreController>` in dashboard/home.
   - `store_screen.dart:631-649` — scope the 3 nested builders; move `setCategoryList()` (:640) out of `build`.
-- [ ] **2.6 Remove saveLayer Opacity on scroll paths**
+  - **Done (via `filter`, not ids):** 12 section builders in food/grocery/pharmacy/shop module screens rebuild only when their visibility flips (verified each section's content has its own builder). Skipped: builders computing more than one value (grocery quick delivery, pharmacy quick/verified, basic medicine). **Remaining:** store screen nested builders (`store_screen.dart:631-649`), `setCategoryList()` in build.
+- [~] **2.6 Remove saveLayer Opacity on scroll paths**
   - `store_screen.dart:524,559,567,584` — opaque cover + `ColoredBox` overlay with alpha; title via text color alpha.
   - `dashboard/widgets/common_widget/store_card.dart:50` — static `Opacity(.88)` → `Image(opacity:)` / overlay.
   - `common/widgets/item_new_bottom_sheet.dart:569-722` — 6 scroll-linked Opacity → color alpha / `FadeTransition` on `ValueNotifier`.
-- [ ] **2.7 Stop perpetual animations**
+  - **Done:** store cover — opaque cover + `cardColor` overlay with alpha (visually identical), `Offstage` at 0. **Remaining:** `store_card.dart:50` static Opacity, `item_new_bottom_sheet.dart` scroll-linked Opacity.
+- [~] **2.7 Stop perpetual animations**
   - `dashboard_screen.dart:698` (`_JumpingPromo`), `ai_chat_bot_floating_button_widget.dart:53`, `main_screen.dart:509` — `forward()` + delayed re-trigger guarded by `mounted && TickerMode`.
   - `food_module_home_controller.dart:24` hint timer — pause on app background / covered route; `update(['hint'])`.
   - Shimmer: one `Shimmer` per section skeleton, not per tile (e.g. `home/widgets/views/category_view.dart:354`).
   - Delete dead `lib/common/widgets/animated_search_hint_text.dart`.
-- [ ] **2.8 Off-main-thread JSON** — `lib/api/api_client.dart:300`
+  - **Done:** `_JumpingPromo` runs only the 0.7 s hop then a 1.9 s timer (no idle frames) + RepaintBoundary; AI sparkle is paint-only (`CustomPainter(repaint:)`) in its own layer; search hint timer pauses while app hidden (`AppLifecycleListener`); dead `animated_search_hint_text.dart` deleted. Left: ride ripple (only during an active ride). **Deferred:** shimmer-per-section (133 files; only while loading).
+- [x] **2.8 Off-main-thread JSON** — `lib/api/api_client.dart:300`
   - `compute(jsonDecode, body)` above `JsonParseHelper.isolateThresholdBytes` (non-web). Extend `rawBody` path to store lists, popular/latest/recommended, config. Remove `Get.find<SplashController>()` from `ItemModel.fromJson` so it can move off-isolate.
-- [ ] **2.9 Card build() cost**
+  - **Done:** `handleResponse` is async; bodies ≥ 32 KB decode via `compute(jsonDecode)` (non-web). Callers now `return await` so errors stay inside their try. `fromJson` still on main isolate.
+- [~] **2.9 Card build() cost**
   - `featured_store_card.dart:33-34,367` — `Map<int,String>` for category names in CategoryController.
   - `card_design/item_card.dart:112,166,172,182` — precompute availability/price.
   - `helper/date_converter.dart` — `static final DateFormat` instances.
   - `RepaintBoundary` around autoplay carousels (`banner_view.dart`, `middle_section_banner_view.dart`, `navbar_promo_banner.dart`).
   - `ValueKey(id)` on paginated cards; `itemExtent`/`prototypeItem` on fixed-height lists.
-- [ ] **2.10 Leaked ScrollControllers in build()** — `popular_item_view.dart:44`, `top_offers_near_me.dart:37`, `new_on_mart_view.dart:55`, `views/category_view.dart:20,154,260`, `order_view_widget.dart:25` — remove unused ones / make Stateful + dispose.
+  - **Done:** `DateConverter` caches `DateFormat` per pattern+locale (65 sites); `RepaintBoundary` around home autoplay carousels (`banner_view.dart`, both sliders in `banner_slider.dart`). **Skipped:** category-name map (list is tens of items — microseconds). **Remaining:** item_card availability/price precompute, itemExtent on fixed rows.
+- [x] **2.10 Leaked ScrollControllers in build()** — `popular_item_view.dart:44`, `top_offers_near_me.dart:37`, `new_on_mart_view.dart:55`, `views/category_view.dart:20,154,260`, `order_view_widget.dart:25` — remove unused ones / make Stateful + dispose.
+  - **Done:** `FoodModuleExploreRestaurantsListWidget` is now a sliver (`SliverPadding` + `PaginatedSliverList`, `ValueKey(store.id)`); its `GetBuilder` has `filter: (storeModel, stores.length, offset)` so other StoreController updates no longer rebuild every card.
 
 ---
 
@@ -180,5 +192,6 @@ Device: Galaxy S25 Ultra, Android 16, 120 Hz, profile mode (size: release).
 ## Log
 
 - 2026-11-19 — Audit completed, plan created.
+- 2026-11-20 — Phase 2 code mostly done (see notes); device numbers pending — benchmark run uninstalled the app (fixed: `--keep-app-running`), app needs onboarding again.
 - 2026-11-20 — Phase 1 done except 1.7 owner items (keystore, Flutter stable). After-P1 numbers recorded (single run each; S25 Ultra).
 - 2026-11-19 — Phase 0 Android baseline recorded (S25 Ultra). Added `integration_test/perf_home_scroll_test.dart` + `test_driver/perf_driver.dart`.

@@ -37,7 +37,8 @@ class BannerView extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
-              child: CarouselSlider.builder(
+              // Own layer: autoplay slides repaint only the carousel, not the feed.
+              child: RepaintBoundary(child: CarouselSlider.builder(
                 options: CarouselOptions(
                   autoPlay: true,
                   enlargeCenterPage: true,
@@ -101,7 +102,7 @@ class BannerView extends StatelessWidget {
                     ),
                   );
                 },
-              ),
+              )),
             ),
 
             const SizedBox(height: Dimensions.paddingSizeExtraSmall),

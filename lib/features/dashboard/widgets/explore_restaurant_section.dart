@@ -28,7 +28,7 @@ class ExploreRestaurantSection extends StatelessWidget {
           pinned: true,
           delegate: FoodModuleExploreRestaurantFilterHeaderDelegate(filterKey: exploreRestaurantKey),
         ),
-        sliverPadX(child: FoodModuleExploreRestaurantsListWidget(scrollController: scrollController)),
+        sliverPadX(isSliver: true, child: FoodModuleExploreRestaurantsListWidget(scrollController: scrollController)),
         sliverGepY(value: Dimensions.paddingSizeExtraLarge),
       ],
     );
@@ -122,20 +122,24 @@ class FoodModuleExploreRestaurantsFilterWidget extends StatelessWidget {
   }
 }
 
+/// A sliver: the explore feed grows by a page per scroll, so it is built
+/// lazily ([PaginatedSliverList]) instead of as a shrink-wrapped Column.
 class FoodModuleExploreRestaurantsListWidget extends StatelessWidget {
   final ScrollController scrollController;
   const FoodModuleExploreRestaurantsListWidget({super.key, required this.scrollController});
 
   @override
   Widget build(BuildContext context) {
-    return GetBuilder<StoreController>(builder: (storeController) {
+    // Rebuild only when this feed's data changes, not on every StoreController
+    // update() (it has dozens, several fired mid-scroll by lazy sections).
+    return GetBuilder<StoreController>(filter: (c) => (c.storeModel, c.storeModel?.stores?.length, c.storeModel?.offset), builder: (storeController) {
       final List<Store>? stores = storeController.storeModel?.stores;
 
       if(stores == null) {
-        return const _ExploreShimmer();
+        return const SliverToBoxAdapter(child: _ExploreShimmer());
       }
       if(stores.isEmpty) {
-        return Padding(
+        return SliverToBoxAdapter(child: Padding(
           padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeLarge),
           child: Center(
             child: Text(
@@ -146,23 +150,21 @@ class FoodModuleExploreRestaurantsListWidget extends StatelessWidget {
               ),
             ),
           ),
-        );
+        ));
       }
 
-      return PaginatedListView(
-        scrollController: scrollController,
-        totalSize: storeController.storeModel?.totalSize,
-        offset: storeController.storeModel?.offset,
-        onPaginate: (int? offset) async => await storeController.getStoreList(offset!, false),
-        itemView: ListView.builder(
-          shrinkWrap: true,
-          primary: false,
-          physics: const NeverScrollableScrollPhysics(),
-          padding: const EdgeInsets.only(top: Dimensions.paddingSizeDefault),
+      return SliverPadding(
+        padding: const EdgeInsets.only(top: Dimensions.paddingSizeDefault),
+        sliver: PaginatedSliverList(
+          scrollController: scrollController,
+          totalSize: storeController.storeModel?.totalSize,
+          offset: storeController.storeModel?.offset,
+          onPaginate: (int offset) => storeController.getStoreList(offset, false),
           itemCount: stores.length,
           itemBuilder: (context, index) {
             final Store store = stores[index];
             return Padding(
+              key: ValueKey(store.id),
               padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
               child: FeaturedStoreCard(
                 data: store,

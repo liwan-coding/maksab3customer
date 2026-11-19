@@ -74,7 +74,9 @@ class DashboardScreenState extends State<DashboardScreen> {
 
   late bool _isLogin;
   bool active = false;
-  bool _navBarVisible = true;
+  // Notifier, not setState: a scroll-direction flip only rebuilds the nav bar,
+  // FAB and fade strip that read it, not the whole dashboard.
+  final ValueNotifier<bool> _navBarVisible = ValueNotifier(true);
 
   Animation<double>? _secondaryAnimation;
   bool _coveredByOpaque = false;
@@ -105,17 +107,16 @@ class DashboardScreenState extends State<DashboardScreen> {
 
   bool _handleScrollNotification(ScrollNotification notification) {
     if (notification is UserScrollNotification && notification.metrics.axis == Axis.vertical) {
-      if (notification.direction == ScrollDirection.reverse && _navBarVisible) {
-        setState(() => _navBarVisible = false);
-      } else if (notification.direction == ScrollDirection.forward && !_navBarVisible) {
-        setState(() => _navBarVisible = true);
+      if (notification.direction == ScrollDirection.reverse) {
+        _navBarVisible.value = false;
+      } else if (notification.direction == ScrollDirection.forward) {
+        _navBarVisible.value = true;
       }
     }
     if (notification is ScrollEndNotification &&
         notification.metrics.axis == Axis.vertical &&
-        notification.metrics.pixels <= 0 &&
-        !_navBarVisible) {
-      setState(() => _navBarVisible = true);
+        notification.metrics.pixels <= 0) {
+      _navBarVisible.value = true;
     }
     return false;
   }
@@ -186,6 +187,7 @@ class DashboardScreenState extends State<DashboardScreen> {
   void dispose() {
     _secondaryAnimation?.removeListener(_onCoverChanged);
     _pageController?.dispose();
+    _navBarVisible.dispose();
     HomeStatusBarTint.active.value = false;
     super.dispose();
   }
@@ -236,7 +238,8 @@ class DashboardScreenState extends State<DashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    bool keyboardVisible = MediaQuery.of(context).viewInsets.bottom != 0;
+    // viewInsetsOf, not MediaQuery.of: don't rebuild on unrelated MediaQuery changes.
+    bool keyboardVisible = MediaQuery.viewInsetsOf(context).bottom != 0;
     return GetBuilder<SplashController>(
       builder: (splashController) {
         return PopScope(
@@ -261,20 +264,20 @@ class DashboardScreenState extends State<DashboardScreen> {
                         final double promoOffset = _shouldShowHappyHourBanner(happyHourController, splashController)
                             ? (happyHourController.bannerHeight > 0 ? happyHourController.bannerHeight : _kPromoBannerReservedHeight) + promoBottomInset
                             : _shouldShowNavbarPromo(flashSaleController, splashController) ? _kPromoBannerReservedHeight + promoBottomInset : 0;
-                        return IgnorePointer(
-                          ignoring: !_navBarVisible,
+                        return ValueListenableBuilder<bool>(valueListenable: _navBarVisible, builder: (context, navBarVisible, _) => IgnorePointer(
+                          ignoring: !navBarVisible,
                           child: AnimatedScale(
-                            scale: _navBarVisible ? 1.0 : 0.0,
+                            scale: navBarVisible ? 1.0 : 0.0,
                             duration: const Duration(milliseconds: 220),
                             curve: Curves.easeOutBack,
                             child: AnimatedOpacity(
-                              opacity: _navBarVisible ? 1.0 : 0.0,
+                              opacity: navBarVisible ? 1.0 : 0.0,
                               duration: const Duration(milliseconds: 180),
                               curve: Curves.easeOut,
                               child: _HomeFloatingActionButton(splashController: splashController, extraBottomOffset: promoOffset),
                             ),
                           ),
-                        );
+                        ));
                       });
                     }) : null,
                     body: ExpandableBottomSheet(
@@ -293,9 +296,9 @@ class DashboardScreenState extends State<DashboardScreen> {
             
                         ResponsiveHelper.isDesktop(context) || keyboardVisible ? const SizedBox() : Positioned(
                           bottom: 0, left: 0, right: 0,
-                          child: IgnorePointer(
+                          child: ValueListenableBuilder<bool>(valueListenable: _navBarVisible, builder: (context, navBarVisible, _) => IgnorePointer(
                             child: AnimatedSlide(
-                              offset: _navBarVisible ? Offset.zero : const Offset(0, 1),
+                              offset: navBarVisible ? Offset.zero : const Offset(0, 1),
                               duration: const Duration(milliseconds: 250),
                               curve: Curves.easeInOut,
                               child: Container(
@@ -312,17 +315,17 @@ class DashboardScreenState extends State<DashboardScreen> {
                                 ),
                               ),
                             ),
-                          ),
+                          )),
                         ),
             
                         ResponsiveHelper.isDesktop(context) || keyboardVisible ? const SizedBox() : Positioned(
                           bottom: Dimensions.paddingSizeDefault,
                           left: Dimensions.paddingSizeDefault,
                           right: Dimensions.paddingSizeDefault,
-                          child: IgnorePointer(
-                            ignoring: !_navBarVisible,
+                          child: ValueListenableBuilder<bool>(valueListenable: _navBarVisible, builder: (context, navBarVisible, _) => IgnorePointer(
+                            ignoring: !navBarVisible,
                             child: AnimatedSlide(
-                              offset: _navBarVisible ? Offset.zero : const Offset(0, 2),
+                              offset: navBarVisible ? Offset.zero : const Offset(0, 2),
                               duration: const Duration(milliseconds: 250),
                               curve: Curves.easeInOut,
                               child: Stack(alignment: Alignment.bottomCenter, clipBehavior: Clip.none, children: [
@@ -426,7 +429,7 @@ class DashboardScreenState extends State<DashboardScreen> {
                           ),
                               ]),
                             ),
-                          ),
+                          )),
                         ),
                       ]),
             
@@ -689,32 +692,48 @@ class _JumpingPromo extends StatefulWidget {
 class _JumpingPromoState extends State<_JumpingPromo> with SingleTickerProviderStateMixin {
   static const double _hopHeight = 10;
 
+  // Same 2.6 s rhythm as before (0.7 s hop, 1.9 s rest), but the rest is a
+  // timer instead of a ConstantTween, so no frames are produced while idle.
+  static const Duration _hopDuration = Duration(milliseconds: 702);
+  static const Duration _restDuration = Duration(milliseconds: 1898);
+
   late final AnimationController _controller;
   late final Animation<double> _hop;
+  Timer? _restTimer;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 2600))..repeat();
+    _controller = AnimationController(vsync: this, duration: _hopDuration)
+      ..addStatusListener((status) {
+        if (status == AnimationStatus.completed) {
+          _restTimer = Timer(_restDuration, () {
+            if (mounted) _controller.forward(from: 0);
+          });
+        }
+      })
+      ..forward();
     _hop = TweenSequence<double>(<TweenSequenceItem<double>>[
       TweenSequenceItem(tween: Tween<double>(begin: 0, end: -1).chain(CurveTween(curve: Curves.easeOut)), weight: 10),
       TweenSequenceItem(tween: Tween<double>(begin: -1, end: 0).chain(CurveTween(curve: Curves.bounceOut)), weight: 17),
-      TweenSequenceItem(tween: ConstantTween<double>(0), weight: 73),
     ]).animate(_controller);
   }
 
   @override
   void dispose() {
+    _restTimer?.cancel();
     _controller.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _hop,
-      builder: (context, child) => Transform.translate(offset: Offset(0, _hop.value * _hopHeight), child: child),
-      child: widget.child,
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: _hop,
+        builder: (context, child) => Transform.translate(offset: Offset(0, _hop.value * _hopHeight), child: child),
+        child: widget.child,
+      ),
     );
   }
 }

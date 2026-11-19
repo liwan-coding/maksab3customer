@@ -105,7 +105,8 @@ class _StoreScreenState extends State<StoreScreen> {
   final GlobalKey _bundleSectionKey = GlobalKey();
   final Map<int, double> _sectionOffsets = {};
   int _visibleTabSignature = -1;
-  bool _showBackToTop = false;
+  // Notifier, not setState: crossing the threshold rebuilds only the button.
+  final ValueNotifier<bool> _showBackToTop = ValueNotifier(false);
   static const double _backToTopThreshold = 400;
   static const double _backToTopGap = 12;
   final ValueNotifier<double?> _backToTopTop = ValueNotifier(null);
@@ -165,6 +166,7 @@ class _StoreScreenState extends State<StoreScreen> {
     scrollController.removeListener(() {});
     scrollController.dispose();
     _backToTopTop.dispose();
+    _showBackToTop.dispose();
     _categoryScrollIndex.dispose();
     final StoreController storeController = Get.find<StoreController>();
     if (storeController.store?.id == widget.store?.id) {
@@ -227,9 +229,7 @@ class _StoreScreenState extends State<StoreScreen> {
       if (showBackToTop) {
         _backToTopTop.value = _resolveBackToTopTop();
       }
-      if (showBackToTop != _showBackToTop) {
-        setState(() => _showBackToTop = showBackToTop);
-      }
+      _showBackToTop.value = showBackToTop;
     });
   }
 
@@ -521,8 +521,11 @@ class _StoreScreenState extends State<StoreScreen> {
         return Stack(fit: StackFit.expand, children: <Widget>[
           Container(color: Theme.of(context).cardColor),
 
-          Opacity(
-            opacity: coverOpacity,
+          // Cover stays opaque and a card-coloured overlay fades in on top (same
+          // look as fading the cover over the card background): an Opacity whose
+          // value changes every scroll frame forces a full-width offscreen layer.
+          Offstage(
+            offstage: coverOpacity == 0,
             child: IgnorePointer(
               ignoring: t > 0.5,
               child: Stack(children: <Widget>[
@@ -561,6 +564,9 @@ class _StoreScreenState extends State<StoreScreen> {
               ]),
             ),
           ),
+
+          if (coverOpacity < 1)
+            IgnorePointer(child: ColoredBox(color: Theme.of(context).cardColor.withValues(alpha: 1 - coverOpacity))),
 
           Align(
             alignment: Alignment.topCenter,
@@ -1035,8 +1041,11 @@ class _StoreScreenState extends State<StoreScreen> {
 
           ValueListenableBuilder<double?>(
             valueListenable: _backToTopTop,
-            builder: (context, top, _) => BackToTopButton(visible: _showBackToTop, onTap: _scrollToTop,
-              top: top ?? (_appBarBottom + _backToTopGap),
+            builder: (context, top, _) => ValueListenableBuilder<bool>(
+              valueListenable: _showBackToTop,
+              builder: (context, visible, _) => BackToTopButton(visible: visible, onTap: _scrollToTop,
+                top: top ?? (_appBarBottom + _backToTopGap),
+              ),
             ),
           ),
 

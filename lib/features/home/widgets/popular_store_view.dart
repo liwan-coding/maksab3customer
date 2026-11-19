@@ -47,7 +47,6 @@ class PopularStoreView extends StatelessWidget {
           SizedBox(
             height: 175,
             child: storeList != null ? ListView.builder(
-              controller: ScrollController(),
               physics: const BouncingScrollPhysics(),
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.only(left: Dimensions.paddingSizeSmall),

@@ -16,6 +16,10 @@ import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart';
+import 'package:sixam_mart/helper/json_parse_helper.dart';
+
+// Top-level so it can run on a worker isolate via compute().
+dynamic _decodeJson(String source) => jsonDecode(source);
 
 class ApiClient extends GetxService {
   final String appBaseUrl;
@@ -150,7 +154,7 @@ class ApiClient extends GetxService {
       if (moduleScoped && !_moduleSelectionUnchanged(requestModuleId)) {
         return const Response(statusCode: 499, statusText: 'stale module response');
       }
-      return handleResponse(response, uri, handleError, rawBody: rawBody);
+      return await handleResponse(response, uri, handleError, rawBody: rawBody);
     } catch (e) {
       if (kDebugMode) {
         print('------------${e.toString()}');
@@ -179,7 +183,7 @@ class ApiClient extends GetxService {
         Uri.parse(appBaseUrl + uri),
         body: jsonEncode(newBody), headers: headers ?? _mainHeaders).timeout(Duration(seconds: timeout ?? timeoutInSeconds)
       );
-      return handleResponse(response, uri, handleError);
+      return await handleResponse(response, uri, handleError);
     } catch (e) {
       return Response(statusCode: 1, statusText: noInternetMessage);
     }
@@ -243,7 +247,7 @@ class ApiClient extends GetxService {
         '====> API Multipart file parts: ${request.files.map((f) => '${f.field} (${f.filename}, ${f.length} bytes)').toList()}',
       );
       http.Response response = await http.Response.fromStream(await _httpClient.send(request).timeout(const Duration(seconds: _uploadTimeoutInSeconds)));
-      return handleResponse(response, uri, handleError);
+      return await handleResponse(response, uri, handleError);
     } catch (e) {
       return Response(statusCode: 1, statusText: noInternetMessage);
     }
@@ -258,7 +262,7 @@ class ApiClient extends GetxService {
         print('====> API Body: $body');
       }
       http.Response response = await _httpClient.put(Uri.parse(appBaseUrl + uri), body: jsonEncode(body), headers: headers ?? _mainHeaders).timeout(Duration(seconds: timeoutInSeconds));
-      return handleResponse(response, uri, handleError);
+      return await handleResponse(response, uri, handleError);
     } catch (e) {
       return Response(statusCode: 1, statusText: noInternetMessage);
     }
@@ -277,18 +281,18 @@ class ApiClient extends GetxService {
       http.Response response = await _httpClient
           .delete(Uri.parse(appBaseUrl + uri), headers: headers ?? _mainHeaders, body: body != null ? jsonEncode(body) : null)
           .timeout(Duration(seconds: timeoutInSeconds));
-      return handleResponse(response, uri, handleError);
+      return await handleResponse(response, uri, handleError);
     } catch (e) {
       return Response(statusCode: 1, statusText: noInternetMessage);
     }
   }
 
-  Response handleResponse(
+  Future<Response> handleResponse(
     http.Response response,
     String uri,
     bool handleError, {
     bool rawBody = false,
-  }) {
+  }) async {
     // `http.Response.body` is a *getter* that re-runs the charset decode over
     // `bodyBytes` on every access, so reading it twice (once to parse, once for
     // `bodyString`) UTF-8-decoded the whole payload twice per request. Read it
@@ -302,7 +306,11 @@ class ApiClient extends GetxService {
     final bool skipDecode = rawBody && isSuccessCode(response.statusCode);
     if (!skipDecode) {
       try {
-        body = jsonDecode(bodyText);
+        // Large bodies (store/item lists, config) decode on a worker isolate so
+        // the parse doesn't drop frames; the decoded map comes back uncopied.
+        body = (!kIsWeb && bodyText.length >= JsonParseHelper.isolateThresholdBytes)
+            ? await compute(_decodeJson, bodyText, debugLabel: 'ApiClient.decode')
+            : jsonDecode(bodyText);
       } catch (_) {}
     }
     // The envelope carries its human-readable `message` at the top level, beside

@@ -196,16 +196,11 @@ class SearchResultSectionState extends State<SearchResultSection> {
       if (isServiceModule) {
         if (sc.searchServiceList == null) return const _SearchResultShimmer();
         if (services.isEmpty) return const _NoResultView();
-        return SingleChildScrollView(
-          controller: _scrollController,
-          child: PaginatedListView(
-            scrollController: _scrollController,
-            totalSize: sc.searchServiceTotalSize,
-            offset: sc.searchServiceOffset,
-            onPaginate: (int? offset) async => await sc.paginateSearchServices(widget.searchText),
-            itemView: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+        return _lazyPaginatedList(
+        totalSize: sc.searchServiceTotalSize,
+        offset: sc.searchServiceOffset,
+        onPaginate: () async => await sc.paginateSearchServices(widget.searchText),
+        children: [
                 const SizedBox(height: Dimensions.paddingSizeDefault),
                 Padding(
                   padding: const EdgeInsets.symmetric(
@@ -219,25 +214,17 @@ class SearchResultSectionState extends State<SearchResultSection> {
                   ),
                 ),
                 const SizedBox(height: Dimensions.paddingSizeDefault),
-                _ServicesSection(services: services),
+                ..._ServicesSection.rows(context, services),
                 const SizedBox(height: Dimensions.paddingSizeDefault),
-              ],
-            ),
-          ),
-        );
+              ]);
       }
       if (sc.searchItemList == null) return const _SearchResultShimmer();
       if (items.isEmpty) return const _NoResultView();
-      return SingleChildScrollView(
-        controller: _scrollController,
-        child: PaginatedListView(
-          scrollController: _scrollController,
-          totalSize: sc.searchItemTotalSize,
-          offset: sc.searchItemOffset,
-          onPaginate: (int? offset) async => await sc.paginateSearchItems(widget.searchText),
-          itemView: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+      return _lazyPaginatedList(
+        totalSize: sc.searchItemTotalSize,
+        offset: sc.searchItemOffset,
+        onPaginate: () async => await sc.paginateSearchItems(widget.searchText),
+        children: [
               const SizedBox(height: Dimensions.paddingSizeDefault),
               Padding(
                 padding: const EdgeInsets.symmetric(
@@ -251,12 +238,9 @@ class SearchResultSectionState extends State<SearchResultSection> {
                 ),
               ),
               const SizedBox(height: Dimensions.paddingSizeDefault),
-              _ItemsSection(items: items),
+              ..._ItemsSection.rows(context, items),
               const SizedBox(height: Dimensions.paddingSizeDefault),
-            ],
-          ),
-        ),
-      );
+            ]);
     }
 
     // ── Stores tab ───────────────────────────────────────────────────────────
@@ -269,16 +253,11 @@ class SearchResultSectionState extends State<SearchResultSection> {
           .module!
           .showRestaurantText!;
       final List<Store> stores = sc.searchStoreList!;
-      return SingleChildScrollView(
-        controller: _scrollController,
-        child: PaginatedListView(
-          scrollController: _scrollController,
-          totalSize: sc.searchStoreTotalSize,
-          offset: sc.searchStoreOffset,
-          onPaginate: (int? offset) async => await sc.paginateSearchStores(widget.searchText),
-          itemView: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+      return _lazyPaginatedList(
+        totalSize: sc.searchStoreTotalSize,
+        offset: sc.searchStoreOffset,
+        onPaginate: () async => await sc.paginateSearchStores(widget.searchText),
+        children: [
               const SizedBox(height: Dimensions.paddingSizeDefault),
               Padding(
                 padding: const EdgeInsets.symmetric(
@@ -296,30 +275,23 @@ class SearchResultSectionState extends State<SearchResultSection> {
                 ),
               ),
               Gaps.verticalGapOf(Dimensions.paddingSizeLarge),
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: Dimensions.paddingSizeDefault,
-                ),
-                child: Column(
-                  children: List.generate(stores.length, (int index) {
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault),
-                      child: FeaturedStoreCard(
-                        data: stores[index],
-                        width: double.infinity,
-                        imageHeight: 150,
-                        isQuick: false,
-                        onTap: () => _openSearchStore(stores[index]),
-                      ),
-                    );
-                  }),
-                ),
-              ),
+              ...List.generate(stores.length, (int index) {
+                return Padding(
+                  key: ValueKey(stores[index].id),
+                  padding: const EdgeInsets.only(
+                    left: Dimensions.paddingSizeDefault, right: Dimensions.paddingSizeDefault, bottom: Dimensions.paddingSizeDefault,
+                  ),
+                  child: FeaturedStoreCard(
+                    data: stores[index],
+                    width: double.infinity,
+                    imageHeight: 150,
+                    isQuick: false,
+                    onTap: () => _openSearchStore(stores[index]),
+                  ),
+                );
+              }),
               const SizedBox(height: Dimensions.paddingSizeDefault),
-            ],
-          ),
-        ),
-      );
+            ]);
     }
 
     // ── All tab ──────────────────────────────────────────────────────────────
@@ -338,15 +310,10 @@ class SearchResultSectionState extends State<SearchResultSection> {
     }
     final bool showRestaurant = Get.find<SplashController>().configModel!.moduleConfig!.module!.showRestaurantText!;
 
-    return SingleChildScrollView(
-      controller: _scrollController,
-      // Vertical scroll loads more stores; items also paginate so the carousel
-      // keeps growing. The store totals drive the pagination guard/loader.
-      child: PaginatedListView(
-        scrollController: _scrollController,
+    return _lazyPaginatedList(
         totalSize: sc.searchStoreTotalSize,
         offset: sc.searchStoreOffset,
-        onPaginate: (int? offset) async {
+        onPaginate: () async {
           await sc.paginateSearchStores(widget.searchText);
           if (isServiceModule) {
             await sc.paginateSearchServices(widget.searchText);
@@ -354,9 +321,7 @@ class SearchResultSectionState extends State<SearchResultSection> {
             await sc.paginateSearchItems(widget.searchText);
           }
         },
-        itemView: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+        children: [
             if (itemsLoaded) ...[
               const SizedBox(height: Dimensions.paddingSizeDefault),
               Padding(
@@ -425,10 +390,7 @@ class SearchResultSectionState extends State<SearchResultSection> {
                 const _NoResultView(kind: _EmptyKind.store),
             ],
             const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-          ],
-        ),
-      ),
-    );
+          ]);
   }
 
   // Fetches whichever lists the active tab needs (items and/or stores) when they
@@ -479,6 +441,24 @@ class SearchResultSectionState extends State<SearchResultSection> {
     if (restoreItemSearchMode && _filter != _SearchFilter.stores) {
       searchController.setStore(false);
     }
+  }
+
+  // Lazily built result list: only on-screen rows are built and laid out,
+  // instead of a SingleChildScrollView Column that grows with every page.
+  Widget _lazyPaginatedList({required int? totalSize, required int? offset, required Future<void> Function() onPaginate, required List<Widget> children}) {
+    return CustomScrollView(
+      controller: _scrollController,
+      slivers: [
+        PaginatedSliverList(
+          scrollController: _scrollController,
+          totalSize: totalSize,
+          offset: offset,
+          onPaginate: (_) => onPaginate(),
+          itemCount: children.length,
+          itemBuilder: (_, int index) => children[index],
+        ),
+      ],
+    );
   }
 
   Iterable<Widget> _storeGroupWidgets(List<Store> stores) sync* {
@@ -683,20 +663,17 @@ class _FilterChip extends StatelessWidget {
 
 // ── Items section (Food tab) ──────────────────────────────────────────────────
 
-class _ItemsSection extends StatelessWidget {
-  final List<Item> items;
-  const _ItemsSection({required this.items});
+class _ItemsSection {
+  _ItemsSection._();
 
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: Dimensions.paddingSizeDefault,
-      ),
-      child: Column(
-        children: List.generate(items.length, (index) {
+  /// One widget per result, horizontally padded, so the result list can build
+  /// them lazily instead of as one Column.
+  static List<Widget> rows(BuildContext context, List<Item> items) => List.generate(items.length, (index) {
           final bool isLast = index == items.length - 1;
-          return Container(
+          return Padding(
+        key: ValueKey(items[index].id),
+        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+        child: Container(
             margin: EdgeInsets.only(
               bottom: isLast ? 0 : Dimensions.paddingSizeDefault,
             ),
@@ -719,30 +696,25 @@ class _ItemsSection extends StatelessWidget {
               width: double.infinity,
               index: index,
             ),
-          );
-        }),
-      ),
-    );
-  }
+          ),
+      );
+        });
 }
 
 // ── Services section (service module item tab) ────────────────────────────────
 
-class _ServicesSection extends StatelessWidget {
-  final List<Service> services;
-  const _ServicesSection({required this.services});
+class _ServicesSection {
+  _ServicesSection._();
 
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: Dimensions.paddingSizeDefault,
-      ),
-      child: Column(
-        children: List.generate(services.length, (index) {
+  /// One widget per result, horizontally padded, so the result list can build
+  /// them lazily instead of as one Column.
+  static List<Widget> rows(BuildContext context, List<Service> services) => List.generate(services.length, (index) {
           final bool isLast = index == services.length - 1;
           final Service service = services[index];
-          return Container(
+          return Padding(
+        key: ValueKey(services[index].id),
+        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+        child: Container(
             margin: EdgeInsets.only(
               bottom: isLast ? 0 : Dimensions.paddingSizeDefault,
             ),
@@ -765,11 +737,9 @@ class _ServicesSection extends StatelessWidget {
               width: double.infinity,
               onFavourite: () => Get.find<ServiceController>().toggleFavourite(service),
             ),
-          );
-        }),
-      ),
-    );
-  }
+          ),
+      );
+        });
 }
 
 // Opens a search-result store: results can span modules, so point the active

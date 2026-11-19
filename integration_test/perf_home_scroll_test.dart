@@ -1,12 +1,13 @@
 // Performance baseline: home feed scroll.
 //
 // Run on a real device in profile mode (see docs/PERFORMANCE_PLAN.md, Phase 0):
-//   flutter drive --profile --no-dds \
+//   flutter drive --profile --no-dds --keep-app-running \
 //     --driver=test_driver/perf_driver.dart \
 //     --target=integration_test/perf_home_scroll_test.dart -d <device>
 //
 // Assumes the app on the device is already past onboarding with a saved
-// address (app data is kept across installs with the same signing key).
+// address. --keep-app-running matters: without it flutter drive uninstalls the
+// app when done, which wipes that state.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -31,8 +32,10 @@ void main() {
     final Stopwatch launch = Stopwatch()..start();
     app.main();
 
-    final Finder homeScroll = find.descendant(of: find.byType(MainScreen), matching: find.byType(CustomScrollView)).first;
-    await _pumpUntilFound(tester, homeScroll);
+    // Wait on the plain finder: `.first` throws while nothing matches yet.
+    final Finder homeScrolls = find.descendant(of: find.byType(MainScreen), matching: find.byType(CustomScrollView));
+    await _pumpUntilFound(tester, homeScrolls);
+    final Finder homeScroll = homeScrolls.first;
     // Warm process (test harness already running), so this measures
     // main() -> home visible: Firebase/DI init, splash network work, routing.
     binding.reportData = <String, dynamic>{

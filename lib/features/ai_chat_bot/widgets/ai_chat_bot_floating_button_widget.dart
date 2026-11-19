@@ -160,9 +160,10 @@ class _AnimatedSparkles extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       height: 28, width: 28,
-      child: AnimatedBuilder(
-        animation: animation,
-        builder: (context, _) => CustomPaint(painter: _SparklePainter(t: animation.value, color: color)),
+      // Paint-only per frame (repaint: animation) on its own layer: the
+      // twinkle never rebuilds widgets or repaints the button around it.
+      child: RepaintBoundary(
+        child: CustomPaint(painter: _SparklePainter(animation: animation, color: color)),
       ),
     );
   }
@@ -176,9 +177,9 @@ class _Sparkle {
 }
 
 class _SparklePainter extends CustomPainter {
-  final double t;
+  final Animation<double> animation;
   final Color color;
-  _SparklePainter({required this.t, required this.color});
+  _SparklePainter({required this.animation, required this.color}) : super(repaint: animation);
 
   static const List<_Sparkle> _sparkles = [
     _Sparkle(Offset(0.50, 0.52), 0.30, 0.0),
@@ -200,6 +201,7 @@ class _SparklePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    final double t = animation.value;
     final Paint paint = Paint()..style = PaintingStyle.fill..isAntiAlias = true;
     for (final _Sparkle s in _sparkles) {
       final double phase = (t + s.phase) % 1.0;
@@ -217,5 +219,5 @@ class _SparklePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _SparklePainter oldDelegate) => oldDelegate.t != t || oldDelegate.color != color;
+  bool shouldRepaint(covariant _SparklePainter oldDelegate) => oldDelegate.animation != animation || oldDelegate.color != color;
 }

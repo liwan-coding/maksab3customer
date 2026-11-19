@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:async';
 import 'dart:math';
 
@@ -20,8 +21,8 @@ import 'package:sliver_tools/sliver_tools.dart';
 
 class HomeNewScreen extends StatefulWidget {
   final Key searchHeaderKey;
-  final bool isSearchPinned;
-  const HomeNewScreen({super.key, required this.searchHeaderKey, this.isSearchPinned = false});
+  final ValueListenable<bool>? isSearchPinned;
+  const HomeNewScreen({super.key, required this.searchHeaderKey, this.isSearchPinned});
 
   @override
   State<HomeNewScreen> createState() => _HomeNewScreenState();
@@ -121,9 +122,8 @@ class _HomeNewScreenState extends State<HomeNewScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
 
-                    Visibility(
-                      visible: !widget.isSearchPinned,
-                      maintainSize: true, maintainState: true, maintainAnimation: true,
+                    InFeedSearchHeader(
+                      pinned: widget.isSearchPinned,
                       child: SearchAndQuickFilterWidget(key: widget.searchHeaderKey, isPinned: false, showQuickFilters: false, isHomeModule: true),
                     ),
 

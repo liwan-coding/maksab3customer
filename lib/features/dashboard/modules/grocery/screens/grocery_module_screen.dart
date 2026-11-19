@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:sixam_mart/common/widgets/lazy_sliver.dart';
@@ -46,8 +47,8 @@ class GroceryModuleScreen extends StatefulWidget {
   final Key searchHeaderKey;
   final Key exploreRestaurantKey;
   final ScrollController scrollController;
-  final bool isSearchPinned;
-  const GroceryModuleScreen({super.key, required this.searchHeaderKey, required this.exploreRestaurantKey, required this.scrollController, this.isSearchPinned = false});
+  final ValueListenable<bool>? isSearchPinned;
+  const GroceryModuleScreen({super.key, required this.searchHeaderKey, required this.exploreRestaurantKey, required this.scrollController, this.isSearchPinned});
 
   @override
   State<GroceryModuleScreen> createState() => _GroceryModuleScreenState();
@@ -60,9 +61,8 @@ class _GroceryModuleScreenState extends State<GroceryModuleScreen> {
     return MultiSliver(children: [
       // Section: search and quick filters
       SliverToBoxAdapter(
-        child: Visibility(
-          visible: !widget.isSearchPinned,
-          maintainSize: true, maintainState: true, maintainAnimation: true,
+        child: InFeedSearchHeader(
+          pinned: widget.isSearchPinned,
           child: SearchAndQuickFilterWidget(key: widget.searchHeaderKey, isPinned: false),
         ),
       ),
@@ -115,7 +115,10 @@ class _GroceryModuleScreenState extends State<GroceryModuleScreen> {
       // Section: today's deals
       LazySliver(
         onReveal: () => Get.find<ItemController>().getDiscountedItemList(offset: '1', firstTimeCategoryLoad: true),
-        sliver: GetBuilder<ItemController>(builder: (controller) {
+        sliver: GetBuilder<ItemController>(
+          // Only this section's visibility; its content has its own builders.
+          filter: (controller) => controller.discountedItemList == null || controller.discountedItemList!.isNotEmpty,
+          builder: (controller) {
           final visible = controller.discountedItemList == null || controller.discountedItemList!.isNotEmpty;
           return _conditionalSection(visible: visible, slivers: [
             const SliverToBoxAdapter(child: TodaysDealsSectionWidget()),
@@ -150,7 +153,10 @@ class _GroceryModuleScreenState extends State<GroceryModuleScreen> {
       // Section: Recommended For You
       LazySliver(
         onReveal: () => Get.find<StoreController>().getRecommendedStoreList(),
-        sliver: GetBuilder<StoreController>(builder: (controller) {
+        sliver: GetBuilder<StoreController>(
+          // Only this section's visibility; its content has its own builders.
+          filter: (controller) => controller.recommendedStoreList == null || controller.recommendedStoreList!.isNotEmpty,
+          builder: (controller) {
           final visible = controller.recommendedStoreList == null || controller.recommendedStoreList!.isNotEmpty;
           return _conditionalSection(visible: visible, slivers: [
             SliverToBoxAdapter(

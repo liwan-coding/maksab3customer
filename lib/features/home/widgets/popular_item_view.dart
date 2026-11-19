@@ -41,7 +41,6 @@ class PopularItemView extends StatelessWidget {
           SizedBox(
             height: Get.find<LocalizationController>().isLtr ? 90 : 100,
             child: itemList != null ? ListView.builder(
-              controller: ScrollController(),
               physics: const BouncingScrollPhysics(),
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.only(left: Dimensions.paddingSizeSmall),

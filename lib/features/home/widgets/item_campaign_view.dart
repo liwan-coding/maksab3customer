@@ -30,7 +30,6 @@ class ItemCampaignView extends StatelessWidget {
           SizedBox(
             height: 150,
             child: campaignController.itemCampaignList != null ? ListView.builder(
-              controller: ScrollController(),
               physics: const BouncingScrollPhysics(),
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.only(left: Dimensions.paddingSizeSmall),

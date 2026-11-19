@@ -49,11 +49,13 @@ class _MainScreenState extends State<MainScreen> with AutomaticKeepAliveClientMi
   final GlobalKey _topHeaderKey = GlobalKey();
   final GlobalKey _pinnedSearchKey = GlobalKey();
   final GlobalKey _pinnedExploreFilterKey = GlobalKey();
-  bool _isSearchPinned = false;
-  bool _isExploreRestaurantFilterPinned = false;
+  // Scroll-driven flags are notifiers, not setState: each change rebuilds only
+  // the overlay / status bar / button that reads it, not the whole feed.
+  final ValueNotifier<bool> _isSearchPinned = ValueNotifier(false);
+  final ValueNotifier<bool> _isExploreRestaurantFilterPinned = ValueNotifier(false);
   final ValueNotifier<double> _pinnedTopFilterScrollOutOffset = ValueNotifier(0);
-  bool _showBackToTop = false;
-  bool _isTopHeaderScrolledOut = false;
+  final ValueNotifier<bool> _showBackToTop = ValueNotifier(false);
+  final ValueNotifier<bool> _isTopHeaderScrolledOut = ValueNotifier(false);
   static const double _backToTopThreshold = 400;
   static const double _backToTopGap = 12;
   final ValueNotifier<double> _backToTopTop = ValueNotifier(_backToTopGap);
@@ -95,12 +97,12 @@ class _MainScreenState extends State<MainScreen> with AutomaticKeepAliveClientMi
     }
 
     final double? searchHeaderTop = _getSearchHeaderTop();
-    final bool isPinned = searchHeaderTop != null && (_isSearchPinned
+    final bool isPinned = searchHeaderTop != null && (_isSearchPinned.value
         ? searchHeaderTop <= _pinHysteresis
         : searchHeaderTop <= 0);
     final double? exploreRestaurantFilterTop = _getExploreRestaurantFilterTop();
     final double pinnedTopFilterScrollOutOffset = _getPinnedTopFilterScrollOutOffset(exploreRestaurantFilterTop);
-    final bool isExploreRestaurantFilterPinned = exploreRestaurantFilterTop != null && (_isExploreRestaurantFilterPinned
+    final bool isExploreRestaurantFilterPinned = exploreRestaurantFilterTop != null && (_isExploreRestaurantFilterPinned.value
         ? exploreRestaurantFilterTop <= SearchAndQuickFilterWidget.searchOnlyHeight + _pinHysteresis
         : exploreRestaurantFilterTop <= SearchAndQuickFilterWidget.searchOnlyHeight);
     final bool showBackToTop = _scrollController.position.pixels > _backToTopThreshold;
@@ -111,27 +113,24 @@ class _MainScreenState extends State<MainScreen> with AutomaticKeepAliveClientMi
       _backToTopTop.value = _resolveBackToTopTop();
     }
 
-    if(isPinned != _isSearchPinned || isExploreRestaurantFilterPinned != _isExploreRestaurantFilterPinned || showBackToTop != _showBackToTop || isTopHeaderScrolledOut != _isTopHeaderScrolledOut) {
-      setState(() {
-        _isSearchPinned = isPinned;
-        _isExploreRestaurantFilterPinned = isExploreRestaurantFilterPinned;
-        _showBackToTop = showBackToTop;
-        _isTopHeaderScrolledOut = isTopHeaderScrolledOut;
-      });
-    }
+    // ValueNotifier only notifies on an actual change.
+    _isSearchPinned.value = isPinned;
+    _isExploreRestaurantFilterPinned.value = isExploreRestaurantFilterPinned;
+    _showBackToTop.value = showBackToTop;
+    _isTopHeaderScrolledOut.value = isTopHeaderScrolledOut;
   }
 
   bool _getIsTopHeaderScrolledOut() {
     final BuildContext? topHeaderContext = _topHeaderKey.currentContext;
     final BuildContext? scrollContext = _scrollViewKey.currentContext;
     if(topHeaderContext == null || scrollContext == null) {
-      return _isTopHeaderScrolledOut;
+      return _isTopHeaderScrolledOut.value;
     }
 
     final RenderObject? topHeaderObject = topHeaderContext.findRenderObject();
     final RenderObject? scrollObject = scrollContext.findRenderObject();
     if(topHeaderObject is! RenderBox || scrollObject is! RenderBox || !topHeaderObject.attached || !scrollObject.attached) {
-      return _isTopHeaderScrolledOut;
+      return _isTopHeaderScrolledOut.value;
     }
 
     final double topHeaderBottom = topHeaderObject.localToGlobal(Offset(0, topHeaderObject.size.height)).dy - scrollObject.localToGlobal(Offset.zero).dy;
@@ -243,6 +242,10 @@ class _MainScreenState extends State<MainScreen> with AutomaticKeepAliveClientMi
     _scrollController.dispose();
     _pinnedTopFilterScrollOutOffset.dispose();
     _backToTopTop.dispose();
+    _isSearchPinned.dispose();
+    _isExploreRestaurantFilterPinned.dispose();
+    _showBackToTop.dispose();
+    _isTopHeaderScrolledOut.dispose();
     super.dispose();
   }
 
@@ -371,34 +374,43 @@ class _MainScreenState extends State<MainScreen> with AutomaticKeepAliveClientMi
       final bool isHomeModule = selectedModuleType == null;
       final bool isParcelModule = selectedModuleType == AppConstants.parcel;
       final bool isServiceModule = selectedModuleType == AppConstants.service;
-      final bool showPinnedSearch = _isSearchPinned;
-      final bool showPinnedExploreRestaurantFilter = !isHomeModule && _isSearchPinned && _isExploreRestaurantFilterPinned;
 
       final bool isDark = Get.find<ThemeController>().darkTheme;
       // Matches TopHeaderWidget's band so the status bar reads as part of it.
       final Color topStatusBarColor = context.appColors.headerTint;
-      final Color statusBarColor = (_isSearchPinned || _isTopHeaderScrolledOut) ? Theme.of(context).cardColor : topStatusBarColor;
+      final Color scrolledStatusBarColor = Theme.of(context).cardColor;
+      final Listenable statusBarState = Listenable.merge([_isSearchPinned, _isTopHeaderScrolledOut]);
+      Color statusBarColor() => (_isSearchPinned.value || _isTopHeaderScrolledOut.value) ? scrolledStatusBarColor : topStatusBarColor;
 
-      if (!ResponsiveHelper.isWeb()) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) {
-            HomeStatusBarTint.color.value = statusBarColor;
+      return ListenableBuilder(
+        listenable: statusBarState,
+        builder: (context, child) {
+          final Color color = statusBarColor();
+          if (!ResponsiveHelper.isWeb()) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) {
+                HomeStatusBarTint.color.value = color;
+              }
+            });
           }
-        });
-      }
-
-      return AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle(
-          statusBarColor: statusBarColor,
-          statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
-          statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
-        ),
+          return AnnotatedRegion<SystemUiOverlayStyle>(
+            value: SystemUiOverlayStyle(
+              statusBarColor: color,
+              statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+              statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
+            ),
+            child: child!,
+          );
+        },
         child: Scaffold(
         extendBody: true,
         backgroundColor: Theme.of(context).cardColor,
         body: Column(
           children: [
-            Container(height: MediaQuery.paddingOf(context).top, color: statusBarColor),
+            ListenableBuilder(
+              listenable: statusBarState,
+              builder: (context, _) => Container(height: MediaQuery.paddingOf(context).top, color: statusBarColor()),
+            ),
             Expanded(child: SafeArea(
               top: false,
               bottom: false,
@@ -430,8 +442,12 @@ class _MainScreenState extends State<MainScreen> with AutomaticKeepAliveClientMi
               ),
               ),
 
-              if(showPinnedSearch)
-                Positioned(
+              ListenableBuilder(
+                listenable: Listenable.merge([_isSearchPinned, _isExploreRestaurantFilterPinned]),
+                builder: (context, _) {
+                  if(!_isSearchPinned.value) return const SizedBox.shrink();
+                  final bool showPinnedExploreRestaurantFilter = !isHomeModule && _isExploreRestaurantFilterPinned.value;
+                  return Positioned(
                   top: 0,
                   left: 0,
                   right: 0,
@@ -450,10 +466,15 @@ class _MainScreenState extends State<MainScreen> with AutomaticKeepAliveClientMi
                       ),
                     ],
                   ),
-                ),
+                  );
+                },
+              ),
 
-              if(showPinnedExploreRestaurantFilter)
-                Positioned(
+              ListenableBuilder(
+                listenable: Listenable.merge([_isSearchPinned, _isExploreRestaurantFilterPinned]),
+                builder: (context, _) {
+                  if(isHomeModule || !_isSearchPinned.value || !_isExploreRestaurantFilterPinned.value) return const SizedBox.shrink();
+                  return Positioned(
                   top: SearchAndQuickFilterWidget.searchOnlyHeight,
                   left: 0,
                   right: 0,
@@ -463,7 +484,9 @@ class _MainScreenState extends State<MainScreen> with AutomaticKeepAliveClientMi
                         ? const ServiceExploreCategoryTabHeaderWidget(showBottomDivider: true)
                         : const FoodModuleExploreRestaurantFilterHeaderWidget(showBottomDivider: true),
                   ),
-                ),
+                  );
+                },
+              ),
 
               if(selectedModuleType == AppConstants.ride)
                 GetBuilder<RideController>(builder: (rideController) =>
@@ -478,7 +501,10 @@ class _MainScreenState extends State<MainScreen> with AutomaticKeepAliveClientMi
 
               ValueListenableBuilder<double>(
                 valueListenable: _backToTopTop,
-                builder: (context, top, _) => BackToTopButton(visible: _showBackToTop, onTap: _scrollToTop, top: top),
+                builder: (context, top, _) => ValueListenableBuilder<bool>(
+                  valueListenable: _showBackToTop,
+                  builder: (context, visible, _) => BackToTopButton(visible: visible, onTap: _scrollToTop, top: top),
+                ),
               ),
             ],
           ),
