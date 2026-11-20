@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui';
 import 'package:app_links/app_links.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:sixam_mart/features/auth/controllers/auth_controller.dart';
@@ -11,6 +10,7 @@ import 'package:sixam_mart/features/splash/controllers/splash_controller.dart';
 import 'package:sixam_mart/common/controllers/theme_controller.dart';
 import 'package:sixam_mart/features/notification/domain/models/notification_body_model.dart';
 import 'package:sixam_mart/helper/address_helper.dart';
+import 'package:sixam_mart/helper/app_scroll_behavior.dart';
 import 'package:sixam_mart/helper/auth_helper.dart';
 import 'package:sixam_mart/helper/keyboard_dismiss_route_observer.dart';
 import 'package:sixam_mart/helper/language_loader.dart';
@@ -192,9 +192,7 @@ class _MyAppState extends State<MyApp> {
             title: AppConstants.appName,
             debugShowCheckedModeBanner: false,
             navigatorKey: Get.key,
-            scrollBehavior: const MaterialScrollBehavior().copyWith(
-              dragDevices: {PointerDeviceKind.mouse, PointerDeviceKind.touch},
-            ),
+            scrollBehavior: const AppScrollBehavior(),
             theme: themeController.darkTheme ? dark() : light(),
             locale: localizeController.locale,
             translations: Messages(languages: widget.languages),

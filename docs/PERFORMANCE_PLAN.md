@@ -26,6 +26,11 @@ adb shell am force-stop om.thawani.user && adb shell am start -W -n om.thawani.u
 # --keep-app-running is REQUIRED: without it flutter drive uninstalls the app afterwards,
 # wiping the onboarding/address state the benchmark needs.
 flutter drive --profile --no-dds --keep-app-running --driver=test_driver/perf_driver.dart --target=integration_test/perf_home_scroll_test.dart -d <device>
+# 3b. REAL-touch home scroll (preferred): swipes via adb input, test only records frames.
+#     tester.fling injects synthetic events in a burst and is less realistic.
+tool/perf_real_swipes.sh <device>      # writes build/home_scroll_real_input.json (+ _offsets.json proving it scrolled)
+# 3c. Timeline trace of the synthetic scroll, to attribute slow frames:
+flutter drive --profile --no-dds --keep-app-running --endless-trace-buffer --driver=test_driver/perf_driver.dart --target=integration_test/perf_home_trace_test.dart -d <device>
 # 4. Size
 flutter build apk --release --analyze-size --target-platform android-arm64
 ```
@@ -146,7 +151,7 @@ Jank % = frames where build **or** raster time > 8.33 ms (120 Hz budget), comput
 - [ ] **4.4 Platform scroll physics** — remove forced `BouncingScrollPhysics` (128 sites); use platform default / `AlwaysScrollableScrollPhysics` where refresh needs it.
 - [ ] **4.5 Adaptive widgets** — `RefreshIndicator.adaptive` (21), `Switch.adaptive`, `CircularProgressIndicator.adaptive()`, `showAdaptiveDialog`, adaptive date picker (`store_registration_screen.dart:469,1144`).
 - [ ] **4.6 Haptics** — `HapticFeedback.selectionClick()` on add-to-cart, quantity stepper, tab/module change; `lightImpact()` on favourite.
-- [ ] **4.7 Theme** — `app_theme_builder.dart:35-62`: `splashFactory: isIOS ? NoSplash.splashFactory : InkRipple.splashFactory`; `appBarTheme.systemOverlayStyle`.
+- [~] **4.7 Theme** — splashFactory: InkRipple done (all platforms; no measurable effect). appBarTheme.systemOverlayStyle still open. — `app_theme_builder.dart:35-62`: `splashFactory: isIOS ? NoSplash.splashFactory : InkRipple.splashFactory`; `appBarTheme.systemOverlayStyle`.
 - [ ] **4.8 Status bar tint** — `home_status_bar_tint.dart:42-44` behavior vs comment mismatch under modals; decide intended behavior.
 - [ ] **4.9 Native splash** — `flutter_native_splash` (logo + brand bg, `android_12:`), replacing white `launch_background.xml` / missing `values-v31`.
 
@@ -183,6 +188,17 @@ Device: Galaxy S25 Ultra, Android 16, 120 Hz, profile mode (size: release).
 
 ¹ Measures when MainScreen first mounts (start of the 700 ms transition), not when content is loaded — treat as a lower bound.
 
+**Real-touch home scroll (tool/perf_real_swipes.sh), 2026-11-20** — scroll travelled ~5.6k px each run:
+
+| Variant | Jank @120 Hz | Raster > 16.7 ms | Worst raster | Raster p99 |
+|---|---|---|---|---|
+| After P2 (Material 3 stretch overscroll) | 1.04 % (30) | 17 | 25.3 ms | 5.5 ms |
+| + InkRipple instead of InkSparkle | 1.10 % (32) | 17 | 22.4 ms | 5.4 ms |
+| Overscroll indicator off (experiment) | 0.45 % (11) | 0 | 6.7 ms | 2.7 ms |
+| **Glow overscroll on Android (shipped)** | **0.07 % (2)** | **0** | **7.5 ms** | **3.3 ms** |
+
+Finding: the remaining visible hitches were **Android's stretch overscroll** — every edge hit (top/bottom, pull-to-refresh) rendered the whole feed into a saveLayer + runtime shader, ~20 ms. Fixed with `AppScrollBehavior` (glow on Android, defaults elsewhere). Also: the integration-test harness builds the semantics tree by default (`semanticsEnabled: true`), ~0.8 ms/frame users don't pay — all perf tests now pass `semanticsEnabled: false` (synthetic numbers before this were slightly pessimistic on build time).
+
 **After P2:** home numbers flat (Phase 2 targeted paths this benchmark barely exercises: deep explore pagination, search, store screen, idle frames). Remaining visible stutter is ~16 raster frames at 17–27 ms per run → next: timeline trace to attribute them (image decode/upload vs layers).
 
 **Baseline observations**
@@ -194,6 +210,7 @@ Device: Galaxy S25 Ultra, Android 16, 120 Hz, profile mode (size: release).
 ## Log
 
 - 2026-11-19 — Audit completed, plan created.
+- 2026-11-20 — Traced remaining hitches to Android stretch overscroll (saveLayer + shader per edge hit); switched to glow via `AppScrollBehavior` → real-touch jank 1.04 % → 0.07 %, 0 raster frames > 16.7 ms. Added real-input benchmark + trace tests, semantics off in perf tests. InkRipple splash adopted (4.7) though it measured no difference.
 - 2026-11-20 — After-P2 home benchmark recorded (flat). User-reported lag was on a **debug** build (kernel_blob.bin, JIT); profile build installed for hands-on check.
 - 2026-11-20 — Phase 2 code mostly done (see notes); device numbers pending — benchmark run uninstalled the app (fixed: `--keep-app-running`), app needs onboarding again.
 - 2026-11-20 — Phase 1 done except 1.7 owner items (keystore, Flutter stable). After-P1 numbers recorded (single run each; S25 Ultra).

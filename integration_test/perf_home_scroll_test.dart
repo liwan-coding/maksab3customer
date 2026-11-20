@@ -28,7 +28,9 @@ void main() {
   final IntegrationTestWidgetsFlutterBinding binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
 
-  testWidgets('home feed scroll', (WidgetTester tester) async {
+  // semanticsEnabled: false — the test harness otherwise builds the accessibility
+  // tree every frame, which users without an accessibility service never pay.
+  testWidgets('home feed scroll', semanticsEnabled: false, (WidgetTester tester) async {
     final Stopwatch launch = Stopwatch()..start();
     app.main();
 

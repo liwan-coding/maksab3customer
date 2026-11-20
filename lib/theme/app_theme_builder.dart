@@ -40,6 +40,10 @@ ThemeData buildAppTheme({
     secondaryHeaderColor: palette.secondary,
     disabledColor: palette.textSecondary,
     hintColor: palette.textHint,
+    // Material 3 defaults to InkSparkle on Android: a runtime shader whose
+    // first frame on every touch-down (each scroll gesture starts on a card)
+    // costs a ~20 ms raster frame. InkRipple looks native and is cheap.
+    splashFactory: InkRipple.splashFactory,
     cardColor: palette.card,
     shadowColor: palette.shadow,
     dividerColor: palette.divider,
