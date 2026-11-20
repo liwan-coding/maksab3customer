@@ -67,6 +67,7 @@ import 'package:sixam_mart/helper/price_converter.dart';
 import 'package:sixam_mart/helper/responsive_helper.dart';
 import 'package:sixam_mart/helper/route_helper.dart';
 import 'package:sixam_mart/util/app_constants.dart';
+import 'package:sixam_mart/theme/app_colors.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/gaps.dart';
 import 'package:sixam_mart/util/images.dart';
@@ -446,10 +447,15 @@ class _StoreScreenState extends State<StoreScreen> {
         child: Container(
           key: _getSectionKey(row.catIndex),
           margin: const EdgeInsets.only(top: 4),
-          color: Theme.of(context).cardColor,
-          padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault, 28, Dimensions.paddingSizeDefault, 6),
+          // The 8px band separates categories; the top padding drops by the
+          // same 8 so the heading keeps its previous height.
+          decoration: BoxDecoration(
+            color: Theme.of(context).cardColor,
+            border: Border(top: BorderSide(width: 8, color: Theme.of(context).colorScheme.surface)),
+          ),
+          padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault, 20, Dimensions.paddingSizeDefault, 6),
           child: Text(row.name, maxLines: 1, overflow: TextOverflow.ellipsis,
-            style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge),
+            style: robotoBold.copyWith(fontSize: Dimensions.fontSizeExtraLarge, letterSpacing: -0.2),
           ),
         ),
       );
@@ -1289,13 +1295,16 @@ class _StoreStatsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(color: Theme.of(context).disabledColor.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(8)),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+        border: Border.all(color: context.appColors.border),
+      ),
       padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
       child: Row(children: [
         Expanded(
           child: InkWell(
             onTap: () => Get.toNamed(RouteHelper.getStoreReviewRoute(store.id, store.name, store, slug: store.slug ?? store.name!)),
-            child: _StoreStatItem(icon: Icons.star, iconColor: const Color(0xFFFFA000),
+            child: _StoreStatItem(isRatingPill: true,
               value: (store.avgRating ?? 0).toStringAsFixed(1), label: '${store.ratingCount ?? 0}${(store.ratingCount != null && store.ratingCount! > 5) ? '+ ${'reviews'.tr}' : ' ${ 'review'.tr}'}',
             ),
           ),
@@ -1313,27 +1322,32 @@ class _StoreStatsCard extends StatelessWidget {
 }
 
 class _StoreStatItem extends StatelessWidget {
-  final IconData? icon;
-  final Color? iconColor;
+  /// Draws [value] inside the green rating pill used on store cards.
+  final bool isRatingPill;
   final String value;
   final String label;
 
-  const _StoreStatItem({this.icon, this.iconColor, required this.value, required this.label});
+  const _StoreStatItem({this.isRatingPill = false, required this.value, required this.label});
 
   @override
   Widget build(BuildContext context) {
     return Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-      Row(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
-        if (icon != null) ...[Icon(icon, size: 18, color: iconColor), const SizedBox(width: 3)],
-        Flexible(
-          child: Text(value, maxLines: 1, overflow: TextOverflow.ellipsis,
-            style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault),
-          ),
-        ),
-      ]),
+      isRatingPill
+          ? Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+              decoration: BoxDecoration(color: context.appColors.rating, borderRadius: BorderRadius.circular(Dimensions.radiusSmall)),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                const Icon(Icons.star_rounded, size: 14, color: Colors.white),
+                const SizedBox(width: 2),
+                Text(value, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: Colors.white)),
+              ]),
+            )
+          : Text(value, maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault),
+            ),
       const SizedBox(height: 2),
       Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
-        style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).textTheme.bodyLarge!.color!.withValues(alpha: 0.5)),
+        style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).disabledColor),
       ),
     ]);
   }
@@ -1344,7 +1358,7 @@ class _StoreStatDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(width: 1, height: 42, color: const Color(0xFFE2E2E2));
+    return Container(width: 1, height: 42, color: context.appColors.border);
   }
 }
 
@@ -1436,7 +1450,7 @@ class _StoreAnnouncementScroller extends StatelessWidget {
         _StoreOfferData(
           title: _discountTitle(store),
           message: _storeDiscountConditions(store.discount!),
-          imageUrl: Images.discountOfferIcon, color: const Color(0xFFFFF9EA), tint: const Color(0xFF039D55),
+          imageUrl: Images.discountOfferIcon, color: const Color(0xFFFFF9EA), tint: Theme.of(context).primaryColor,
         ),
       );
     }
@@ -1452,7 +1466,7 @@ class _StoreAnnouncementScroller extends StatelessWidget {
             message: '${'min_order'.tr} ${coupon.minPurchase} ${'valid_for_all_items'.tr}',
             imageUrl: Images.couponRedIcon,
             color: const Color(0xFFFFF1F1),
-            tint: const Color(0xFFE84D4F),
+            tint: context.appColors.offer,
             isCoupon: true,
             coupon: coupon,
           ),
@@ -1520,33 +1534,43 @@ class _StoreOfferCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Discounts and coupons carry a tint; an announcement doesn't, and keeps its own icon.
+    final bool isDeal = data.tint != null;
+    final Color accent = data.tint ?? Theme.of(context).primaryColor;
     final cardContent = Container(
       width: 200,
-      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall,),
-      decoration: BoxDecoration(color: _AnnouncementPalette.card(context, data.color, tint: data.tint), borderRadius: data.isCoupon ? null : BorderRadius.circular(12)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Container(
-            padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Image.asset(data.imageUrl, height: 14, width: 14),
-              const SizedBox(width: 4),
-              Text(data.title, maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: _AnnouncementPalette.title(context)),
-              ),
-            ]),
-          ),
-        ]),
-        data.subTitle == null ? const SizedBox.shrink() : Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall),
-          child: Text(data.subTitle ?? '', maxLines: 1, overflow: TextOverflow.ellipsis,
-            style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: _AnnouncementPalette.title(context)),
-          ),
+      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeSmall,),
+      // A soft wash of the accent rather than a border, so the coupon's notches
+      // (cut by CouponClipper) don't leave gaps in an outline.
+      decoration: BoxDecoration(
+        color: Color.alphaBlend(accent.withValues(alpha: 0.08), Theme.of(context).cardColor),
+        borderRadius: data.isCoupon ? null : BorderRadius.circular(Dimensions.radiusDefault),
+      ),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Container(
+          width: 28, height: 28,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(color: isDeal ? accent : accent.withValues(alpha: 0.15), shape: BoxShape.circle),
+          child: isDeal
+              ? Text('%', style: robotoBlack.copyWith(fontSize: Dimensions.fontSizeDefault, color: Colors.white))
+              : Image.asset(data.imageUrl, height: 14, width: 14),
         ),
-        data.subTitle == null ? const SizedBox.shrink() : const SizedBox(height: 4),
-        Text(
-          data.message,
-          style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: _AnnouncementPalette.body(context)),
+        const SizedBox(width: Dimensions.paddingSizeSmall),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(data.title, maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color),
+            ),
+            if (data.subTitle != null)
+              Text(data.subTitle!, maxLines: 1, overflow: TextOverflow.ellipsis,
+                style: robotoBold.copyWith(fontSize: Dimensions.fontSizeSmall, color: accent),
+              ),
+            const SizedBox(height: 2),
+            Text(
+              data.message,
+              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).disabledColor),
+            ),
+          ]),
         ),
       ]),
     );
@@ -1876,28 +1900,38 @@ class _StoreCategoryTabsState extends State<_StoreCategoryTabs> {
           height: 44,
           decoration: BoxDecoration(
             color: Theme.of(context).cardColor,
-            boxShadow: const [BoxShadow(color: Color(0x12000000), blurRadius: 8, offset: Offset(0, 2))],
+            boxShadow: [BoxShadow(color: Theme.of(context).shadowColor, blurRadius: 8, offset: const Offset(0, 2))],
           ),
           child: tabCount == 0 ? const SizedBox() : ListView.builder(
             controller: _tabScrollController,
             scrollDirection: Axis.horizontal,
             physics: const BouncingScrollPhysics(),
             itemCount: tabCount,
-            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault - 3),
             itemBuilder: (context, i) {
               final int index = visibleTabs[i];
               final bool selected = index == activeIndex;
               final String label = index == 0 ? 'most_popular'.tr : index == 1 ? 'bundle_offer'.tr : (cats[index - 2].name ?? '');
+              final Color ink = Theme.of(context).textTheme.bodyLarge!.color!;
               return InkWell(
                 key: _getTabKey(index),
                 onTap: () => widget.onTabTap(index),
+                borderRadius: BorderRadius.circular(100),
                 child: Container(height: 52,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(border: Border(bottom: BorderSide(width: 3,
-                    color: selected ? Theme.of(context).primaryColor : Colors.transparent))),
-                  child: Text('  $label  ', maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: (selected ? robotoBold : robotoBold).copyWith(fontSize: Dimensions.fontSizeDefault,
-                      color: selected ? Theme.of(context).primaryColor : Theme.of(context).textTheme.bodyLarge!.color!.withValues(alpha: 0.5),
+                  padding: const EdgeInsets.symmetric(horizontal: 3),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault - 3, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: selected ? ink : Colors.transparent,
+                      borderRadius: BorderRadius.circular(100),
+                      border: Border.all(color: selected ? ink : context.appColors.border),
+                    ),
+                    child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
+                      style: robotoBold.copyWith(fontSize: Dimensions.fontSizeSmall,
+                        color: selected ? Theme.of(context).cardColor : ink,
+                      ),
                     ),
                   ),
                 ),
@@ -1928,7 +1962,7 @@ class _MostPopularItemsSection extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
             child: Text('most_popular'.tr,
-              style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge),
+              style: robotoBold.copyWith(fontSize: Dimensions.fontSizeExtraLarge, letterSpacing: -0.2),
             ),
           ),
           const SizedBox(height: 14),
@@ -1996,7 +2030,7 @@ class _StoreCompactItemCard extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(
                   item.name ?? '', maxLines: 2, overflow: TextOverflow.ellipsis,
-                  style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault),
+                  style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault),
                 ),
                 const SizedBox(height: 7),
                 AvgReviewWidget(avgRating: item.avgRating ?? 0, ratingCount: item.ratingCount ?? 0),
@@ -2027,7 +2061,7 @@ class _StoreCompactItemCard extends StatelessWidget {
             ),
           ),
           SizedBox(width: 132, height: 132,
-            child: ClipRRect(borderRadius: BorderRadius.circular(12),
+            child: ClipRRect(borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
               child: Stack(children: [
                 Positioned.fill(
                   child: CustomImage(image: item.imageFullUrl ?? '', fit: BoxFit.cover, placeholder: Images.placeholder,
@@ -2054,11 +2088,13 @@ class _StoreCompactItemCard extends StatelessWidget {
                     },
                   ),
                 ),
-                if(isAvailable) Positioned(right: 7, bottom: 7,
-                  child: CartCountView(item: item, index: index, child: const _AddSquareButton(size: 36)),
+                // Centred so the ADD pill and, once in the cart, the shared
+                // − n + stepper (100 wide) both sit in the middle of the photo.
+                if(isAvailable) Positioned(left: 0, right: 0, bottom: 8,
+                  child: Center(child: CartCountView(item: item, index: index, child: const _AddPillButton())),
                 ),
 
-                if (!isAvailable) const NotAvailableWidget(isStore: false, radius: 12),
+                if (!isAvailable) const NotAvailableWidget(isStore: false, radius: Dimensions.radiusLarge),
               ]),
             ),
           ),
@@ -2258,21 +2294,27 @@ class _CardCircleButton extends StatelessWidget {
   }
 }
 
-class _AddSquareButton extends StatelessWidget {
-  final double size;
-
-  const _AddSquareButton({required this.size});
+/// The "ADD +" face handed to [CartCountView]; tapping is handled there.
+class _AddPillButton extends StatelessWidget {
+  const _AddPillButton();
 
   @override
   Widget build(BuildContext context) {
-    return Container(width: size, height: size,
-      alignment: Alignment.center,
+    final Color primary = Theme.of(context).primaryColor;
+    return Container(
+      height: 32,
+      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: const [BoxShadow(color: Color(0x26000000), blurRadius: 10, offset: Offset(0, 3))],
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(Dimensions.radiusMedium),
+        border: Border.all(color: context.appColors.border),
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.12), blurRadius: 8, offset: const Offset(0, 3))],
       ),
-      child: const Icon(Icons.add, size: 24, color: Color(0xFF111111)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Text('add'.tr.toUpperCase(), style: robotoBlack.copyWith(fontSize: Dimensions.fontSizeSmall, color: primary, letterSpacing: 0.6)),
+        const SizedBox(width: 3),
+        Icon(Icons.add_rounded, size: 16, color: primary),
+      ]),
     );
   }
 }
@@ -2287,25 +2329,26 @@ class _SmallDealBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Color offer = context.appColors.offer;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
-        color: soft ? const Color(0xFFFFE8E8) : const Color(0xFFFF2020),
-        borderRadius: BorderRadius.circular(99),
+        color: soft ? Color.alphaBlend(offer.withValues(alpha: 0.12), Theme.of(context).cardColor) : offer,
+        borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 13, color: const Color(0xFFFF2020)),
+            Icon(icon, size: 13, color: offer),
             const SizedBox(width: 3),
           ],
           Text(
             text,
             textDirection: textDirection,
-            style: robotoMedium.copyWith(
+            style: robotoBold.copyWith(
               fontSize: Dimensions.fontSizeExtraSmall,
-              color: soft ? const Color(0xFFFF2020) : Colors.white,
+              color: soft ? offer : Colors.white,
             ),
           ),
         ],
