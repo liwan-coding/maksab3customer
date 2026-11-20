@@ -28,7 +28,9 @@ adb shell am force-stop om.thawani.user && adb shell am start -W -n om.thawani.u
 flutter drive --profile --no-dds --keep-app-running --driver=test_driver/perf_driver.dart --target=integration_test/perf_home_scroll_test.dart -d <device>
 # 3b. REAL-touch home scroll (preferred): swipes via adb input, test only records frames.
 #     tester.fling injects synthetic events in a burst and is less realistic.
-tool/perf_real_swipes.sh <device>      # writes build/home_scroll_real_input.json (+ _offsets.json proving it scrolled)
+tool/perf_real_swipes.sh <device> [home|store|search]   # writes build/<screen>_scroll_real_input.json (+ _offsets.json proving it scrolled,
+#   + <screen>_perf_start/mid.png screenshots). PERF_QUERY=<text> sets the search query (default "a").
+#   Check _offsets.json travelled_px > 0: a run where the swipes landed before recording is invalid.
 # 3c. Timeline trace of the synthetic scroll, to attribute slow frames:
 flutter drive --profile --no-dds --keep-app-running --endless-trace-buffer --driver=test_driver/perf_driver.dart --target=integration_test/perf_home_trace_test.dart -d <device>
 # 4. Size
@@ -199,6 +201,15 @@ Device: Galaxy S25 Ultra, Android 16, 120 Hz, profile mode (size: release).
 
 Finding: the remaining visible hitches were **Android's stretch overscroll** — every edge hit (top/bottom, pull-to-refresh) rendered the whole feed into a saveLayer + runtime shader, ~20 ms. Fixed with `AppScrollBehavior` (glow on Android, defaults elsewhere). Also: the integration-test harness builds the semantics tree by default (`semanticsEnabled: true`), ~0.8 ms/frame users don't pay — all perf tests now pass `semanticsEnabled: false` (synthetic numbers before this were slightly pessimistic on build time).
 
+**Other screens, real touch, glow overscroll (2026-11-20):**
+
+| Screen | Scrolled | Jank @120 Hz | Worst build / raster |
+|---|---|---|---|
+| Store (Demo Store, ~1.5k px list) | 3.8k px | 0.05 % (1) | 8.9 / 7.2 ms |
+| Search results ("a", 10 results, 123 px list) | 0.2k px | 0.05 % (1) | 5.1 / 8.4 ms |
+
+Caveat: the demo backend has ~10 products / 1 store, so long-list paths (deep explore pagination, long search results, big stores) can't be stressed here — re-run against production-sized data before calling Phase 2 verified.
+
 **After P2:** home numbers flat (Phase 2 targeted paths this benchmark barely exercises: deep explore pagination, search, store screen, idle frames). Remaining visible stutter is ~16 raster frames at 17–27 ms per run → next: timeline trace to attribute them (image decode/upload vs layers).
 
 **Baseline observations**
@@ -210,6 +221,7 @@ Finding: the remaining visible hitches were **Android's stretch overscroll** —
 ## Log
 
 - 2026-11-19 — Audit completed, plan created.
+- 2026-11-20 — Real-touch store + search runs: both smooth (0.05 % jank) but demo data is too small to stress long lists.
 - 2026-11-20 — Traced remaining hitches to Android stretch overscroll (saveLayer + shader per edge hit); switched to glow via `AppScrollBehavior` → real-touch jank 1.04 % → 0.07 %, 0 raster frames > 16.7 ms. Added real-input benchmark + trace tests, semantics off in perf tests. InkRipple splash adopted (4.7) though it measured no difference.
 - 2026-11-20 — After-P2 home benchmark recorded (flat). User-reported lag was on a **debug** build (kernel_blob.bin, JIT); profile build installed for hands-on check.
 - 2026-11-20 — Phase 2 code mostly done (see notes); device numbers pending — benchmark run uninstalled the app (fixed: `--keep-app-running`), app needs onboarding again.
