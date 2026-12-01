@@ -21,6 +21,7 @@ import 'package:sixam_mart/features/service_module/service_home/domain/models/se
 import 'package:sixam_mart/features/splash/controllers/splash_controller.dart';
 import 'package:sixam_mart/features/store/domain/models/store_model.dart' hide Items;
 import 'package:sixam_mart/helper/address_helper.dart';
+import 'package:sixam_mart/helper/price_converter.dart';
 import 'package:sixam_mart/util/app_constants.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 
@@ -799,8 +800,8 @@ class SearchController extends GetxController implements GetxService {
     if (_nearbyFilter) q['filter_by'] = 'nearby';
     final SearchNewFilterState? f = _searchFilter;
     if (f == null || !f.hasActiveFilters) return q;
-    if (f.minPrice > 0) q['min_price'] = f.minPrice.toStringAsFixed(0);
-    if (f.maxPrice < 1000) q['max_price'] = f.maxPrice.toStringAsFixed(0);
+    if (f.minPrice > 0) q['min_price'] = PriceConverter.toAmountString(f.minPrice);
+    if (f.maxPrice < 1000) q['max_price'] = PriceConverter.toAmountString(f.maxPrice);
     if (f.ratings.isNotEmpty) {
       // Multi-select ratings → rating_counts=[2,5]
       final List<int> ratings = f.ratings.toList()..sort();

@@ -132,16 +132,24 @@ Jank % = frames where build **or** raster time > 8.33 ms (120 Hz budget), comput
 
 ## Phase 3 — Images & network polish (~1–2 days)
 
-- [ ] **3.1 Fix 100×100 decode fallback** — `lib/common/widgets/custom_image.dart:27-28`
+- [x] **3.1 Fix 100×100 decode fallback** — `lib/common/widgets/custom_image.dart:27-28`
   - Pass only one axis when sizes are missing (keeps aspect ratio); banners pass `cacheWidth: ImageCacheHelper.widthPixels(context, double.infinity)`. Affected: `banner_view.dart:102`, `brands_view_widget.dart:47`, `category_view.dart:58`, `flash_sale_card_widget.dart:112`, `preference_screen.dart:74`, …
-- [ ] **3.2 Store cover** — `store_screen.dart:2128` `Image.network` → `CustomImage` with cacheWidth; same for `item_info_section.dart:163`.
-- [ ] **3.3 Banner reload flicker** — `banner_controller.dart:83` keep old list until new arrives (no shimmer flash).
-- [ ] **3.4 Image cache cap** — `PaintingBinding.instance.imageCache.maximumSizeBytes = 80 << 20;` precache logo + first banner.
+  - **Done:** one decode axis (box's longer side) so the photo keeps its aspect ratio — **also fixes a stretch bug**: with both `memCacheWidth`+`memCacheHeight`, `ResizeImage` (policy `exact`) resized to exactly w×h, i.e. images were distorted like `BoxFit.fill` before `cover` was applied. Unknown size → screen width (was 100×100 → blurry). `BoxFit.fill` and explicit cacheWidth/Height callers unchanged.
+- [x] **3.2 Store cover** — `store_screen.dart:2128` `Image.network` → `CustomImage` with cacheWidth; same for `item_info_section.dart:163`.
+  - **Done:** `_StoreCoverImage` → `CustomImage` with `cacheWidth` pinned to screen width (its `height` changes every frame during header collapse and must not change the cache key). Order item thumbnail → `CachedNetworkImage` (kept its icon fallback).
+- [-] **3.3 Banner reload flicker** — `banner_controller.dart:83` keep old list until new arrives (no shimmer flash).
+  - **Dropped:** not a bug — `getBannerList(reload)` nulls the list without `update()`, so no shimmer frame is shown; and the null is what stops the previous module's banners showing after a module switch.
+- [-] **3.4 Image cache cap** — `PaintingBinding.instance.imageCache.maximumSizeBytes = 80 << 20;` precache logo + first banner.
+  - **Dropped for now:** Flutter's default cache is already 100 MB / 1000 images; a lower cap only adds evictions (re-decodes) on this flagship. Revisit with a low-RAM device profile.
 - [ ] **3.5 Fewer simultaneous home requests** — `home_screen.dart:85-133` (~22 parallel); move remaining modules to `loadCriticalModuleData` + `LazySliver`.
+  - Not started: needs per-module review of which sections are above the fold; risk of empty sections. Lazy modules (food/grocery/ecommerce/pharmacy) already do this.
 - [ ] **3.6 Skip redundant zone fetch** — `main_screen.dart:77-82` when saved address already has zone.
-- [ ] **3.7 DI / DB minor** — `get_di.dart:346-818` construct repos inside `lazyPut` closures; `db_helper.dart:6-13` use `insertOnConflictUpdate`.
+  - Not started: `getZone(updateInAddress: true)` refreshes zone ids if zones change server-side — skipping it needs a product decision (staleness window).
+- [~] **3.7 DI / DB minor** — `get_di.dart:346-818` construct repos inside `lazyPut` closures; `db_helper.dart:6-13` use `insertOnConflictUpdate`.
+  - **Done (DB):** `AppDatabase.upsertCacheResponse` — single INSERT … ON CONFLICT(end_point) DO UPDATE instead of SELECT + INSERT/UPDATE. **Not done:** DI repo construction inside lazyPut (~5–15 ms total, low value).
 - [ ] **3.8 (optional) HTTP/2** — `cronet_http` (Android) / `cupertino_http` (iOS).
 - [ ] **3.9 SVG bug** — `custom_asset_image_widget.dart:18` swaps width/height.
+  - **Confirmed bug, not fixed:** SVG branch passes `width: height, height: width`. Several call sites use non-square sizes, so fixing it changes their layout — needs a visual pass (layout bug, not performance).
 
 ---
 

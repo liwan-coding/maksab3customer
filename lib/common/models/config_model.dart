@@ -328,7 +328,7 @@ class ConfigModel {
     toggleRiderRegistration = json['toggle_rider_registration'];
     toggleStoreRegistration = json['toggle_store_registration'];
     scheduleOrderSlotDuration = json['schedule_order_slot_duration'] == 0 ? 30 : json['schedule_order_slot_duration'];
-    digitAfterDecimalPoint = json['digit_after_decimal_point'];
+    digitAfterDecimalPoint = JsonReader.toInt(json['digit_after_decimal_point']);
     module = json['module'] != null ? ModuleModel.fromJson(json['module']) : null;
     moduleConfig = json['module_config'] != null ? ModuleConfig.fromJson(json['module_config']) : null;
     parcelPerKmShippingCharge = json['parcel_per_km_shipping_charge']?.toDouble();

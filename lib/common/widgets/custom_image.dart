@@ -24,8 +24,28 @@ class CustomImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool hasAxisHint = cacheWidth != null || cacheHeight != null;
-    final int? decodeWidth = hasAxisHint ? cacheWidth : ImageCacheHelper.pixels(context, width ?? 100);
-    final int? decodeHeight = hasAxisHint ? cacheHeight : ImageCacheHelper.pixels(context, height ?? 100);
+    int? decodeWidth = cacheWidth;
+    int? decodeHeight = cacheHeight;
+    if (!hasAxisHint) {
+      final int? boxWidth = ImageCacheHelper.pixels(context, width);
+      final int? boxHeight = ImageCacheHelper.pixels(context, height);
+      if (fit == BoxFit.fill) {
+        // fill really is width x height, so an exact resize matches what's painted.
+        decodeWidth = boxWidth;
+        decodeHeight = boxHeight;
+      } else if (boxWidth == null && boxHeight == null) {
+        // Size unknown (e.g. a banner filling its parent): the screen width is an
+        // upper bound. The old 100x100 fallback made full-width images blurry.
+        decodeWidth = ImageCacheHelper.widthPixels(context, null);
+      } else if (boxWidth != null && (boxHeight == null || boxWidth >= boxHeight)) {
+        // One axis only, so the decoder keeps the photo's aspect ratio: with both,
+        // ResizeImage resizes to exactly w x h and stretches it like BoxFit.fill.
+        // The box's longer side keeps BoxFit.cover from upscaling in most cases.
+        decodeWidth = boxWidth;
+      } else {
+        decodeHeight = boxHeight;
+      }
+    }
     return AnimatedScale(
       scale: isHovered ? 1.1 : 1.0,
       duration: const Duration(milliseconds: 300),

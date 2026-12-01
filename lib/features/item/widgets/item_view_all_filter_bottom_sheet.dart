@@ -4,6 +4,7 @@ import 'package:sixam_mart/common/widgets/custom_button.dart';
 import 'package:sixam_mart/features/item/controllers/item_controller.dart';
 import 'package:sixam_mart/features/search/widgets/custom_check_box_widget.dart';
 import 'package:sixam_mart/features/splash/controllers/splash_controller.dart';
+import 'package:sixam_mart/helper/price_converter.dart';
 import 'package:sixam_mart/helper/responsive_helper.dart';
 import 'package:sixam_mart/util/app_constants.dart';
 import 'package:sixam_mart/util/dimensions.dart';
@@ -76,10 +77,10 @@ class ItemViewAllFilterBottomSheet extends StatelessWidget {
                     values: RangeValues(lowerValue, upperValue),
                     min: 0,
                     max: maxValue!.toDouble(),
-                    divisions: maxValue!.toInt(),
+                    divisions: maxValue!.ceil().clamp(1, 100000),
                     activeColor: Theme.of(context).primaryColor,
                     inactiveColor: Theme.of(context).primaryColor.withValues(alpha: 0.3),
-                    labels: RangeLabels(lowerValue.toString(), upperValue.toString()),
+                    labels: RangeLabels(PriceConverter.convertPrice(lowerValue), PriceConverter.convertPrice(upperValue)),
                     onChanged: (RangeValues values) {
                       itemController.setMinAndMaxPrice(values.start, values.end);
                     },

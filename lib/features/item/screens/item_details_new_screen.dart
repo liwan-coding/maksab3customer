@@ -1023,11 +1023,12 @@ class _ItemTitleSection extends StatelessWidget {
       );
     }
 
-    final String currencySymbol = Get.find<SplashController>().configModel!.currencySymbol ?? '';
+    // A flat discount goes through the price formatter: `toInt()` turned a
+    // 0.500 OMR discount into `-0`.
     final String discountLabel = discount! > 0
         ? (discountType == 'percent'
               ? '-${discount.toInt()}%'
-              : '-$currencySymbol${discount.toInt()}')
+              : '-${PriceConverter.convertPrice(discount)}')
         : '';
 
     return Column(

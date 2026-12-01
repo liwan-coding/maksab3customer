@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get_utils/src/extensions/internacionalization.dart';
 import 'package:sixam_mart/common/widgets/bogo_item_group_widget.dart';
@@ -160,9 +161,10 @@ class _OrderItemRowState extends State<_OrderItemRow> {
             color: disabled.withValues(alpha: 0.15),
             child: Icon(Icons.fastfood, color: disabled),
           )
-        : Image.network(imageUrl, width: _thumbSize, height: _thumbSize, fit: BoxFit.cover,
-            cacheWidth: ImageCacheHelper.pixels(context, _thumbSize),
-            errorBuilder: (context, error, stack) => Container(width: _thumbSize, height: _thumbSize,
+        // Cached: Image.network re-downloaded the thumbnail on every visit.
+        : CachedNetworkImage(imageUrl: imageUrl, width: _thumbSize, height: _thumbSize, fit: BoxFit.cover,
+            memCacheWidth: ImageCacheHelper.pixels(context, _thumbSize),
+            errorWidget: (context, url, error) => Container(width: _thumbSize, height: _thumbSize,
               color: disabled.withValues(alpha: 0.15),
               child: Icon(Icons.fastfood, color: disabled),
             ),

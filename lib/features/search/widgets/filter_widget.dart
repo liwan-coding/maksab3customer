@@ -4,6 +4,7 @@ import 'package:sixam_mart/common/widgets/custom_button.dart';
 import 'package:sixam_mart/features/search/controllers/search_controller.dart' as search;
 import 'package:sixam_mart/features/search/widgets/custom_check_box_widget.dart';
 import 'package:sixam_mart/features/splash/controllers/splash_controller.dart';
+import 'package:sixam_mart/helper/price_converter.dart';
 import 'package:sixam_mart/helper/responsive_helper.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/styles.dart';
@@ -142,12 +143,12 @@ class FilterWidget extends StatelessWidget {
                 Text('price'.tr, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge)),
                 RangeSlider(
                   values: RangeValues(searchController.lowerValue, searchController.upperValue),
-                  max: maxValue!.toInt().toDouble(),
+                  max: maxValue!,
                   min: 0,
-                  divisions: maxValue!.toInt(),
+                  divisions: maxValue!.ceil().clamp(1, 100000),
                   activeColor: Theme.of(context).primaryColor,
                   inactiveColor: Theme.of(context).primaryColor.withValues(alpha: 0.3),
-                  labels: RangeLabels(searchController.lowerValue.toString(), searchController.upperValue.toString()),
+                  labels: RangeLabels(PriceConverter.convertPrice(searchController.lowerValue), PriceConverter.convertPrice(searchController.upperValue)),
                   onChanged: (RangeValues rangeValues) {
                     searchController.setLowerAndUpperValue(rangeValues.start, rangeValues.end);
                   },

@@ -214,7 +214,8 @@ class _AddFundDialogueWidgetState extends State<AddFundDialogueWidget> {
   void _onAddFundButtonClicked(WalletController walletController) {
     if(inputAmountController.text.isEmpty){
       showCustomSnackBar('please_provide_transfer_amount'.tr);
-    }else if(inputAmountController.text == '0'){
+    }else if((double.tryParse(inputAmountController.text) ?? 0) <= 0){
+      // `0.000`, `0.` and a lone `.` are zero as well, not only `0`.
       showCustomSnackBar('you_can_not_add_zero_amount_in_wallet'.tr);
     }else if(walletController.digitalPaymentName == ''){
       showCustomSnackBar('please_select_payment_method'.tr);

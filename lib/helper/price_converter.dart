@@ -9,6 +9,25 @@ import 'package:sixam_mart/util/styles.dart';
 class PriceConverter {
   static final RegExp _thousandsSeparator = RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))');
 
+  /// What a config that has not loaded yet falls back to. Maksab runs on Omani
+  /// Rial (1 OMR = 1000 baisa), so 3 rather than 6amMart's stock 2.
+  static const int fallbackDecimals = 3;
+
+  /// Digits after the decimal point for every money value in the app: the
+  /// backend's `digit_after_decimal_point`. The one place that number is read.
+  static int get decimals {
+    final int? digits = Get.isRegistered<SplashController>()
+        ? Get.find<SplashController>().configModel?.digitAfterDecimalPoint : null;
+    return (digits == null || digits < 0) ? fallbackDecimals : digits;
+  }
+
+  /// A money value as a bare number (no symbol, no grouping) at [decimals], for
+  /// amount text fields and request parameters.
+  static String toAmountString(double value) => value.toStringAsFixed(decimals);
+
+  /// Lets an amount field take at most [decimals] digits after the point.
+  static RegExp get amountInputPattern => RegExp(decimals > 0 ? '^\\d*\\.?\\d{0,$decimals}' : r'^\d*');
+
   static String convertPrice(double? price, {double? discount, String? discountType, bool forDM = false, bool isFoodVariation = false, String? formatedStringPrice, bool forTaxi = false, bool forMenuWallet = false}) {
     if(discount != null && discountType != null){
       if(discountType == 'amount' && !isFoodVariation) {
@@ -31,7 +50,7 @@ class PriceConverter {
           '${isRightSide ? ' ${Get.find<SplashController>().configModel!.currencySymbol!}' : ''}';
     }
     return '${isRightSide ? '' : '${Get.find<SplashController>().configModel!.currencySymbol!} '}'
-        '${formatedStringPrice ?? toFixed(price!).toStringAsFixed(forDM ? 0 : Get.find<SplashController>().configModel!.digitAfterDecimalPoint!)
+        '${formatedStringPrice ?? toFixed(price!).toStringAsFixed(forDM ? 0 : decimals)
         .replaceAllMapped(_thousandsSeparator, (Match m) => '${m[1]},')}'
         '${isRightSide ? ' ${Get.find<SplashController>().configModel!.currencySymbol!}' : ''}';
   }
@@ -51,7 +70,7 @@ class PriceConverter {
         duration: const Duration(milliseconds: 500),
         value: toFixed(price!),
         textStyle: textStyle ?? robotoMedium,
-        fractionDigits: forDM ? 0 : Get.find<SplashController>().configModel!.digitAfterDecimalPoint!,
+        fractionDigits: forDM ? 0 : decimals,
         prefix: isRightSide ? '' : '${Get.find<SplashController>().configModel!.currencySymbol!} ',
         suffix: isRightSide ? '${Get.find<SplashController>().configModel!.currencySymbol!} ' : '',
       ),
@@ -82,8 +101,9 @@ class PriceConverter {
   }
 
   static double toFixed(double val) {
-    num mod = power(10, Get.find<SplashController>().configModel!.digitAfterDecimalPoint!);
-    return (((val * mod).toPrecision(Get.find<SplashController>().configModel!.digitAfterDecimalPoint!)).floor().toDouble() / mod);
+    final int digits = decimals;
+    num mod = power(10, digits);
+    return (((val * mod).toPrecision(digits)).floor().toDouble() / mod);
   }
 
   static int power(int x, int n) {

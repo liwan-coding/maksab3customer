@@ -51,6 +51,4 @@ class RestaurantItemCard extends StatelessWidget {
       ),
     );
   }
-
-  String _formatPrice(double value) => '\$${value.toStringAsFixed(2)}';
 }

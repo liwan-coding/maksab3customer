@@ -1092,6 +1092,7 @@ class _DeliveryTipsCard extends StatelessWidget {
                     controller: tipController,
                     inputAction: TextInputAction.done,
                     inputType: TextInputType.number,
+                    isAmount: true,
                     onSubmit: (value) => _applyCustomTip(value),
                     onChanged: (value) => _applyCustomTip(value),
                   ),

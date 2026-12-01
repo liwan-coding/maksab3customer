@@ -6,6 +6,7 @@ import 'package:sixam_mart/common/widgets/code_picker_widget.dart';
 import 'package:sixam_mart/common/widgets/custom_asset_image_widget.dart';
 import 'package:sixam_mart/features/splash/controllers/splash_controller.dart';
 import 'package:sixam_mart/helper/responsive_helper.dart';
+import 'package:sixam_mart/helper/price_converter.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/styles.dart';
 
@@ -132,7 +133,7 @@ class CustomTextFieldState extends State<CustomTextField> {
           validator: widget.validator,
           style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeLarge),
           textInputAction: widget.inputAction,
-          keyboardType: widget.isAmount ? TextInputType.number : widget.inputType,
+          keyboardType: widget.isAmount ? const TextInputType.numberWithOptions(decimal: true) : widget.inputType,
           cursorColor: Theme.of(context).primaryColor,
           cursorHeight: 20,
           textCapitalization: widget.capitalization,
@@ -140,7 +141,7 @@ class CustomTextFieldState extends State<CustomTextField> {
           autofocus: false,
           obscureText: widget.isPassword ? _obscureText : false,
           inputFormatters: widget.inputType == TextInputType.phone ? <TextInputFormatter>[FilteringTextInputFormatter.allow(RegExp('[0-9]'))]
-              : widget.isAmount ? [FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*'))] : widget.isNumber ? [FilteringTextInputFormatter.allow(RegExp(r'\d'))] : null,
+              : widget.isAmount ? [FilteringTextInputFormatter.allow(PriceConverter.amountInputPattern)] : widget.isNumber ? [FilteringTextInputFormatter.allow(RegExp(r'\d'))] : null,
           decoration: InputDecoration(
             floatingLabelBehavior: widget.isEnabled ? null : FloatingLabelBehavior.always,
             enabledBorder: OutlineInputBorder(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:sixam_mart/common/widgets/custom_button.dart';
 import 'package:sixam_mart/features/search/domain/models/search_new_filter_state.dart';
+import 'package:sixam_mart/helper/price_converter.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/gaps.dart';
 import 'package:sixam_mart/util/styles.dart';
@@ -38,8 +39,8 @@ class _SearchNewFilterScreenState extends State<SearchNewFilterScreen> {
   void initState() {
     super.initState();
     _draftFilter = widget.initialFilter;
-    _minController = TextEditingController(text: _formatCurrency(_draftFilter.minPrice));
-    _maxController = TextEditingController(text: _formatCurrency(_draftFilter.maxPrice));
+    _minController = TextEditingController(text: _formatAmount(_draftFilter.minPrice));
+    _maxController = TextEditingController(text: _formatAmount(_draftFilter.maxPrice));
   }
 
   @override
@@ -52,8 +53,8 @@ class _SearchNewFilterScreenState extends State<SearchNewFilterScreen> {
   void _resetFilter() {
     setState(() {
       _draftFilter = SearchNewFilterState.initial();
-      _minController.text = _formatCurrency(_draftFilter.minPrice);
-      _maxController.text = _formatCurrency(_draftFilter.maxPrice);
+      _minController.text = _formatAmount(_draftFilter.minPrice);
+      _maxController.text = _formatAmount(_draftFilter.maxPrice);
     });
     Future.delayed(const Duration(milliseconds: 300), () {
       Get.back<SearchNewFilterState>(result: _draftFilter);
@@ -63,8 +64,8 @@ class _SearchNewFilterScreenState extends State<SearchNewFilterScreen> {
   void _updatePriceRange(RangeValues values) {
     setState(() {
       _draftFilter = _draftFilter.copyWith(minPrice: values.start, maxPrice: values.end);
-      _minController.text = _formatCurrency(values.start);
-      _maxController.text = _formatCurrency(values.end);
+      _minController.text = _formatAmount(values.start);
+      _maxController.text = _formatAmount(values.end);
     });
   }
 
@@ -179,9 +180,9 @@ class _SearchNewFilterScreenState extends State<SearchNewFilterScreen> {
                         ),
                         Row(
                           children: <Widget>[
-                            Text(_formatCurrency(_draftFilter.minPrice), style: robotoMedium.copyWith(color: const Color(0xFF14A850))),
+                            Text(PriceConverter.convertPrice(_draftFilter.minPrice), style: robotoMedium.copyWith(color: const Color(0xFF14A850))),
                             const Spacer(),
-                            Text(_formatCurrency(_draftFilter.maxPrice), style: robotoMedium.copyWith(color: const Color(0xFF14A850))),
+                            Text(PriceConverter.convertPrice(_draftFilter.maxPrice), style: robotoMedium.copyWith(color: const Color(0xFF14A850))),
                           ],
                         ),
                       ],
@@ -377,7 +378,7 @@ class _PriceInput extends StatelessWidget {
         Gaps.verticalGapOf(Dimensions.paddingSizeSmall),
         TextField(
           controller: controller,
-          keyboardType: TextInputType.number,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
           onChanged: onChanged,
           decoration: InputDecoration(
             contentPadding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: 12),
@@ -493,8 +494,10 @@ class _CheckboxIndicator extends StatelessWidget {
   }
 }
 
-String _formatCurrency(double value) {
-  return '\$${value.toStringAsFixed(value == value.roundToDouble() ? 0 : 2)}';
+// A bare number for the min/max fields: no symbol, which may itself contain a dot
+// (`ر.ع.`) and would break the parse back; whole values without decimals.
+String _formatAmount(double value) {
+  return value == value.roundToDouble() ? value.toStringAsFixed(0) : PriceConverter.toAmountString(value);
 }
 
 // Translated label for a type value (the stored value stays English for the API).

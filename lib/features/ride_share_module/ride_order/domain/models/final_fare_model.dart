@@ -1,3 +1,4 @@
+import 'package:sixam_mart/api/json_reader.dart';
 
 class FinalFareModel {
   String? responseCode;
@@ -297,14 +298,14 @@ class Discount {
   String? shortDescription;
   String? termsConditions;
   String? image;
-  int? discountAmount;
+  double? discountAmount;
   List<String>? zoneDiscount;
   List<String>? customerLevelDiscount;
   List<String>? customerDiscount;
   List<String>? moduleDiscount;
   String? discountAmountType;
-  int? maxDiscountAmount;
-  int? minTripAmount;
+  double? maxDiscountAmount;
+  double? minTripAmount;
   int? limit;
   String? startDate;
   String? endDate;
@@ -337,14 +338,14 @@ class Discount {
     shortDescription = json['short_description'];
     termsConditions = json['terms_conditions'];
     image = json['image'];
-    discountAmount = json['discount_amount'];
+    discountAmount = JsonReader.toDouble(json['discount_amount']);
     zoneDiscount = json['zone_discount']?.cast<String>();
     customerLevelDiscount = json['customer_level_discount']?.cast<String>();
     customerDiscount = json['customer_discount']?.cast<String>();
     moduleDiscount = json['module_discount']?.cast<String>();
     discountAmountType = json['discount_amount_type'];
-    maxDiscountAmount = json['max_discount_amount'];
-    minTripAmount = json['min_trip_amount'];
+    maxDiscountAmount = JsonReader.toDouble(json['max_discount_amount']);
+    minTripAmount = JsonReader.toDouble(json['min_trip_amount']);
     limit = json['limit'];
     startDate = json['start_date'];
     endDate = json['end_date'];

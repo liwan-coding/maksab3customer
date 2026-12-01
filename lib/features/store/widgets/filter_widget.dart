@@ -4,6 +4,7 @@ import 'package:sixam_mart/common/widgets/custom_button.dart';
 import 'package:sixam_mart/features/search/widgets/custom_check_box_widget.dart';
 import 'package:sixam_mart/features/splash/controllers/splash_controller.dart';
 import 'package:sixam_mart/features/store/controllers/store_controller.dart';
+import 'package:sixam_mart/helper/price_converter.dart';
 import 'package:sixam_mart/helper/responsive_helper.dart';
 import 'package:sixam_mart/util/app_constants.dart';
 import 'package:sixam_mart/util/dimensions.dart';
@@ -64,7 +65,7 @@ class FilterWidget extends StatelessWidget {
                   divisions: storeController.priceDivisions,
                   activeColor: Theme.of(context).primaryColor,
                   inactiveColor: Theme.of(context).primaryColor.withValues(alpha: 0.3),
-                  labels: RangeLabels(storeController.lowerValue.toString(), storeController.upperValue.toString()),
+                  labels: RangeLabels(PriceConverter.convertPrice(storeController.lowerValue), PriceConverter.convertPrice(storeController.upperValue)),
                   onChanged: (RangeValues rangeValues) {
                     storeController.setLowerAndUpperValue(lower: rangeValues.start, upper: rangeValues.end, reload: true);
                   },

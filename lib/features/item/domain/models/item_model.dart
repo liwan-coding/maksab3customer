@@ -7,8 +7,8 @@ import 'package:sixam_mart/features/item/domain/models/basic_medicine_model.dart
 
 class ItemModel {
   int? totalSize;
-  int? minPrice;
-  int? maxPrice;
+  double? minPrice;
+  double? maxPrice;
   String? limit;
   int? offset;
   List<Item>? items;
@@ -24,8 +24,8 @@ class ItemModel {
     totalSize = pagination.totalSize;
     limit = pagination.limit?.toString();
     offset = pagination.offset;
-    minPrice = json['min_price'];
-    maxPrice = json['max_price'];
+    minPrice = JsonReader.toDouble(json['min_price']);
+    maxPrice = JsonReader.toDouble(json['max_price']);
 
     // `products` (unfiltered) and `items` (filtered) were the legacy keys; both
     // are now `data`. The filter is applied to `data`, since it only drops items

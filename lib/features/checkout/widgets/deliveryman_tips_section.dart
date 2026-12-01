@@ -211,6 +211,7 @@ class _CustomAmountRow extends StatelessWidget {
           controller: checkoutController.tipController,
           inputAction: TextInputAction.done,
           inputType: TextInputType.number,
+          isAmount: true,
           onChanged: (String value) async {
             double total = totalPrice;
             if (value.isNotEmpty) {

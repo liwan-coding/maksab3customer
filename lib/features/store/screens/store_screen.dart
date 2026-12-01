@@ -2170,12 +2170,15 @@ class _StoreCoverImage extends StatelessWidget {
       return _placeholder();
     }
 
-    return Image.network(
-      source,
-      fit: BoxFit.cover,
-      errorBuilder: (BuildContext context, Object error, StackTrace? stackTrace) => _placeholder(),
-      loadingBuilder: (BuildContext context, Widget child, ImageChunkEvent? progress) =>
-          progress == null ? child : _placeholder(),
+    // CustomImage = disk cache + decode at display size (Image.network re-downloaded
+    // on every visit and decoded at full resolution). The decode width is pinned
+    // to the screen: [height] changes every frame while the header collapses and
+    // must not change the cache key.
+    return CustomImage(
+      image: source,
+      width: double.infinity,
+      height: height,
+      cacheWidth: ImageCacheHelper.widthPixels(context, double.infinity),
     );
   }
 

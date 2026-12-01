@@ -38,6 +38,13 @@ class AppDatabase extends _$AppDatabase {
   }
 
 
+  /// Insert, or overwrite the row with the same [CacheResponse.endPoint], in one
+  /// statement (was a SELECT then an INSERT/UPDATE on every cached response).
+  Future<int> upsertCacheResponse(CacheResponseCompanion entry) {
+    return into(cacheResponse).insert(entry, onConflict: DoUpdate((_) => entry, target: [cacheResponse.endPoint]));
+  }
+
+
   Future<int> updateCacheResponse(String endPoint, CacheResponseCompanion entry) async {
     return await (update(cacheResponse)..where((tbl) => tbl.endPoint.equals(endPoint)))
         .write(entry);
