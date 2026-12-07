@@ -47,7 +47,6 @@ class _WebItemThatYouLoveViewWidgetState extends State<WebItemThatYouLoveViewWid
               height: 300,
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
-                physics: const BouncingScrollPhysics(),
                 shrinkWrap: true,
                 padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault),
                 itemCount: recommendItems.length,
@@ -83,7 +82,6 @@ class _WebItemThatYouLoveViewWidgetState extends State<WebItemThatYouLoveViewWid
               child: ListView.builder(
                 //controller: scrollController,
                 scrollDirection: Axis.horizontal,
-                physics: const BouncingScrollPhysics(),
                 padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault),
                 itemCount: recommendItems.length,
                 itemBuilder: (context, index) {
@@ -281,7 +279,6 @@ class _WebItemThatYouLoveForShopState extends State<WebItemThatYouLoveForShop> {
             child: ListView.builder(
               controller: scrollController,
               scrollDirection: Axis.horizontal,
-              physics: const BouncingScrollPhysics(),
               padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault),
               itemCount: recommendItems.length,
               itemBuilder: (context, index) {
@@ -437,7 +434,6 @@ class WebItemThatYouLoveForShopShimmer extends StatelessWidget {
             height: 285, width: Get.width,
             child: ListView.builder(
               scrollDirection: Axis.horizontal,
-              physics: const BouncingScrollPhysics(),
               padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault),
               itemCount: 10,
               itemBuilder: (context, index) {

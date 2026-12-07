@@ -107,7 +107,6 @@ class _WebTopOffersNearMeState extends State<WebTopOffersNearMe> {
                   height: 160, width: Get.width,
                   child: storeList != null ? ListView.builder(
                     controller: scrollController,
-                    physics: const BouncingScrollPhysics(),
                     scrollDirection: Axis.horizontal,
                     itemCount: storeList.length,
                     padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
@@ -430,7 +429,6 @@ class WebNewOnMartShimmer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
-      physics: const BouncingScrollPhysics(),
       scrollDirection: Axis.horizontal,
       itemCount: 10,
       itemBuilder: (context, index){

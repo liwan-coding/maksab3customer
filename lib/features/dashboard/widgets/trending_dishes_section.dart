@@ -45,7 +45,6 @@ class TrendingDishesSectionWidget extends StatelessWidget {
               height: 150,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
-                physics: const BouncingScrollPhysics(),
                 padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
                 itemCount: items.length,
                 separatorBuilder: (context, index) => const SizedBox(width: Dimensions.paddingSizeDefault),

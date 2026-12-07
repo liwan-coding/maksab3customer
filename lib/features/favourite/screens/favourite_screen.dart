@@ -91,7 +91,7 @@ class FavouriteScreenState extends State<FavouriteScreen> {
                 final bool secondaryLoading = controller.wishStoreList == null;
                 final bool countLoading = _selectedFilter == _FavFilter.items ? primaryLoading : secondaryLoading;
 
-                return RefreshIndicator(
+                return RefreshIndicator.adaptive(
                   onRefresh: () async {
                     await controller.getFavouriteList();
                   },

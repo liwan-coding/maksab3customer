@@ -283,13 +283,13 @@ class PaymentIncompleteView extends StatelessWidget {
                         style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge!.color),
                       ),
                     ),
-                  ]) : const Center(child: CircularProgressIndicator());
+                  ]) : const Center(child: CircularProgressIndicator.adaptive());
                 }),
 
                 const SizedBox(height: 50),
               ],
             ),
-          ) : const Center(child: CircularProgressIndicator());
+          ) : const Center(child: CircularProgressIndicator.adaptive());
         }
     );
   }

@@ -115,7 +115,7 @@ class _PaginatedListViewState extends State<PaginatedListView> {
         padding: (_isLoading || ResponsiveHelper.isDesktop(context)) ? const EdgeInsets.all(Dimensions.paddingSizeSmall) : EdgeInsets.zero,
         child: _isLoading ? const Padding(
           padding: EdgeInsets.only(bottom: Dimensions.paddingSizeDefault),
-          child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2)),
+          child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator.adaptive(strokeWidth: 2)),
         ) : (ResponsiveHelper.isDesktop(context) && widget.totalSize != null) ? InkWell(
           onTap: _paginate,
           child: Container(
@@ -209,7 +209,7 @@ class _PaginatedSliverListState extends State<PaginatedSliverList> {
         if (index < widget.itemCount) return widget.itemBuilder(context, index);
         return _isLoading ? const Padding(
           padding: EdgeInsets.all(Dimensions.paddingSizeSmall),
-          child: Center(child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2))),
+          child: Center(child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator.adaptive(strokeWidth: 2))),
         ) : const SizedBox.shrink();
       },
     );

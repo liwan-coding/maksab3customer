@@ -72,7 +72,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
             notificationController.saveSeenNotificationCount(notificationController.notificationList!.length);
           }
           List<DateTime> dateTimeList = [];
-          return notificationController.notificationList != null ? notificationController.notificationList!.isNotEmpty ? RefreshIndicator(
+          return notificationController.notificationList != null ? notificationController.notificationList!.isNotEmpty ? RefreshIndicator.adaptive(
             onRefresh: () async {
               await notificationController.getNotificationList(true);
             },
@@ -211,7 +211,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                 ]),
               ),
             ),
-          ) : NoDataScreen(text: 'no_notification_found'.tr, showFooter: true) : const Center(child: CircularProgressIndicator());
+          ) : NoDataScreen(text: 'no_notification_found'.tr, showFooter: true) : const Center(child: CircularProgressIndicator.adaptive());
         }) :  NotLoggedInScreen(callBack: (value){
           _loadData();
           setState(() {});

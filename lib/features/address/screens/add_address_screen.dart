@@ -242,9 +242,9 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                                               Factory<VerticalDragGestureRecognizer>(() => VerticalDragGestureRecognizer()),
                                             },
                                           ),
-                                          locationController.loading ? const Center(child: CircularProgressIndicator()) : const SizedBox(),
+                                          locationController.loading ? const Center(child: CircularProgressIndicator.adaptive()) : const SizedBox(),
                                           Center(child: !locationController.loading ? Image.asset(Images.pickMarker, height: 50, width: 50)
-                                              : const CircularProgressIndicator()),
+                                              : const CircularProgressIndicator.adaptive()),
                                           Positioned(
                                             bottom: 10, left: 10,
                                             child: InkWell(
@@ -560,9 +560,9 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                             Factory<VerticalDragGestureRecognizer>(() => VerticalDragGestureRecognizer()),
                           },
                         ),
-                        locationController.loading ? const Center(child: CircularProgressIndicator()) : const SizedBox(),
+                        locationController.loading ? const Center(child: CircularProgressIndicator.adaptive()) : const SizedBox(),
                         Center(child: !locationController.loading ? Image.asset(Images.pickMarker, height: 50, width: 50)
-                            : const CircularProgressIndicator()),
+                            : const CircularProgressIndicator.adaptive()),
                         Positioned(
                           bottom: 10, right: 0,
                           child: InkWell(

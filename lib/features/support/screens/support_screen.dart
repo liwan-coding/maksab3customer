@@ -27,7 +27,6 @@ class _SupportScreenState extends State<SupportScreen> {
       endDrawer: const MenuDrawer(),endDrawerEnableOpenDragGesture: false,
       body: SingleChildScrollView(
         padding: ResponsiveHelper.isDesktop(context) ? EdgeInsets.zero : const EdgeInsets.all(Dimensions.paddingSizeSmall),
-        physics: const BouncingScrollPhysics(),
         child: Center(child: FooterView(
           child: ResponsiveHelper.isDesktop(context) ? const SizedBox(
             width: double.infinity, height: 650,

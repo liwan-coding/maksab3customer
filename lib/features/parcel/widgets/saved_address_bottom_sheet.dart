@@ -165,7 +165,7 @@ class _SavedAddressBottomSheetState extends State<SavedAddressBottomSheet> {
                         ),
                       );
                     },
-                  ) : Center(child: Text('no_data_found'.tr)) : const Center(child: CircularProgressIndicator()),
+                  ) : Center(child: Text('no_data_found'.tr)) : const Center(child: CircularProgressIndicator.adaptive()),
                 ),
                 const SizedBox(height: Dimensions.paddingSizeSmall),
 

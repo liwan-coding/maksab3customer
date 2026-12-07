@@ -82,7 +82,6 @@ class MonthlyStoreCard extends StatelessWidget {
                         height: _stripHeight,
                         child: ListView.separated(
                           scrollDirection: Axis.horizontal,
-                          physics: const BouncingScrollPhysics(),
                           itemCount: items.length,
                           separatorBuilder: (_, _) => const SizedBox(width: Dimensions.paddingSizeSmall),
                           itemBuilder: (context, index) => SizedBox(

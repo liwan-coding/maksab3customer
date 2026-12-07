@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:sixam_mart/common/models/module_model.dart';
@@ -1382,6 +1383,7 @@ class _ItemNewBottomSheetState extends State<ItemNewBottomSheet> {
   }
 
   void _toggleFavourite(FavouriteController wishList, Item item) {
+    HapticFeedback.lightImpact();
     if(AuthHelper.isLoggedIn()) {
       wishList.wishItemIdList.contains(item.id) ? wishList.removeFromFavouriteList(item.id, false, getXSnackBar: true)
           : wishList.addToFavouriteList(item, null, false, getXSnackBar: true);

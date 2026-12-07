@@ -66,7 +66,6 @@ class UploadPrescriptionWidget extends StatelessWidget {
             height: 100,
             child: ListView.builder(
               scrollDirection: Axis.horizontal,
-              physics: const BouncingScrollPhysics(),
               itemCount: checkoutController.pickedPrescriptions.length + checkoutController.prescriptionUploadingCount
                   + ((checkoutController.pickedPrescriptions.length + checkoutController.prescriptionUploadingCount) < CheckoutController.maxPrescriptionFileCount ? 1 : 0),
               itemBuilder: (context, index) {

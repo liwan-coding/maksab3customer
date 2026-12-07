@@ -22,7 +22,6 @@ class WebLanguageScreen extends StatelessWidget {
         WebScreenTitleWidget(title: 'language'.tr),
 
         Expanded(child: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
           child: FooterView(
             child: Center(child: SizedBox(
               width: Dimensions.webMaxWidth,

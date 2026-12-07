@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:sixam_mart/common/widgets/cart_snackbar.dart';
 import 'package:sixam_mart/common/widgets/custom_app_bar.dart';
@@ -82,6 +83,7 @@ class _ItemDetailsNewScreenState extends State<ItemDetailsNewScreen> {
   }
 
   void _toggleFavorite(Item item) {
+    HapticFeedback.lightImpact();
     if (AuthHelper.isLoggedIn()) {
       final fav = Get.find<FavouriteController>();
       if (fav.wishItemIdList.contains(item.id)) {
@@ -823,7 +825,7 @@ class _ItemDetailsNewScreenState extends State<ItemDetailsNewScreen> {
                                 ),
                               ],
                             )
-                    : const Center(child: CircularProgressIndicator()),
+                    : const Center(child: CircularProgressIndicator.adaptive()),
               );
             },
           );
@@ -1821,7 +1823,7 @@ class _ReviewRatingSectionState extends State<_ReviewRatingSection> {
                     child: SizedBox(
                       height: 22,
                       width: 22,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: CircularProgressIndicator.adaptive(strokeWidth: 2),
                     ),
                   ),
                 )
@@ -2468,7 +2470,6 @@ class _AlsoLoveSectionState extends State<_AlsoLoveSection> {
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
                 itemCount: others.length,
-                physics: const BouncingScrollPhysics(),
                 itemBuilder: (context, index) => Padding(
                   padding: EdgeInsets.only(
                     left: index == 0 ? Dimensions.paddingSizeDefault : 0,

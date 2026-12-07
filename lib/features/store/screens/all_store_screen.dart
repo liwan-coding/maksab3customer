@@ -80,7 +80,7 @@ class _AllStoreScreenState extends State<AllStoreScreen> {
           },
         ),
         endDrawer: const MenuDrawer(),endDrawerEnableOpenDragGesture: false,
-        body: RefreshIndicator(
+        body: RefreshIndicator.adaptive(
           onRefresh: () async {
             if(widget.isFeatured) {
               await Get.find<StoreController>().getFeaturedStoreList();

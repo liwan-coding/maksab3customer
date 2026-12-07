@@ -91,7 +91,7 @@ class _WebVisitAgainViewState extends State<WebVisitAgainView> {
                     margin: const EdgeInsets.only(right: Dimensions.paddingSizeLarge, bottom: Dimensions.paddingSizeSmall),
                     child: VisitAgainCard(store: stores[index], fromFood: widget.fromFood),
                   );
-                }, scrollDirection: Axis.horizontal, physics: const BouncingScrollPhysics()
+                }, scrollDirection: Axis.horizontal,
               )),
 
               if(showBackButton)

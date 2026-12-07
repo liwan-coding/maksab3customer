@@ -116,7 +116,7 @@ class _AiChatDetailsScreenState extends State<AiChatDetailsScreen> {
               final bool hasMessages = messages.isNotEmpty;
 
               if (controller.messageModel == null && _activeConversationId != null && !sending) {
-                return const Center(child: CircularProgressIndicator());
+                return const Center(child: CircularProgressIndicator.adaptive());
               }
               if (!hasMessages && !sending) {
                 if (_activeConversationId == null) {
@@ -265,7 +265,7 @@ class _AiChatInputBar extends StatelessWidget {
               child: isSending
                   ? const SizedBox(
                       height: 18, width: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                      child: CircularProgressIndicator.adaptive(strokeWidth: 2, valueColor: const AlwaysStoppedAnimation<Color>(Colors.white)),
                     )
                   : const Icon(Icons.arrow_upward_rounded, color: Colors.white, size: 22),
             ),

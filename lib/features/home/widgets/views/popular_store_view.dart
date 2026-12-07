@@ -32,7 +32,6 @@ class PopularStoreView extends StatelessWidget {
               height: 170,
               child: storeList != null ? ListView.builder(
                 scrollDirection: Axis.horizontal,
-                physics: const BouncingScrollPhysics(),
                 itemCount: storeList.length,
                 padding: const EdgeInsets.only(left: Dimensions.paddingSizeDefault),
                 itemBuilder: (context, index) {

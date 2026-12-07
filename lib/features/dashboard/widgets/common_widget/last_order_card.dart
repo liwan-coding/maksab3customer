@@ -131,7 +131,7 @@ class LastOrderCard extends StatelessWidget {
                       child: busy
                           ? const Padding(
                               padding: EdgeInsets.all(10),
-                              child: CircularProgressIndicator(strokeWidth: 2, valueColor: AlwaysStoppedAnimation<Color>(Colors.white)),
+                              child: CircularProgressIndicator.adaptive(strokeWidth: 2, valueColor: AlwaysStoppedAnimation<Color>(Colors.white)),
                             )
                           : const Icon(Icons.refresh_rounded, color: Colors.white, size: 22),
                     ),

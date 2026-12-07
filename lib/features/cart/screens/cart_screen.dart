@@ -319,7 +319,7 @@ class _CartScreenState extends State<CartScreen> {
           }
 
           if (_initializing || (cartController.isLoading && cartController.cartList.isEmpty)) {
-            return const Center(child: CircularProgressIndicator());
+            return const Center(child: CircularProgressIndicator.adaptive());
           }
 
           if (cartController.cartList.isEmpty) {
@@ -784,7 +784,6 @@ class _CartScreenState extends State<CartScreen> {
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   itemCount: suggestedItems.length,
-                  physics: const BouncingScrollPhysics(),
                   padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
                   separatorBuilder: (context, index) => const SizedBox(width: Dimensions.paddingSizeDefault),
                   itemBuilder: (context, index) {

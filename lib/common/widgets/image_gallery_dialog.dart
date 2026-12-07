@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:photo_view/photo_view_gallery.dart';
+import 'package:sixam_mart/helper/bunny_image_helper.dart';
 import 'package:sixam_mart/util/app_constants.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/styles.dart';
@@ -70,14 +71,16 @@ class _ImageGalleryDialogState extends State<ImageGalleryDialog> {
           Expanded(
             child: Stack(clipBehavior: Clip.none, children: [
               PhotoViewGallery.builder(
-                scrollPhysics: const BouncingScrollPhysics(),
                 backgroundDecoration: const BoxDecoration(color: Colors.transparent),
                 itemCount: widget.images.length,
                 pageController: _pageController,
-                builder: (BuildContext context, int index) => PhotoViewGalleryPageOptions(
-                  imageProvider: kIsWeb ? NetworkImage('${AppConstants.baseUrl}/image-proxy?url=${widget.images[index]}') : NetworkImage(widget.images[index]),
-                  initialScale: PhotoViewComputedScale.contained,
-                ),
+                builder: (BuildContext context, int index) {
+                  final String optimizedUrl = BunnyImageHelper.screenResize(context, widget.images[index]);
+                  return PhotoViewGalleryPageOptions(
+                    imageProvider: kIsWeb ? NetworkImage('${AppConstants.baseUrl}/image-proxy?url=$optimizedUrl') : NetworkImage(optimizedUrl),
+                    initialScale: PhotoViewComputedScale.contained,
+                  );
+                },
                 onPageChanged: (int index) => setState(() => _currentIndex = index),
               ),
 

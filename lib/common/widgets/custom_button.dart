@@ -45,7 +45,7 @@ class CustomButton extends StatelessWidget {
         Center(child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
           const SizedBox(
             height: 15, width: 15,
-            child: CircularProgressIndicator(
+            child: CircularProgressIndicator.adaptive(
               valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
               strokeWidth: 2,
             ),

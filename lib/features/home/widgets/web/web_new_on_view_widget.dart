@@ -77,7 +77,6 @@ class _WebNewOnViewWidgetState extends State<WebNewOnViewWidget> {
             height: 215,
             child: ListView.builder(
                 controller: scrollController,
-                physics: const BouncingScrollPhysics(),
                 scrollDirection: Axis.horizontal,
                 itemCount: storeList.length,
                 itemBuilder: (context, index){

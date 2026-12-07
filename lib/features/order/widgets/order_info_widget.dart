@@ -6,6 +6,7 @@ import 'package:sixam_mart/common/widgets/custom_card.dart';
 import 'package:sixam_mart/common/widgets/custom_image.dart';
 import 'package:sixam_mart/common/widgets/custom_snackbar.dart';
 import 'package:sixam_mart/common/widgets/rating_bar.dart';
+import 'package:sixam_mart/helper/bunny_image_helper.dart';
 import 'package:sixam_mart/features/auth/controllers/auth_controller.dart';
 import 'package:sixam_mart/features/chat/domain/models/conversation_model.dart';
 import 'package:sixam_mart/features/chat/widgets/image_dialog_widget.dart';
@@ -917,7 +918,7 @@ Widget paymentSectionButton(BuildContext context, OrderController orderControlle
           },
         ),
       ) : const SizedBox(),
-    ]) : const Center(child: CircularProgressIndicator()) : const SizedBox();
+    ]) : const Center(child: CircularProgressIndicator.adaptive()) : const SizedBox();
 }
 
 Widget partialPaymentView(BuildContext context, OrderController orderController, List<Payments> payments) {
@@ -1093,7 +1094,7 @@ void openDialog(BuildContext context, String imageUrl) => showDialog(
           borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
           child: GetPlatform.isWeb ? CustomImage(image: imageUrl) : PhotoView(
             tightMode: true,
-            imageProvider: NetworkImage(imageUrl),
+            imageProvider: NetworkImage(BunnyImageHelper.screenResize(context, imageUrl)),
             heroAttributes: PhotoViewHeroAttributes(tag: imageUrl),
           ),
         ),

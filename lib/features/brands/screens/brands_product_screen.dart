@@ -78,7 +78,7 @@ class _BrandsItemScreenState extends State<BrandsItemScreen> {
 
               brandsController.isLoading ? Center(child: Padding(
                 padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor)),
+                child: CircularProgressIndicator.adaptive(valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor)),
               )) : const SizedBox(),
             ]),
           ),

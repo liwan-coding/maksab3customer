@@ -41,7 +41,6 @@ class PopularItemView extends StatelessWidget {
           SizedBox(
             height: Get.find<LocalizationController>().isLtr ? 90 : 100,
             child: itemList != null ? ListView.builder(
-              physics: const BouncingScrollPhysics(),
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.only(left: Dimensions.paddingSizeSmall),
               itemCount: itemList.length > 10 ? 10 : itemList.length,
@@ -178,7 +177,6 @@ class PopularItemShimmer extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView.builder(
       shrinkWrap: true,
-      physics: const BouncingScrollPhysics(),
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.only(left: Dimensions.paddingSizeSmall),
       itemCount: 10,

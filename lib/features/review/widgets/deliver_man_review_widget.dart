@@ -34,7 +34,6 @@ class _DeliveryManReviewWidgetState extends State<DeliveryManReviewWidget> {
     return GetBuilder<ReviewController>(builder: (reviewController) {
       return SingleChildScrollView(
         padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-        physics: const BouncingScrollPhysics(),
         child: FooterView(child: SizedBox(width: Dimensions.webMaxWidth, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
 
           widget.deliveryMan != null ? DeliveryManWidget(deliveryMan: widget.deliveryMan) : const SizedBox(),
@@ -126,7 +125,7 @@ class _DeliveryManReviewWidgetState extends State<DeliveryManReviewWidget> {
                           });
                         }
                       },
-                    ) : const Center(child: CircularProgressIndicator()),
+                    ) : const Center(child: CircularProgressIndicator.adaptive()),
                   ],
                 ),
               ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:sixam_mart/common/widgets/custom_image.dart';
 import 'package:sixam_mart/common/widgets/custom_snackbar.dart';
@@ -84,6 +85,7 @@ class StoreDescriptionViewWidget extends StatelessWidget {
               bool isWished = favouriteController.wishStoreIdList.contains(store!.id);
               return InkWell(
                 onTap: () {
+                  HapticFeedback.lightImpact();
                   if(AuthHelper.isLoggedIn()) {
                     isWished ? favouriteController.removeFromFavouriteList(store!.id, true)
                         : favouriteController.addToFavouriteList(null, store?.id, true);

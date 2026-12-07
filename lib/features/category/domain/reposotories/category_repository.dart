@@ -48,8 +48,7 @@ class CategoryRepository implements CategoryRepositoryInterface {
       case DataSourceEnum.client:
         Response response = await apiClient.getData(AppConstants.categoryUri, headers: header, moduleScoped: !allCategory);
         if (response.statusCode == 200) {
-          final List<dynamic> categoriesJson = ResponseParser.listOrEmpty(response.body);
-          categoryList = [];
+          final List<dynamic> categoriesJson = ResponseParser.listOrEmpty(response.body);          categoryList = [];
           for (final dynamic category in categoriesJson) {
             categoryList.add(CategoryModel.fromJson(category));
           }

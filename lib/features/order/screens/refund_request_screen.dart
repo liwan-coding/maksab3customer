@@ -194,7 +194,7 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
                 ),
 
               ]),
-            ) : const Center(child: CircularProgressIndicator()),
+            ) : const Center(child: CircularProgressIndicator.adaptive()),
           );
         }),
       ),

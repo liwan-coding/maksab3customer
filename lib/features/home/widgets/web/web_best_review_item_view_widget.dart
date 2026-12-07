@@ -87,7 +87,6 @@ class _WebBestReviewItemViewWidgetState extends State<WebBestReviewItemViewWidge
               child: ListView.builder(
                 controller: scrollController,
                 scrollDirection: Axis.horizontal,
-                physics: const BouncingScrollPhysics(),
                 itemCount: reviewItemList.length,
                 itemBuilder: (context, index) {
                   return Padding(
@@ -165,7 +164,6 @@ class WebBestReviewItemShimmer extends StatelessWidget {
           height: 285, width: Get.width,
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
-            physics: const BouncingScrollPhysics(),
             padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault),
             itemCount: 8,
             itemBuilder: (context, index) {

@@ -81,7 +81,7 @@ class _BogoOfferScreenState extends State<BogoOfferScreen> {
             onSelected: (index) => bogoOfferController.setSelectedBogoModule(index),
           ),
 
-          Expanded(child: RefreshIndicator(
+          Expanded(child: RefreshIndicator.adaptive(
             onRefresh: _onRefresh,
             child: CustomScrollView(controller: _scrollController, physics: const AlwaysScrollableScrollPhysics(), slivers: [
               SliverToBoxAdapter(
@@ -126,7 +126,7 @@ class _BogoOfferScreenState extends State<BogoOfferScreen> {
                         ? BogoOfferItemCard(offer: offers[index], moduleId: bogoOfferController.selectedBogoModule?.id)
                         : const Padding(
                             padding: EdgeInsets.only(top: Dimensions.paddingSizeSmall),
-                            child: Center(child: SizedBox(height: 24, width: 24, child: CircularProgressIndicator(strokeWidth: 2))),
+                            child: Center(child: SizedBox(height: 24, width: 24, child: CircularProgressIndicator.adaptive(strokeWidth: 2))),
                           ),
                     ),
                   ),

@@ -97,7 +97,7 @@ class _TrackingMapWidgetState extends State<TrackingMapWidget> {
             ),
           ),
 
-          _isLoading ? Center(child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor))) : const SizedBox(),
+          _isLoading ? Center(child: CircularProgressIndicator.adaptive(valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor))) : const SizedBox(),
         ],
       ) : FittedBox(child: Text('no_delivery_man_data_found'.tr)),
     );

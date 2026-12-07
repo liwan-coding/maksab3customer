@@ -34,7 +34,7 @@ class OrderViewWidget extends StatelessWidget {
           paginatedOrderModel = orderController.historyOrderModel;
         }
 
-        return paginatedOrderModel != null ? paginatedOrderModel.orders!.isNotEmpty ? RefreshIndicator(
+        return paginatedOrderModel != null ? paginatedOrderModel.orders!.isNotEmpty ? RefreshIndicator.adaptive(
           onRefresh: () async {
             await orderController.getOrders(isRunning ? OrderListType.running : OrderListType.previous, 1, isUpdate: true);
           },

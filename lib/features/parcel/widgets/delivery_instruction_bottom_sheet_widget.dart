@@ -116,7 +116,7 @@ class _DeliveryInstructionBottomSheetWidgetState extends State<DeliveryInstructi
             const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
           ]),
-        ) : const Center(child: CircularProgressIndicator()),
+        ) : const Center(child: CircularProgressIndicator.adaptive()),
 
       );
     });

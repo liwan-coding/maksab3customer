@@ -165,7 +165,7 @@ class _ConversationScreenState extends State<ConversationScreen> with SingleTick
             SizedBox(height: AuthHelper.isLoggedIn() ? Dimensions.paddingSizeSmall : 0),
 
             Expanded(child: AuthHelper.isLoggedIn() ? (_isTabLoading ? const ConversationShimmer() : (conversation != null && conversation.conversations != null)
-            ? visibleConversations.isNotEmpty ? RefreshIndicator(
+            ? visibleConversations.isNotEmpty ? RefreshIndicator.adaptive(
               onRefresh: () async {
                 await Get.find<ChatController>().getConversationList(1, type: _tabTypes[_tabController.index]);
               },
@@ -194,7 +194,7 @@ class _ConversationScreenState extends State<ConversationScreen> with SingleTick
                   )))),
                 ],
               ),
-            ) : Center(child: Text('no_conversation_found'.tr)) : const Center(child: CircularProgressIndicator())) :  NotLoggedInScreen(callBack: (value){
+            ) : Center(child: Text('no_conversation_found'.tr)) : const Center(child: CircularProgressIndicator.adaptive())) :  NotLoggedInScreen(callBack: (value){
               initCall();
               setState(() {});
             })),

@@ -88,9 +88,9 @@ class AiChatMessageBubbleWidget extends StatelessWidget {
                 const SizedBox(width: Dimensions.paddingSizeExtraSmall),
                 SizedBox(
                   height: 12, width: 12,
-                  child: CircularProgressIndicator(
+                  child: CircularProgressIndicator.adaptive(
                     strokeWidth: 1.5,
-                    color: Theme.of(context).hintColor,
+                    valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).hintColor),
                   ),
                 ),
               ],

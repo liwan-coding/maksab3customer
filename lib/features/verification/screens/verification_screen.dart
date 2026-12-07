@@ -100,7 +100,6 @@ class VerificationScreenState extends State<VerificationScreen> {
       backgroundColor: isDesktop ? Colors.transparent : null,
       body: SafeArea(child: Center(child: SingleChildScrollView(
         controller: _scrollController,
-        physics: const BouncingScrollPhysics(),
         padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
         child: Center(child: Container(
           width: context.width > 700 ? 500 : context.width,

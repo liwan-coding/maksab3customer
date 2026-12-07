@@ -340,7 +340,7 @@ class OrderDetailsNewScreenState extends State<OrderDetailsNewScreen> {
 
           body: SafeArea(
             child: !isReady
-              ? const Center(child: CircularProgressIndicator())
+              ? const Center(child: CircularProgressIndicator.adaptive())
               : hasDeliveryMan && ongoing
                 ? Stack(children: [
                     Positioned.fill(
@@ -371,7 +371,7 @@ class OrderDetailsNewScreenState extends State<OrderDetailsNewScreen> {
                       ),
                     ),
 
-                    if (_mapLoading) const Center(child: CircularProgressIndicator()),
+                    if (_mapLoading) const Center(child: CircularProgressIndicator.adaptive()),
 
                     Positioned.fill(child: DraggableScrollableSheet(
                       controller: _sheetController,

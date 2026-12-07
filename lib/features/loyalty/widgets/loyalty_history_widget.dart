@@ -48,7 +48,7 @@ class LoyaltyHistoryWidget extends StatelessWidget {
 
           loyaltyController.isLoading ? const Center(child: Padding(
             padding: EdgeInsets.all(Dimensions.paddingSizeSmall),
-            child: CircularProgressIndicator(),
+            child: CircularProgressIndicator.adaptive(),
           )) : const SizedBox(),
 
           const SizedBox(height: 50),

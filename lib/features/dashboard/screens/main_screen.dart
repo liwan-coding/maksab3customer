@@ -419,7 +419,7 @@ class _MainScreenState extends State<MainScreen> with AutomaticKeepAliveClientMi
                 children: [
               NotificationListener<ScrollEndNotification>(
                 onNotification: _onScrollEnd,
-                child: RefreshIndicator(
+                child: RefreshIndicator.adaptive(
                 onRefresh: () => _onRefresh(selectedModule),
                 child: CustomScrollView(
                   key: _scrollViewKey,

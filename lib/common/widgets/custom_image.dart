@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:sixam_mart/helper/bunny_image_helper.dart';
 import 'package:sixam_mart/helper/image_cache_helper.dart';
 import 'package:sixam_mart/util/app_constants.dart';
 import 'package:sixam_mart/util/images.dart';
@@ -46,13 +47,16 @@ class CustomImage extends StatelessWidget {
         decodeHeight = boxHeight;
       }
     }
+    // Ask Bunny Optimizer to serve the already-resized bytes instead of downloading
+    // the original and discarding most of it at decode time.
+    final String optimizedUrl = BunnyImageHelper.resize(image, width: decodeWidth, height: decodeHeight);
     return AnimatedScale(
       scale: isHovered ? 1.1 : 1.0,
       duration: const Duration(milliseconds: 300),
       curve: Curves.easeInOut,
       child: CachedNetworkImage(
         color: color,
-        imageUrl: kIsWeb ? '${AppConstants.baseUrl}/image-proxy?url=$image' : image, height: height, width: width, fit: fit,
+        imageUrl: kIsWeb ? '${AppConstants.baseUrl}/image-proxy?url=$optimizedUrl' : optimizedUrl, height: height, width: width, fit: fit,
         memCacheWidth: decodeWidth, memCacheHeight: decodeHeight,
         placeholder: (context, url) => Image.asset(
           placeholder.isNotEmpty ? placeholder : (isNotification ? Images.notificationPlaceholder : Images.placeholder),

@@ -245,7 +245,7 @@ class _PaymentIncompleteBottomSheetState extends State<PaymentIncompleteBottomSh
                       style: robotoBold.copyWith(color: Colors.red, decoration: TextDecoration.underline),
                     ),
                   ),
-                ]) : const Center(child: CircularProgressIndicator());
+                ]) : const Center(child: CircularProgressIndicator.adaptive());
               }),
             ],
           ),

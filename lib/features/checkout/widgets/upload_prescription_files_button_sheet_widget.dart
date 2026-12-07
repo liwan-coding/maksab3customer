@@ -210,7 +210,7 @@ class UploadPrescriptionFilesButtonSheetWidget extends StatelessWidget {
                             final List<SavedPrescriptionModel>? savedPrescriptions = checkoutController.savedPrescriptions;
 
                             if (checkoutController.isSavedPrescriptionLoading) {
-                              return const Center(child: CircularProgressIndicator());
+                              return const Center(child: CircularProgressIndicator.adaptive());
                             }
 
                             if (checkoutController.savedPrescriptionErrorMessage != null && (savedPrescriptions == null || savedPrescriptions.isEmpty)) {

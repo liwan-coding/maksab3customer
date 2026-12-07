@@ -108,7 +108,7 @@ class _OrderSuccessfulScreenState extends State<OrderSuccessfulScreen> {
                     ? _orderSuccessfulContent(total: total, parcel: parcel, takeAway: takeAway, success: success)
                     : const PaymentIncompleteView(),
               )),
-            ) : const Center(child: CircularProgressIndicator());
+            ) : const Center(child: CircularProgressIndicator.adaptive());
           }
 
           return orderController.trackModel != null || widget.createAccount! ? Center(
@@ -119,7 +119,7 @@ class _OrderSuccessfulScreenState extends State<OrderSuccessfulScreen> {
                       : _orderSuccessfulContent(total: total, parcel: parcel, takeAway: takeAway, success: success),
               )),
             ),
-          ) : const Center(child: CircularProgressIndicator());
+          ) : const Center(child: CircularProgressIndicator.adaptive());
         }),
       ),
     );

@@ -194,7 +194,7 @@ class OrderTrackingScreenState extends State<OrderTrackingScreen> with WidgetsBi
                 ),
               ),
 
-              _isLoading ? const Center(child: CircularProgressIndicator()) : const SizedBox(),
+              _isLoading ? const Center(child: CircularProgressIndicator.adaptive()) : const SizedBox(),
 
               Positioned(
                 top: Dimensions.paddingSizeSmall, left: Dimensions.paddingSizeSmall, right: Dimensions.paddingSizeSmall,
@@ -246,7 +246,7 @@ class OrderTrackingScreenState extends State<OrderTrackingScreen> with WidgetsBi
 
             ]))),
           ),
-        ) : const Center(child: CircularProgressIndicator());
+        ) : const Center(child: CircularProgressIndicator.adaptive());
       }),
     );
   }

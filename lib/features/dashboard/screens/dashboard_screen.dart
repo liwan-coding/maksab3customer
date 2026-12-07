@@ -535,6 +535,9 @@ class DashboardScreenState extends State<DashboardScreen> {
 
   void _setPage(int pageIndex) {
     final int previousIndex = _pageIndex;
+    if (pageIndex != previousIndex) {
+      HapticFeedback.selectionClick();
+    }
     if (pageIndex == offersPageIndex && previousIndex != offersPageIndex) {
       _moduleBeforeOffers = Get.find<SplashController>().module;
     }

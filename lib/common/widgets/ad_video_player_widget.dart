@@ -200,7 +200,7 @@ class _AdVideoPlayerWidgetState extends State<AdVideoPlayerWidget> {
       );
     }
     if (controller == null || !_initialized) {
-      return const ColoredBox(color: Colors.black, child: Center(child: CircularProgressIndicator()));
+      return const ColoredBox(color: Colors.black, child: Center(child: CircularProgressIndicator.adaptive()));
     }
 
     return GestureDetector(
@@ -230,7 +230,7 @@ class _AdVideoPlayerWidgetState extends State<AdVideoPlayerWidget> {
               if (value.isBuffering) const Center(
                 child: SizedBox(
                   height: _kControlIconSize, width: _kControlIconSize,
-                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                  child: CircularProgressIndicator.adaptive(strokeWidth: 2, valueColor: const AlwaysStoppedAnimation<Color>(Colors.white)),
                 ),
               ),
 

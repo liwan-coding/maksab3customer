@@ -30,7 +30,6 @@ class WebBrandsViewWidget extends StatelessWidget {
             height: 120,
             child: ListView.builder(
               scrollDirection: Axis.horizontal,
-              physics: const BouncingScrollPhysics(),
               itemCount: brandsController.brandList!.length,
               itemBuilder: (context, index) {
                 return Padding(

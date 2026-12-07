@@ -40,7 +40,6 @@ class _HtmlViewerScreenState extends State<HtmlViewerScreen> {
       body: GetBuilder<HtmlController>(builder: (htmlController) {
         return Center(
           child: htmlController.htmlText != null ? SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
             child: Column(
               children: [
                 WebScreenTitleWidget( title: widget.htmlType == HtmlType.termsAndCondition ? 'terms_conditions'.tr
@@ -87,7 +86,7 @@ class _HtmlViewerScreenState extends State<HtmlViewerScreen> {
                 ))
               ],
             ),
-          ) : const CircularProgressIndicator(),
+          ) : const CircularProgressIndicator.adaptive(),
         );
       }),
     );

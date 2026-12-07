@@ -177,7 +177,7 @@ class _GlobalCartScreenState extends State<GlobalCartScreen> {
               }
               return GetBuilder<CartController>(builder: (cartController) {
               if(cartController.isAllCartsLoading) {
-                return const Center(child: CircularProgressIndicator());
+                return const Center(child: CircularProgressIndicator.adaptive());
               }
 
               final ModuleModel? module = _selectedModule();
@@ -187,7 +187,7 @@ class _GlobalCartScreenState extends State<GlobalCartScreen> {
                 return const NoDataScreen(isCart: true, text: '', showFooter: false);
               }
 
-              return RefreshIndicator(
+              return RefreshIndicator.adaptive(
                 onRefresh: () => cartController.getAllCarts(),
                 child: ListView.builder(
                   padding: const EdgeInsets.symmetric(

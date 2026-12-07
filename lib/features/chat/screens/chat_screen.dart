@@ -211,7 +211,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                       user: widget.user,
                                       conversationID: widget.conversationID,
                                       userType: _userType,
-                                    ) : Center(child: Text('no_message_found'.tr)) : const Center(child: CircularProgressIndicator()),
+                                    ) : Center(child: Text('no_message_found'.tr)) : const Center(child: CircularProgressIndicator.adaptive()),
                                   );
                                 }),
 
@@ -323,7 +323,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
                                         return chatController.isLoading ? const Padding(
                                           padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-                                          child: SizedBox(height: 25, width: 25, child: CircularProgressIndicator()),
+                                          child: SizedBox(height: 25, width: 25, child: CircularProgressIndicator.adaptive()),
                                         ) : InkWell(
                                           onTap: () async {
                                             if(showMessageSuggestion) {
@@ -423,7 +423,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       user: widget.user,
                       conversationID: widget.conversationID,
                       userType: _userType,
-                    ) : Center(child: Text('no_message_found'.tr)) : const Center(child: CircularProgressIndicator()));
+                    ) : Center(child: Text('no_message_found'.tr)) : const Center(child: CircularProgressIndicator.adaptive()));
                   }),
 
                   (chatController.messageModel != null && ((chatController.messageModel!.status ?? false) || (chatController.messageModel!.messages?.isEmpty ?? true))) ? Container(
@@ -533,7 +533,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
                           return chatController.isLoading ? const Padding(
                             padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-                            child: SizedBox(height: 25, width: 25, child: CircularProgressIndicator()),
+                            child: SizedBox(height: 25, width: 25, child: CircularProgressIndicator.adaptive()),
                           ) : InkWell(
                             onTap: () async {
                               if(showMessageSuggestion) {
@@ -677,7 +677,7 @@ class _ChatMessageListState extends State<_ChatMessageList> {
         if (index >= messages.length) {
           return const Padding(
             padding: EdgeInsets.all(Dimensions.paddingSizeSmall),
-            child: Center(child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2))),
+            child: Center(child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator.adaptive(strokeWidth: 2))),
           );
         }
         return MessageBubbleWidget(

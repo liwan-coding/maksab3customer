@@ -71,7 +71,6 @@ class _WebCategoryViewWidgetState extends State<WebCategoryViewWidget> {
           height: 190, width: Get.width,
           child: widget.categoryController.categoryList != null ? ListView.builder(
             controller: scrollController,
-            physics: const BouncingScrollPhysics(),
             shrinkWrap: true,
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.only(left: Dimensions.paddingSizeExtraSmall),
@@ -213,7 +212,6 @@ class _PharmacyCategoryViewState extends State<PharmacyCategoryView> {
               height: 170, width: Get.width,
               child: widget.categoryController.categoryList != null ? ListView.builder(
                 controller: scrollController,
-                physics: const BouncingScrollPhysics(),
                 shrinkWrap: true,
                 scrollDirection: Axis.horizontal,
                 itemCount: widget.categoryController.categoryList!.length,
@@ -357,7 +355,6 @@ class _FoodCategoryViewState extends State<FoodCategoryView> {
             height: 205, width: Get.width,
             child: widget.categoryController.categoryList != null ? ListView.builder(
               controller: scrollController,
-              physics: const BouncingScrollPhysics(),
               shrinkWrap: true,
               scrollDirection: Axis.horizontal,
               itemCount: widget.categoryController.categoryList!.length,

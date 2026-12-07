@@ -117,7 +117,7 @@ class _OrderSuccessfulDialogState extends State<OrderSuccessfulDialog> {
               // ),
 
           ])),
-        ) : const Center(child: CircularProgressIndicator());
+        ) : const Center(child: CircularProgressIndicator.adaptive());
       }),
     );
   }

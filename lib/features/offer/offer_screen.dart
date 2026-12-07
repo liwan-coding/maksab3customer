@@ -685,7 +685,7 @@ class _PaginatedItemsRailState extends State<_PaginatedItemsRail> {
             return const Center(
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-                child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2)),
+                child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator.adaptive(strokeWidth: 2)),
               ),
             );
           }
@@ -776,7 +776,7 @@ class _PaginatedServiceItemsRailState extends State<_PaginatedServiceItemsRail> 
             return const Center(
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-                child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2)),
+                child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator.adaptive(strokeWidth: 2)),
               ),
             );
           }
@@ -1118,7 +1118,6 @@ class _OfferExclusiveDealsSection extends StatelessWidget {
           height: sectionHeight,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
-            physics: const BouncingScrollPhysics(),
             padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
             itemCount: stores.length,
             separatorBuilder: (BuildContext context, int index) => const SizedBox(width: Dimensions.paddingSizeDefault),

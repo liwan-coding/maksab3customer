@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:pointer_interceptor/pointer_interceptor.dart';
 import 'package:sixam_mart/features/favourite/controllers/favourite_controller.dart';
@@ -55,6 +56,7 @@ class _AddFavouriteViewState extends State<AddFavouriteView> with SingleTickerPr
         }
         Widget favouriteButton = InkWell(
           onTap: favouriteController.isRemoving ? (){} : () {
+            HapticFeedback.lightImpact();
             if(AuthHelper.isLoggedIn()) {
               if(widget.storeId != null) {
                 isWished ? favouriteController.removeFromFavouriteList(widget.storeId, true) : favouriteController.addToFavouriteList(null, widget.storeId, true);

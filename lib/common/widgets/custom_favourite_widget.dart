@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:sixam_mart/common/widgets/custom_snackbar.dart';
 import 'package:sixam_mart/features/favourite/controllers/favourite_controller.dart';
@@ -46,6 +47,7 @@ class _CustomFavouriteWidgetState extends State<CustomFavouriteWidget> with Sing
     return InkWell(
       splashColor: Colors.transparent,
       onTap: Get.find<FavouriteController>().isRemoving ? null : () {
+        HapticFeedback.lightImpact();
         if(AuthHelper.isLoggedIn()) {
           _decideWished(widget.isWished, Get.find<FavouriteController>());
         }else {

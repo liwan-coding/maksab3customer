@@ -104,7 +104,7 @@ class _SearchScreenInitSection extends StatelessWidget {
                                   const SizedBox(width: Dimensions.paddingSizeExtraSmall),
                                   SizedBox(
                                     width: 12, height: 12,
-                                    child: CircularProgressIndicator(strokeWidth: 1.5, color: Theme.of(context).primaryColor),
+                                    child: CircularProgressIndicator.adaptive(strokeWidth: 1.5, valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor)),
                                   ),
                                 ],
                               ]),

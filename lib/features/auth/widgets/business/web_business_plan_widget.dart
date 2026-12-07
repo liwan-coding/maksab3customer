@@ -79,7 +79,7 @@ class WebBusinessPlanWidget extends StatelessWidget {
                       Text('no_package_available'.tr, style: robotoMedium),
                     ]),
                 ),
-              ) : const CircularProgressIndicator(),
+              ) : const CircularProgressIndicator.adaptive(),
 
             ]) : const SizedBox(),
 

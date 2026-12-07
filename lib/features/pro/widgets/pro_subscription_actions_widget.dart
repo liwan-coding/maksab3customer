@@ -33,7 +33,7 @@ class ProSubscriptionActionsWidget extends StatelessWidget {
                 elevation: 0,
               ),
               child: proController.isCancelLoading
-                  ? SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Theme.of(context).hintColor))
+                  ? SizedBox(height: 18, width: 18, child: CircularProgressIndicator.adaptive(strokeWidth: 2, valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).hintColor)))
                   : Text('cancel_subscription'.tr, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).textTheme.bodyLarge?.color)),
             ),
           ),

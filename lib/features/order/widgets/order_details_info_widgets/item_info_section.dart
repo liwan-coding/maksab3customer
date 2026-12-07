@@ -5,6 +5,7 @@ import 'package:sixam_mart/common/widgets/bogo_item_group_widget.dart';
 import 'package:sixam_mart/common/widgets/custom_image.dart';
 import 'package:sixam_mart/features/order/domain/models/order_details_model.dart';
 import 'package:sixam_mart/features/order/widgets/collapsible_header.dart';
+import 'package:sixam_mart/helper/bunny_image_helper.dart';
 import 'package:sixam_mart/helper/image_cache_helper.dart';
 import 'package:sixam_mart/helper/price_converter.dart';
 import 'package:sixam_mart/util/dimensions.dart';
@@ -162,7 +163,7 @@ class _OrderItemRowState extends State<_OrderItemRow> {
             child: Icon(Icons.fastfood, color: disabled),
           )
         // Cached: Image.network re-downloaded the thumbnail on every visit.
-        : CachedNetworkImage(imageUrl: imageUrl, width: _thumbSize, height: _thumbSize, fit: BoxFit.cover,
+        : CachedNetworkImage(imageUrl: BunnyImageHelper.resize(imageUrl, width: ImageCacheHelper.pixels(context, _thumbSize)), width: _thumbSize, height: _thumbSize, fit: BoxFit.cover,
             memCacheWidth: ImageCacheHelper.pixels(context, _thumbSize),
             errorWidget: (context, url, error) => Container(width: _thumbSize, height: _thumbSize,
               color: disabled.withValues(alpha: 0.15),

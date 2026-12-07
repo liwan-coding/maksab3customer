@@ -82,7 +82,7 @@ class ParcelBottomSheetWidget extends StatelessWidget {
                           },
                         );
                       },
-                    ) : const SizedBox() : const Center(child: CircularProgressIndicator()),
+                    ) : const SizedBox() : const Center(child: CircularProgressIndicator.adaptive()),
                   ),
                 ]),
               ),

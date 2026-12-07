@@ -130,7 +130,7 @@ class PaymentScreenState extends State<PaymentScreen> {
             child: Stack(
               children: [
                 _isLoading ? Center(
-                  child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor)),
+                  child: CircularProgressIndicator.adaptive(valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor)),
                 ) : const SizedBox.shrink(),
               ],
             ),

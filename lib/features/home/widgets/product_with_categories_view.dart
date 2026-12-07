@@ -23,7 +23,6 @@ class BasicCampaignView extends StatelessWidget {
           height: 80,
           child: campaignController.basicCampaignList != null ? ListView.builder(
             itemCount: campaignController.basicCampaignList!.length,
-            physics: const BouncingScrollPhysics(),
             padding: const EdgeInsets.only(left: Dimensions.paddingSizeSmall),
             scrollDirection: Axis.horizontal,
             itemBuilder: (context, index) {
@@ -64,7 +63,6 @@ class CampaignShimmer extends StatelessWidget {
     return ListView.builder(
       itemCount: 5,
       shrinkWrap: true,
-      physics: const BouncingScrollPhysics(),
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.only(left: Dimensions.paddingSizeSmall),
       itemBuilder: (context, index) {

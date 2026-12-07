@@ -284,7 +284,7 @@ class _ProPlanSelectorWidgetState extends State<ProPlanSelectorWidget> {
         ),
         child: proController.isSubscribeLoading ? SizedBox(
           height: 20, width: 20,
-          child: CircularProgressIndicator(color: Theme.of(context).cardColor, strokeWidth: 2),
+          child: CircularProgressIndicator.adaptive(valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).cardColor), strokeWidth: 2),
         ) : Text(buttonText, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: Colors.white)),
       );
     });

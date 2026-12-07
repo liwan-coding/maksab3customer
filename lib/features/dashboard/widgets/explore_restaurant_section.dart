@@ -106,7 +106,6 @@ class FoodModuleExploreRestaurantsFilterWidget extends StatelessWidget {
     return GetBuilder<StoreController>(builder: (storeController) {
       return SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        physics: const BouncingScrollPhysics(),
         child: Row(
           children: _filters.map((filter) => Padding(
             padding: const EdgeInsets.only(right: 6),

@@ -121,7 +121,7 @@ class _ImagePreviewWidgetState extends State<ImagePreviewWidget> {
         );
       } else {
         return const Center(
-          child: CircularProgressIndicator(color: Colors.white),
+          child: CircularProgressIndicator.adaptive(valueColor: const AlwaysStoppedAnimation<Color>(Colors.white)),
         );
       }
     } else {

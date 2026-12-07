@@ -102,7 +102,7 @@ class _AiChatBotScreenState extends State<AiChatBotScreen> {
             || aiChatBotController.conversationModel!.data!.isEmpty) {
           return const AiChatEmptyStateWidget();
         }
-        return RefreshIndicator(
+        return RefreshIndicator.adaptive(
           onRefresh: () async {
             await Get.find<AiChatBotController>().getConversationList(1, reload: true);
           },

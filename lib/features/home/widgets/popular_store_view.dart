@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:shimmer_animation/shimmer_animation.dart';
 import 'package:sixam_mart/common/models/module_model.dart';
@@ -47,7 +48,6 @@ class PopularStoreView extends StatelessWidget {
           SizedBox(
             height: 175,
             child: storeList != null ? ListView.builder(
-              physics: const BouncingScrollPhysics(),
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.only(left: Dimensions.paddingSizeSmall),
               itemCount: storeList.length > 10 ? 10 : storeList.length,
@@ -101,6 +101,7 @@ class PopularStoreView extends StatelessWidget {
                               bool isWished = favouriteController.wishStoreIdList.contains(storeList[index].id);
                               return InkWell(
                                 onTap: () {
+                                  HapticFeedback.lightImpact();
                                   if(AuthHelper.isLoggedIn()) {
                                     isWished ? favouriteController.removeFromFavouriteList(storeList[index].id, true)
                                         : favouriteController.addToFavouriteList(null, storeList[index].id, true);
@@ -183,7 +184,6 @@ class PopularStoreShimmer extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView.builder(
       shrinkWrap: true,
-      physics: const BouncingScrollPhysics(),
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.only(left: Dimensions.paddingSizeSmall),
       itemCount: 10,

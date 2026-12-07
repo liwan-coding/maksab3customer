@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:sixam_mart/features/cart/controllers/cart_controller.dart';
 import 'package:sixam_mart/features/item/controllers/item_controller.dart';
@@ -29,6 +30,7 @@ class QuantityButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: cartController.isLoading ? null : () {
+        HapticFeedback.selectionClick();
         if(isExistInCart) {
           if (!isIncrement && quantity! > 1) {
             Get.find<CartController>().setQuantity(false, cartIndex, stock, quantityLimit);

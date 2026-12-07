@@ -85,7 +85,6 @@ class _ForgetPassNewScreenState extends State<ForgetPassNewScreen> {
           ) : null,
           child: SingleChildScrollView(
             controller: _scrollController,
-            physics: const BouncingScrollPhysics(),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               const SizedBox(height: Dimensions.paddingSizeLarge),
               isDesktop || widget.fromDialog ? Align(

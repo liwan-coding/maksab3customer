@@ -4,6 +4,7 @@ import 'package:photo_view/photo_view.dart';
 import 'package:sixam_mart/common/widgets/custom_image.dart';
 import 'package:sixam_mart/features/order/domain/models/order_model.dart';
 import 'package:sixam_mart/features/order/widgets/collapsible_header.dart';
+import 'package:sixam_mart/helper/bunny_image_helper.dart';
 import 'package:sixam_mart/helper/image_cache_helper.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 
@@ -42,7 +43,7 @@ class _PrescriptionSectionState extends State<PrescriptionSection> {
             borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
             child: GetPlatform.isWeb ? CustomImage(image: url) : PhotoView(
               tightMode: true,
-              imageProvider: NetworkImage(url),
+              imageProvider: NetworkImage(BunnyImageHelper.screenResize(context, url)),
               heroAttributes: PhotoViewHeroAttributes(tag: url),
             ),
           ),

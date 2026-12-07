@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/images.dart';
 
@@ -26,7 +27,10 @@ class QuantityButton extends StatelessWidget {
             : isIncrement ? Theme.of(context).cardColor : Theme.of(context).disabledColor;
 
     return InkWell(
-      onTap: onTap as void Function()?,
+      onTap: onTap == null ? null : () {
+        HapticFeedback.selectionClick();
+        (onTap as void Function())();
+      },
       child: Container(
         height: flat ? 28 : fromSheet ? 30 : 25, width: flat ? 28 : fromSheet ? 30 : 25,
         margin: EdgeInsets.symmetric(horizontal: flat ? Dimensions.paddingSizeExtraSmall : Dimensions.paddingSizeSmall),

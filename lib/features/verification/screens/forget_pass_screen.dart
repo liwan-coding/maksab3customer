@@ -75,7 +75,6 @@ class _ForgetPassScreenState extends State<ForgetPassScreen> {
       backgroundColor: ResponsiveHelper.isDesktop(context) ? Colors.transparent : Theme.of(context).cardColor,
       body: Center(child: SingleChildScrollView(
         controller: _scrollController,
-        physics: const BouncingScrollPhysics(),
         padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
         child: Center(
           child: Container(

@@ -48,7 +48,6 @@ class _PreferenceScreenState extends State<PreferenceScreen> {
 
               Expanded(
                 child: GridView.builder(
-                  physics: const BouncingScrollPhysics(),
                   itemCount: categoryController.categoryList!.length,
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 4,
@@ -126,7 +125,7 @@ class _PreferenceScreenState extends State<PreferenceScreen> {
                 },
               ),
             ]),
-          ) : Center(child: Text('no_category_found'.tr)) : const Center(child: CircularProgressIndicator());
+          ) : Center(child: Text('no_category_found'.tr)) : const Center(child: CircularProgressIndicator.adaptive());
         }),
       ),
     );

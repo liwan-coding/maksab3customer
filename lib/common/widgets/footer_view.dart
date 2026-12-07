@@ -106,7 +106,7 @@ class _FooterViewState extends State<FooterView> {
                           decoration: BoxDecoration(color: Theme.of(context).primaryColor, borderRadius: BorderRadius.circular(Dimensions.radiusDefault)),
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                           child: !splashController.isLoading ? Text('subscribe'.tr, style: robotoRegular.copyWith(color: Colors.white, fontSize: Dimensions.fontSizeExtraSmall))
-                              : const SizedBox(height: 15, width: 20, child: CircularProgressIndicator(color: Colors.white)),
+                              : const SizedBox(height: 15, width: 20, child: CircularProgressIndicator.adaptive(valueColor: const AlwaysStoppedAnimation<Color>(Colors.white))),
                         ),
                       );
                     }),

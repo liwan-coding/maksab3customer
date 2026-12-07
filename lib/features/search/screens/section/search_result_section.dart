@@ -795,7 +795,6 @@ class _ExclusiveDealsSection extends StatelessWidget {
           height: sectionHeight,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
-            physics: const BouncingScrollPhysics(),
             padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
             itemCount: stores.length,
             separatorBuilder: (_, _) => const SizedBox(width: Dimensions.paddingSizeDefault),

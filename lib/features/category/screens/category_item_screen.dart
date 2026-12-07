@@ -256,7 +256,7 @@ class CategoryItemScreenState extends State<CategoryItemScreen> {
 
     final Widget paginationLoader = controller.isLoading ? const Padding(
       padding: EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault),
-      child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+      child: Center(child: CircularProgressIndicator.adaptive(strokeWidth: 2)),
     ) : const SizedBox.shrink();
 
     final bool showingItems = _selectedFilter == _CatFilter.items;
@@ -446,7 +446,6 @@ class _SubCategoryStrip extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         itemCount: controller.subCategoryList!.length,
         padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-        physics: const BouncingScrollPhysics(),
         itemBuilder: (BuildContext context, int index) {
           final bool isSelected = index == controller.subCategoryIndex;
           final Color primary = Theme.of(context).primaryColor;

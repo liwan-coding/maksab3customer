@@ -49,7 +49,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
       appBar: CustomAppBar(title: widget.storeName ?? 'store_reviews'.tr),
       endDrawer: const MenuDrawer(), endDrawerEnableOpenDragGesture: false,
       body: GetBuilder<ReviewController>(builder: (reviewController) {
-        return reviewController.storeReviewList != null ? reviewController.storeReviewList!.isNotEmpty ? RefreshIndicator(
+        return reviewController.storeReviewList != null ? reviewController.storeReviewList!.isNotEmpty ? RefreshIndicator.adaptive(
           onRefresh: () async {
             await reviewController.getStoreReviewList(widget.storeID);
           },
@@ -124,7 +124,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
               ]),
             ),
           ),
-        ) : Center(child: NoDataScreen(text: 'no_review_found'.tr, showFooter: true)) : const Center(child: CircularProgressIndicator());
+        ) : Center(child: NoDataScreen(text: 'no_review_found'.tr, showFooter: true)) : const Center(child: CircularProgressIndicator.adaptive());
       }),
     );
   }

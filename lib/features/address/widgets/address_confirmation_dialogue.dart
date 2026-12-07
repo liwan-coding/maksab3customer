@@ -79,7 +79,7 @@ class AddressConfirmDialogue extends StatelessWidget {
                     radius: Dimensions.radiusSmall, height: 50, color: Theme.of(context).disabledColor.withValues(alpha: 0.4),
                   )),
                   SizedBox(width: isDesktop ? Dimensions.paddingSizeExtremeLarge : 0),
-                ]) : const Center(child: CircularProgressIndicator());
+                ]) : const Center(child: CircularProgressIndicator.adaptive());
               }),
 
               SizedBox(height: isDesktop ? Dimensions.paddingSizeExtremeLarge : 0),

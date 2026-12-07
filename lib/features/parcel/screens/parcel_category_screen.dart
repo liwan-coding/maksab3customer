@@ -52,7 +52,7 @@ class _ParcelCategoryScreenState extends State<ParcelCategoryScreen> {
           bool showVideoAndServices = parcelController.videoContentDetails != null && (parcelController.videoContentDetails!.bannerVideo != null || parcelController.videoContentDetails!.bannerImageFullUrl != null);
           return Stack(clipBehavior: Clip.none, children: [
 
-            RefreshIndicator(
+            RefreshIndicator.adaptive(
               onRefresh: () async {
                 await Get.find<ParcelController>().getParcelCategoryList();
                 await Get.find<BannerController>().getParcelOtherBannerList(true);

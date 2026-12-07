@@ -61,7 +61,6 @@ class _JustForYouSectionState extends State<JustForYouSection> {
             height: cardSize,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
-              physics: const BouncingScrollPhysics(),
               padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
               itemCount: itemCount,
               separatorBuilder: (context, index) => const SizedBox(width: Dimensions.paddingSizeSmall),

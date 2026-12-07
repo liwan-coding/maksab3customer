@@ -221,7 +221,7 @@ class _DesktopUploadPrescriptionDialogState extends State<_DesktopUploadPrescrip
     return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
       if (checkoutController.isSavedPrescriptionLoading)
         const SizedBox(height: 140, width: double.infinity,
-          child: Center(child: CircularProgressIndicator()),
+          child: Center(child: CircularProgressIndicator.adaptive()),
         )
       else
         SizedBox(height: hasSavedPrescriptions ? 260 : 140, width: double.infinity,

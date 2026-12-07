@@ -74,7 +74,6 @@ class _WebJustForYouViewWidgetState extends State<WebJustForYouViewWidget> {
             child: ListView.builder(
               controller: scrollController,
               scrollDirection: Axis.horizontal,
-              physics: const BouncingScrollPhysics(),
               itemCount: campaignController.itemCampaignList!.length,
               itemBuilder: (context, index) {
                 return Padding(

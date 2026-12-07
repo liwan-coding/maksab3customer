@@ -743,7 +743,6 @@ class _StoreScreenState extends State<StoreScreen> {
                                     shrinkWrap: true,
                                     scrollDirection: Axis.horizontal,
                                     itemCount: storeController.recommendedItemModel!.items!.length,
-                                    physics: const BouncingScrollPhysics(),
                                     padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeExtraSmall),
                                     itemBuilder: (context, index) {
                                       return Container(
@@ -1384,7 +1383,6 @@ class _StoreAnnouncementScroller extends StatelessWidget {
         padding: const EdgeInsets.only(top: Dimensions.paddingSizeLarge, bottom: Dimensions.paddingSizeSmall),
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
-          physics: const BouncingScrollPhysics(),
           padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
           child: IntrinsicHeight(
             child: Row(
@@ -1905,7 +1903,6 @@ class _StoreCategoryTabsState extends State<_StoreCategoryTabs> {
           child: tabCount == 0 ? const SizedBox() : ListView.builder(
             controller: _tabScrollController,
             scrollDirection: Axis.horizontal,
-            physics: const BouncingScrollPhysics(),
             itemCount: tabCount,
             padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault - 3),
             itemBuilder: (context, i) {
@@ -2243,6 +2240,7 @@ class _StoreFavouriteCircleButton extends StatelessWidget {
         return _StoreCircleIconButton(
           icon: isWished ? Icons.favorite : Icons.favorite_border,
           onTap: () {
+            HapticFeedback.lightImpact();
             if (AuthHelper.isLoggedIn()) {
               isWished ? favouriteController.removeFromFavouriteList(store.id, true) : favouriteController.addToFavouriteList(null, store.id, true);
             } else {

@@ -45,7 +45,6 @@ class _BestReviewItemViewState extends State<BestReviewItemView> {
           child: ListView.builder(
             controller: scrollController,
             scrollDirection: Axis.horizontal,
-            physics: const BouncingScrollPhysics(),
             padding: const EdgeInsets.only(left: Dimensions.paddingSizeDefault),
             itemCount: reviewItemList.length,
             itemBuilder: (context, index) {
@@ -103,7 +102,6 @@ class BestReviewItemShimmer extends StatelessWidget {
           height: 285, width: Get.width,
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
-            physics: const BouncingScrollPhysics(),
             padding: const EdgeInsets.only(left: Dimensions.paddingSizeDefault),
             itemCount: 8,
             itemBuilder: (context, index) {

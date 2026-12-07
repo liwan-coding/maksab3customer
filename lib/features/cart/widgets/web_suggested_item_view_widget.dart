@@ -102,7 +102,6 @@ class _WebSuggestedItemViewWidgetState extends State<WebSuggestedItemViewWidget>
                         height: 120, width: Get.width,
                         child: ListView.builder(
                             controller: scrollController,
-                            physics: const BouncingScrollPhysics(),
                             shrinkWrap: true,
                             scrollDirection: Axis.horizontal,
                             itemCount: suggestedItems!.length,

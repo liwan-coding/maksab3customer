@@ -108,7 +108,6 @@ class ModuleView extends StatelessWidget {
             SizedBox(
               height: 80,
               child: ListView.builder(
-                physics: const BouncingScrollPhysics(),
                 itemCount: addressList.length,
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.only(left: Dimensions.paddingSizeSmall, right: Dimensions.paddingSizeSmall, top: Dimensions.paddingSizeExtraSmall),
@@ -205,7 +204,6 @@ class AddressShimmer extends StatelessWidget {
         SizedBox(
           height: 70,
           child: ListView.builder(
-            physics: const BouncingScrollPhysics(),
             itemCount: 5,
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),

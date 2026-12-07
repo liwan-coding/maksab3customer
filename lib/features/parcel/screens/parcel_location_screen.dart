@@ -1118,7 +1118,6 @@ class _DeliveryTipsCard extends StatelessWidget {
                 child: ListView.builder(
                   scrollDirection: Axis.horizontal,
                   shrinkWrap: true,
-                  physics: const BouncingScrollPhysics(),
                   itemCount: AppConstants.tips.length,
                   itemBuilder: (context, index) {
                     final String raw = AppConstants.tips[index];

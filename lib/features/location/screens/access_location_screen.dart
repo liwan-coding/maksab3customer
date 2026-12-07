@@ -114,7 +114,7 @@ class _AccessLocationScreenState extends State<AccessLocationScreen> {
                         },
                       )));
                     },
-                  ) : NoDataScreen(text: 'no_saved_address_found'.tr) : const Center(child: CircularProgressIndicator()),
+                  ) : NoDataScreen(text: 'no_saved_address_found'.tr) : const Center(child: CircularProgressIndicator.adaptive()),
                   const SizedBox(height: Dimensions.paddingSizeLarge),
 
                   ResponsiveHelper.isDesktop(context) ? BottomButton(fromSignUp: widget.fromSignUp, route: widget.route) : const SizedBox(),
@@ -123,7 +123,6 @@ class _AccessLocationScreenState extends State<AccessLocationScreen> {
               )),
               ResponsiveHelper.isDesktop(context) ? const SizedBox() : BottomButton(fromSignUp: widget.fromSignUp, route: widget.route),
             ]) : Center(child: SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
               child: FooterView(child: SizedBox( width: 700,
                   child: Column(mainAxisAlignment: MainAxisAlignment.center,children: [
                     Image.asset(Images.deliveryLocation, height: 220),

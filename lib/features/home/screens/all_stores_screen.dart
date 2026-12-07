@@ -166,11 +166,11 @@ class _AllStoresScreenState extends State<AllStoresScreen> {
               final (List<StoreOfferGroupData> rows, bool isInitialLoading, int? totalSize, int? offset) = _resolveData(controller);
 
               if(isInitialLoading) {
-                return const Center(child: CircularProgressIndicator());
+                return const Center(child: CircularProgressIndicator.adaptive());
               }
 
               if(rows.isEmpty) {
-                return RefreshIndicator(
+                return RefreshIndicator.adaptive(
                   onRefresh: _onRefresh,
                   child: ListView(
                     physics: const AlwaysScrollableScrollPhysics(),
@@ -192,7 +192,7 @@ class _AllStoresScreenState extends State<AllStoresScreen> {
                 );
               }
 
-              return RefreshIndicator(
+              return RefreshIndicator.adaptive(
                 onRefresh: _onRefresh,
                 child: SingleChildScrollView(
                   controller: _scrollController,

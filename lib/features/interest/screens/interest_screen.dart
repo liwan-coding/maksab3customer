@@ -49,7 +49,6 @@ class _InterestScreenState extends State<InterestScreen> {
 
                 Expanded(
                   child: GridView.builder(
-                    physics: const BouncingScrollPhysics(),
                     itemCount: categoryController.categoryList!.length,
                     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: ResponsiveHelper.isDesktop(context) ? 4 : ResponsiveHelper.isTab(context) ? 3 : 2,
@@ -119,7 +118,7 @@ class _InterestScreenState extends State<InterestScreen> {
 
               ]),
             ),
-          ) : NoDataScreen(text: 'no_category_found'.tr, fromInterestPage: true) : const Center(child: CircularProgressIndicator());
+          ) : NoDataScreen(text: 'no_category_found'.tr, fromInterestPage: true) : const Center(child: CircularProgressIndicator.adaptive());
         }),
       ),
     );

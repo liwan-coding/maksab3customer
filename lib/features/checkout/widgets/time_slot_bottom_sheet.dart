@@ -151,7 +151,7 @@ class _TimeSlotBottomSheetState extends State<TimeSlotBottomSheet> {
                                   });
                                 },
                               );
-                            }) : Center(child: Text('no_slot_available'.tr)) : const Center(child: CircularProgressIndicator()),
+                            }) : Center(child: Text('no_slot_available'.tr)) : const Center(child: CircularProgressIndicator.adaptive()),
                         ),
                       ),
 

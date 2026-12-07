@@ -1,7 +1,7 @@
 name: sixam_mart
 description: A Multi-vendor Food. Grocery, eCommerce, Pharmacy & Parcel service, Rental, Ride-share, Service.
 publish_to: 'none' #
-version: 1.0.0+1
+version: 3.0.0+100
 
 environment:
   sdk: ^3.10.0
@@ -92,6 +92,28 @@ dev_dependencies:
     sdk: flutter
 
   flutter_lints: ^6.0.0
+  flutter_native_splash: ^2.4.8
+
+dependency_overrides:
+  # image (pulled in by flutter_native_splash, dev-only) needs archive's
+  # ZLibDecoder.decodeLazy, added in archive 4.4.0; the solver otherwise keeps
+  # the already-locked 4.0.9. lottie (the only runtime user) declares `^4.0.0`,
+  # so this stays within its own stated range.
+  archive: ^4.7.1
+
+flutter_native_splash:
+  color: "#F3F4F6"
+  color_dark: "#0F1115"
+  image: android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+  image_dark: android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+  android_12:
+    image: android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+    icon_background_color: "#F3F4F6"
+    image_dark: android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+    icon_background_color_dark: "#0F1115"
+  android_gravity: center
+  ios_content_mode: center
+  fullscreen: true
 
 flutter:
   uses-material-design: true

@@ -154,7 +154,7 @@ class _SubscriptionPlanScreenState extends State<SubscriptionPlanScreen> with Wi
                 constraints: const BoxConstraints(maxWidth: 700),
                 child: GetBuilder<ProController>(builder: (proController) {
                   if (proController.isLoading && proController.planModel == null) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const Center(child: CircularProgressIndicator.adaptive());
                   }
                   final ProPlanModel? model = proController.planModel;
                   return isPro

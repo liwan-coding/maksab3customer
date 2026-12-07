@@ -93,7 +93,7 @@ class PaymentFailedDialog extends StatelessWidget {
                 ),
                 child: Text('cancel_order'.tr, textAlign: TextAlign.center, style: robotoBold.copyWith(color: Theme.of(context).textTheme.bodyLarge!.color)),
               ),
-            ]) : const Center(child: CircularProgressIndicator());
+            ]) : const Center(child: CircularProgressIndicator.adaptive());
           }),
 
         ]),

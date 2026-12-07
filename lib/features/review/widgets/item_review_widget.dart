@@ -55,7 +55,6 @@ class _ItemReviewWidgetState extends State<ItemReviewWidget> {
   Widget build(BuildContext context) {
     return GetBuilder<ReviewController>(builder: (reviewController) {
       return SingleChildScrollView(
-        physics: const BouncingScrollPhysics(),
         child: FooterView(child: SizedBox(width: Dimensions.webMaxWidth, child: ListView.builder(
           itemCount: widget.orderDetailsList.length,
           physics: const NeverScrollableScrollPhysics(),
@@ -186,7 +185,7 @@ class _ItemReviewWidgetState extends State<ItemReviewWidget> {
                         }
                       }
                     },
-                  ) : const Center(child: CircularProgressIndicator()),
+                  ) : const Center(child: CircularProgressIndicator.adaptive()),
                 ),
 
               ]),

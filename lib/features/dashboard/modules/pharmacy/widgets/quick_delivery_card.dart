@@ -68,7 +68,7 @@ class _QuickDeliveryCardSectionState extends State<QuickDeliveryCardSection> {
                 ? _QuickDeliveryShimmer(cardWidth: cardWidth, showStoreName: widget.showStoreName)
                 : ListView.separated(
                     scrollDirection: Axis.horizontal,
-                    physics: widget.canScroll! ? const BouncingScrollPhysics() : const NeverScrollableScrollPhysics(),
+                    physics: widget.canScroll! ? null : const NeverScrollableScrollPhysics(),
                     padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
                     itemCount: products.length,
                     separatorBuilder: (context, index) => const SizedBox(width: Dimensions.paddingSizeSmall),

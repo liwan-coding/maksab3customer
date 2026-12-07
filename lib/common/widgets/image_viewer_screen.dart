@@ -7,6 +7,7 @@ import 'package:sixam_mart/features/item/controllers/item_controller.dart';
 import 'package:sixam_mart/features/item/domain/models/item_model.dart';
 import 'package:sixam_mart/common/widgets/custom_app_bar.dart';
 import 'package:sixam_mart/features/item/widgets/item_image_view_widget.dart';
+import 'package:sixam_mart/helper/bunny_image_helper.dart';
 import 'package:sixam_mart/util/app_constants.dart';
 
 class ImageViewerScreen extends StatelessWidget {
@@ -43,7 +44,6 @@ class ImageViewerScreen extends StatelessWidget {
           Expanded(child: Stack(children: [
 
             PhotoViewGallery.builder(
-              scrollPhysics: const BouncingScrollPhysics(),
               backgroundDecoration: BoxDecoration(color: Theme.of(context).cardColor),
               itemCount: mediaList.length,
               pageController: pageController,
@@ -65,8 +65,9 @@ class ImageViewerScreen extends StatelessWidget {
                   );
                 }
 
+                final String optimizedUrl = BunnyImageHelper.screenResize(context, mediaUrl);
                 return PhotoViewGalleryPageOptions(
-                  imageProvider: kIsWeb ? NetworkImage('${AppConstants.baseUrl}/image-proxy?url=$mediaUrl') : NetworkImage(mediaUrl),
+                  imageProvider: kIsWeb ? NetworkImage('${AppConstants.baseUrl}/image-proxy?url=$optimizedUrl') : NetworkImage(optimizedUrl),
                   initialScale: PhotoViewComputedScale.contained,
                   heroAttributes: PhotoViewHeroAttributes(tag: index.toString()),
                 );
@@ -76,7 +77,7 @@ class ImageViewerScreen extends StatelessWidget {
                 final double? progress = (event != null && expectedTotalBytes != null && expectedTotalBytes > 0)
                     ? event.cumulativeBytesLoaded / expectedTotalBytes : null;
 
-                return Center(child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(value: progress)));
+                return Center(child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator.adaptive(value: progress)));
               },
               onPageChanged: (int index) => itemController.setImageIndex(index, true),
             ),

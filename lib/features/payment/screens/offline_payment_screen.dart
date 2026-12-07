@@ -273,7 +273,7 @@ class _OfflinePaymentScreenState extends State<OfflinePaymentScreen> {
               !ResponsiveHelper.isDesktop(context) ? completeButton(paymentController, methodInformation) : const SizedBox(),
 
 
-            ]) : const Center(child: CircularProgressIndicator());
+            ]) : const Center(child: CircularProgressIndicator.adaptive());
           }
         ),
       ),

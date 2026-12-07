@@ -124,7 +124,6 @@ class _PopularItemScreenState extends State<PopularItemScreen> {
                           shrinkWrap: true,
                           itemCount: itemController.commonConditions!.length,
                           scrollDirection: Axis.horizontal,
-                          physics: const BouncingScrollPhysics(),
                           itemBuilder: (context, index) {
                             bool isSelected = itemController.selectedCommonCondition == index;
                             return InkWell(

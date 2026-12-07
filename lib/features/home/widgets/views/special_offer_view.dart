@@ -38,7 +38,6 @@ class SpecialOfferView extends StatelessWidget {
               height: 285, width: Get.width,
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
-                physics: const BouncingScrollPhysics(),
                 padding: const EdgeInsets.only(left: Dimensions.paddingSizeDefault),
                 itemCount: discountedItemList.length,
                 itemBuilder: (context, index) {

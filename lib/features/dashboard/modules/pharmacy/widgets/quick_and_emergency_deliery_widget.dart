@@ -101,7 +101,6 @@ class QuickAndEmergencyDeliveryWidget extends StatelessWidget {
                 ? _QuickDeliveryShimmer(cardWidth: cardWidth)
                 : ListView.separated(
                     scrollDirection: Axis.horizontal,
-                    physics: const BouncingScrollPhysics(),
                     padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
                     itemCount: stores!.length,
                     separatorBuilder: (context, index) => const SizedBox(width: Dimensions.paddingSizeDefault),

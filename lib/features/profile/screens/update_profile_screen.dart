@@ -156,7 +156,6 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
           mainWidget: Column(children: [
 
             Expanded(child: SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
               padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
               child: Center(child: SizedBox(width: 1170, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
 
@@ -266,7 +265,7 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
             ),
 
           ]),
-        ) : const Center(child: CircularProgressIndicator()) : Center(
+        ) : const Center(child: CircularProgressIndicator.adaptive()) : Center(
           child: NotLoggedInScreen(callBack: (value){
             _initCall();
             setState(() {});

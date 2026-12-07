@@ -173,7 +173,7 @@ class AddressBottomSheetWidget extends StatelessWidget {
                         )));
                       },
                     ),
-                  ) : const SizedBox() : const Center(child: CircularProgressIndicator()),
+                  ) : const SizedBox() : const Center(child: CircularProgressIndicator.adaptive()),
 
                   SizedBox(height: addressController.addressList != null && addressController.addressList!.isEmpty ? 0 : Dimensions.paddingSizeSmall),
 

@@ -127,9 +127,9 @@ class AiChatConversationCardWidget extends StatelessWidget {
             if (isDeleting)
               SizedBox(
                 height: 20, width: 20,
-                child: CircularProgressIndicator(
+                child: CircularProgressIndicator.adaptive(
                   strokeWidth: 2,
-                  color: Theme.of(context).hintColor,
+                  valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).hintColor),
                 ),
               )
             else if (onDelete != null)

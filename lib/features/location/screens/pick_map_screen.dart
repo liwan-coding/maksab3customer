@@ -167,7 +167,7 @@ class _PickMapScreenState extends State<PickMapScreen> {
                     ),
 
                     // Center(child: !locationController.loading ? Image.asset(Images.pickMarker, height: 50, width: 50)
-                    //     : const CircularProgressIndicator()),
+                    //     : const CircularProgressIndicator.adaptive()),
                     Center(child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [

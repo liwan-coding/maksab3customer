@@ -67,8 +67,7 @@ class CategoryGridWidget extends StatelessWidget {
             );
           }
 
-          final CategoryModel category = categories[index];
-          return InkWell(
+          final CategoryModel category = categories[index];          return InkWell(
             onTap: onCategoryTap != null ? () => onCategoryTap!(category) : null,
             borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
             child: SizedBox(

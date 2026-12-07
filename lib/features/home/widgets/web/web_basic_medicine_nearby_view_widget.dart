@@ -92,7 +92,6 @@ class _WebBasicMedicineNearbyViewWidgetState extends State<WebBasicMedicineNearb
                 child: ListView.builder(
                   itemCount: categories.length,
                   shrinkWrap: true,
-                  physics: const BouncingScrollPhysics(),
                   scrollDirection: Axis.horizontal,
                   itemBuilder: (context, index) {
                     bool isSelected = selectedCategory == index;
@@ -131,7 +130,6 @@ class _WebBasicMedicineNearbyViewWidgetState extends State<WebBasicMedicineNearb
               child: itemController.basicMedicineModel != null ?  ListView.builder(
                 controller: scrollController,
                 scrollDirection: Axis.horizontal,
-                physics: const BouncingScrollPhysics(),
                 padding: const EdgeInsets.only(left: Dimensions.paddingSizeDefault),
                 itemCount: products.length,
                 itemBuilder: (context, index) {

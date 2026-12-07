@@ -90,7 +90,7 @@ class _CancellationReasonBottomSheetState extends State<CancellationReasonBottom
                       );
                     },
                   ),
-                ) : const SizedBox() : const Center(child: Padding(padding: EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault), child: CircularProgressIndicator())),
+                ) : const SizedBox() : const Center(child: Padding(padding: EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault), child: CircularProgressIndicator.adaptive())),
 
                 Text(
                   'comments'.tr,

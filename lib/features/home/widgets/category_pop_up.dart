@@ -31,7 +31,6 @@ class CategoryPopUp extends StatelessWidget {
                 child: categoryController.categoryList != null ? GridView.builder(
                   itemCount: categoryController.categoryList!.length,
                   padding: const EdgeInsets.only(left: Dimensions.paddingSizeSmall),
-                  physics: const BouncingScrollPhysics(),
                   gridDelegate:
                   SliverGridDelegateWithFixedCrossAxisCount(
                     childAspectRatio: 1.2,
@@ -95,7 +94,6 @@ class CategoryShimmer extends StatelessWidget {
       child: ListView.builder(
         itemCount: 10,
         padding: const EdgeInsets.only(left: Dimensions.paddingSizeSmall),
-        physics: const BouncingScrollPhysics(),
         shrinkWrap: true,
         scrollDirection: Axis.horizontal,
         itemBuilder: (context, index) {

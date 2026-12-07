@@ -71,7 +71,6 @@ class SignUpScreenState extends State<SignUpScreen> {
               child: Column(children: [
                 Expanded(
                   child: CustomScrollView(
-                    physics: const BouncingScrollPhysics(),
                     slivers: [
                       !isDesktop ? SliverPersistentHeader(
                         pinned: true,
@@ -243,7 +242,7 @@ class SignUpScreenState extends State<SignUpScreen> {
           child: authController.isLoading ? Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             SizedBox(
               height: 15, width: 15,
-              child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).cardColor), strokeWidth: 2),
+              child: CircularProgressIndicator.adaptive(valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).cardColor), strokeWidth: 2),
             ),
             const SizedBox(width: Dimensions.paddingSizeSmall),
             Text('loading'.tr, style: robotoMedium.copyWith(color: Theme.of(context).cardColor)),

@@ -66,7 +66,7 @@ class ConfirmationDialog extends StatelessWidget {
                   onPressed: () => isLogOut ? Get.back() : onYesPressed(),
                   radius: Dimensions.radiusSmall, height: 50,
                 )),
-              ]) : const Center(child: CircularProgressIndicator());
+              ]) : const Center(child: CircularProgressIndicator.adaptive());
             }),
 
           ]),

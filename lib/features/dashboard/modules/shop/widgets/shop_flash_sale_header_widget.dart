@@ -63,7 +63,6 @@ class _ShopFlashSaleHeaderWidgetState extends State<ShopFlashSaleHeaderWidget> {
               height: cardHeight,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
-                physics: const BouncingScrollPhysics(),
                 padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
                 itemCount: saleProducts.length,
                 separatorBuilder: (context, index) => const SizedBox(width: Dimensions.paddingSizeSmall),

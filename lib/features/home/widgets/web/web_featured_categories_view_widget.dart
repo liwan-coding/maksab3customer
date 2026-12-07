@@ -96,7 +96,6 @@ class _WebFeaturedCategoriesViewWidgetState extends State<WebFeaturedCategoriesV
                       child: ListView.builder(
                         itemCount: categoryList.length,
                         shrinkWrap: true,
-                        physics: const BouncingScrollPhysics(),
                         scrollDirection: Axis.horizontal,
                         itemBuilder: (context, index) {
                           bool isSelected = itemController.selectedCategory == index;
@@ -134,7 +133,6 @@ class _WebFeaturedCategoriesViewWidgetState extends State<WebFeaturedCategoriesV
                         controller: scrollController,
                         itemCount: products.length,
                         shrinkWrap: true,
-                        physics: const BouncingScrollPhysics(),
                         padding: const EdgeInsets.only(left: Dimensions.paddingSizeDefault),
                         scrollDirection: Axis.horizontal,
                         itemBuilder: (context, index) {

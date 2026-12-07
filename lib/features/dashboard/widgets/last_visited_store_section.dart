@@ -52,7 +52,6 @@ class LastVisitedStoreSection extends StatelessWidget {
                 ? _LastVisitedShimmer(cardWidth: cardWidth)
                 : ListView.separated(
                     scrollDirection: Axis.horizontal,
-                    physics: const BouncingScrollPhysics(),
                     padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
                     itemCount: storeList.length > 10 ? 10 : storeList.length,
                     separatorBuilder: (context, index) => const SizedBox(width: Dimensions.paddingSizeDefault),
@@ -143,7 +142,6 @@ class _LastVisitedShimmer extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView.separated(
       scrollDirection: Axis.horizontal,
-      physics: const BouncingScrollPhysics(),
       padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
       itemCount: 4,
       separatorBuilder: (context, index) => const SizedBox(width: Dimensions.paddingSizeDefault),

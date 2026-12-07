@@ -189,7 +189,7 @@ class BundleAddButton extends StatelessWidget {
       ),
       alignment: Alignment.center,
       child: isAdding
-          ? SizedBox(height: size * 0.45, width: size * 0.45, child: const CircularProgressIndicator(strokeWidth: 2))
+          ? SizedBox(height: size * 0.45, width: size * 0.45, child: const CircularProgressIndicator.adaptive(strokeWidth: 2))
           : Icon(Icons.add, size: size * 0.5, color: theme.textTheme.bodyLarge?.color),
     );
   }

@@ -911,7 +911,7 @@ class _ReelDetailsPageState extends State<_ReelDetailsPage> {
                 child: SizedBox(
                   height: 28,
                   width: 28,
-                  child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.4),
+                  child: CircularProgressIndicator.adaptive(valueColor: const AlwaysStoppedAnimation<Color>(Colors.white), strokeWidth: 2.4),
                 ),
               )
             else if(_videoController != null && _videoController!.value.isInitialized)
@@ -923,7 +923,7 @@ class _ReelDetailsPageState extends State<_ReelDetailsPage> {
                       child: SizedBox(
                         height: 28,
                         width: 28,
-                        child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.4),
+                        child: CircularProgressIndicator.adaptive(valueColor: const AlwaysStoppedAnimation<Color>(Colors.white), strokeWidth: 2.4),
                       ),
                     );
                   }

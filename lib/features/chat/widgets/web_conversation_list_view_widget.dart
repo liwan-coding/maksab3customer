@@ -40,7 +40,7 @@ class _WebConversationListViewWidgetState extends State<WebConversationListViewW
   Widget build(BuildContext context) {
 
     User? user;
-    return (widget.conversation != null && widget.conversation?.conversations != null) ? widget.conversation!.conversations!.isNotEmpty ? RefreshIndicator(
+    return (widget.conversation != null && widget.conversation?.conversations != null) ? widget.conversation!.conversations!.isNotEmpty ? RefreshIndicator.adaptive(
         onRefresh: () async {
         await Get.find<ChatController>().getConversationList(1, type: widget.type);
       },

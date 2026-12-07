@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:sixam_mart/common/widgets/custom_image.dart';
 import 'package:sixam_mart/common/widgets/custom_snackbar.dart';
@@ -134,6 +135,7 @@ class ItemImageViewWidget extends StatelessWidget {
               child: GetBuilder<FavouriteController>(builder: (favouriteController) {
                 return InkWell(
                   onTap: () {
+                    HapticFeedback.lightImpact();
                     if(AuthHelper.isLoggedIn()){
                       if(favouriteController.wishItemIdList.contains(item!.id)) {
                         favouriteController.removeFromFavouriteList(item!.id, false);
@@ -444,7 +446,7 @@ class _ItemMediaVideoViewState extends State<_ItemMediaVideoView> {
     if (_videoPlayerController != null && _videoPlayerController!.value.isInitialized) {
       return _nonYoutubePlayer();
     }
-    return const Center(child: CircularProgressIndicator(color: Colors.white));
+    return const Center(child: CircularProgressIndicator.adaptive(valueColor: AlwaysStoppedAnimation<Color>(Colors.white)));
   }
 
   Widget _nonYoutubePlayer() {

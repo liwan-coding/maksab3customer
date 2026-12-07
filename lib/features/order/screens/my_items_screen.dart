@@ -74,7 +74,7 @@ class _MyItemsScreenState extends State<MyItemsScreen> {
                   ));
                 }
 
-                return RefreshIndicator(
+                return RefreshIndicator.adaptive(
                   onRefresh: () => orderController.getMonthlyOrderList(moduleType: _moduleTabs[_selectedTabIndex].moduleType),
                   child: ListView.separated(
                     padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),

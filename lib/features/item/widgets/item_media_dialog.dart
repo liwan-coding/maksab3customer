@@ -7,6 +7,7 @@ import 'package:pointer_interceptor/pointer_interceptor.dart';
 import 'package:sixam_mart/features/item/controllers/item_controller.dart';
 import 'package:sixam_mart/features/item/domain/models/item_model.dart';
 import 'package:sixam_mart/features/item/widgets/item_image_view_widget.dart';
+import 'package:sixam_mart/helper/bunny_image_helper.dart';
 import 'package:sixam_mart/util/app_constants.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/styles.dart';
@@ -109,7 +110,6 @@ class _ItemMediaDialogState extends State<ItemMediaDialog> {
                   clipBehavior: Clip.none,
                   children: [
                     PhotoViewGallery.builder(
-                      scrollPhysics: const BouncingScrollPhysics(),
                       backgroundDecoration: const BoxDecoration(color: Colors.transparent),
                       itemCount: _mediaList.length,
                       pageController: _pageController,
@@ -130,8 +130,9 @@ class _ItemMediaDialogState extends State<ItemMediaDialog> {
                           );
                         }
 
+                        final String optimizedUrl = BunnyImageHelper.screenResize(context, mediaUrl);
                         return PhotoViewGalleryPageOptions(
-                          imageProvider: kIsWeb ? NetworkImage('${AppConstants.baseUrl}/image-proxy?url=$mediaUrl') : NetworkImage(mediaUrl),
+                          imageProvider: kIsWeb ? NetworkImage('${AppConstants.baseUrl}/image-proxy?url=$optimizedUrl') : NetworkImage(optimizedUrl),
                           initialScale: PhotoViewComputedScale.contained,
                         );
                       },

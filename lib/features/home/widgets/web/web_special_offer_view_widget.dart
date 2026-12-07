@@ -88,7 +88,6 @@ class _WebSpecialOfferViewState extends State<WebSpecialOfferView> {
                   child: ListView.builder(
                     controller: scrollController,
                     scrollDirection: Axis.horizontal,
-                    physics: const BouncingScrollPhysics(),
                     padding: const EdgeInsets.only(left: Dimensions.paddingSizeExtraLarge),
                     itemCount: discountedItemList.length,
                     itemBuilder: (context, index) {

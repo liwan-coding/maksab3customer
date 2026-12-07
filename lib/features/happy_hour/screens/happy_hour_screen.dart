@@ -93,7 +93,7 @@ class _HappyHourScreenState extends State<HappyHourScreen> {
                 if(storeModel == null)
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: Dimensions.paddingSizeExtraLarge),
-                    child: Center(child: CircularProgressIndicator()),
+                    child: Center(child: CircularProgressIndicator.adaptive()),
                   )
                 else if(stores.isEmpty)
                   Padding(
@@ -115,7 +115,7 @@ class _HappyHourScreenState extends State<HappyHourScreen> {
 
                   if(happyHourController.hasMoreStores) const Padding(
                     padding: EdgeInsets.only(top: Dimensions.paddingSizeDefault),
-                    child: Center(child: SizedBox(height: 24, width: 24, child: CircularProgressIndicator(strokeWidth: 2))),
+                    child: Center(child: SizedBox(height: 24, width: 24, child: CircularProgressIndicator.adaptive(strokeWidth: 2))),
                   ),
                 ],
               ]),

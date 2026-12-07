@@ -150,6 +150,11 @@ Jank % = frames where build **or** raster time > 8.33 ms (120 Hz budget), comput
 - [ ] **3.8 (optional) HTTP/2** — `cronet_http` (Android) / `cupertino_http` (iOS).
 - [ ] **3.9 SVG bug** — `custom_asset_image_widget.dart:18` swaps width/height.
   - **Confirmed bug, not fixed:** SVG branch passes `width: height, height: width`. Several call sites use non-square sizes, so fixing it changes their layout — needs a visual pass (layout bug, not performance).
+- [x] **3.10 Bunny Optimizer edge resize** — `lib/helper/bunny_image_helper.dart` (new), `custom_image.dart`, `image_viewer_screen.dart`, `image_gallery_dialog.dart`, `item_media_dialog.dart`, `order_info_widget.dart`, `prescription_section.dart`, `item_info_section.dart`.
+  - Origin images were downloaded at full resolution and only resized at decode time (`memCacheWidth`/`memCacheHeight`); 3.1's own axis logic was already computing the right target size, it just wasn't reaching the network request.
+  - **Done:** `BunnyImageHelper.resize(url, width:, height:)` appends `?width=&height=&quality=80&format=auto` (snapped to 100px buckets to limit distinct edge-cached variants) when the URL's host matches `AppConstants.baseUrl`'s host; no-ops for other hosts (e.g. the unsplash mock images in the new-design home widgets). Wired into `CustomImage` using the same `decodeWidth`/`decodeHeight` it already computes. Full-screen pinch-zoom viewers (`PhotoViewGallery`/`PhotoView` call sites) use `BunnyImageHelper.screenResize` (physical screen width × 2 for zoom headroom) since they bypass `CustomImage`.
+  - Requires the Bunny pull zone's Optimizer add-on enabled (confirmed on for this project) and ideally "sort query string" caching so param order doesn't fragment the edge cache.
+  - **Not done:** `store_registration_screen.dart`/`rider_registration_screen.dart`/etc. `Image.network` sites were left alone — those preview a just-picked local file (blob URL on web), not a Bunny-hosted image.
 
 ---
 
@@ -157,13 +162,21 @@ Jank % = frames where build **or** raster time > 8.33 ms (120 Hz budget), comput
 
 - [ ] **4.1 Respect text scaling** — `main.dart:208`: `MediaQuery.textScalerOf(context).clamp(minScaleFactor: 1, maxScaleFactor: 1.3)` (or `MediaQuery.withClampedTextScaling`); QA layouts at 1.3. Migrate hot `MediaQuery.of(context)` → `sizeOf`/`paddingOf` (153 sites).
 - [ ] **4.2 Edge-to-edge Android** — remove global `SafeArea(bottom: isAndroid)` (`main.dart:209-210`); handle insets per screen (bottom nav, sticky CTAs, sheets); transparent nav bar.
-- [ ] **4.3 Predictive back (Android)** — `customTransition` using `PredictiveBackPageTransitionsBuilder` on Android; `android:enableOnBackInvokedCallback="true"`; retest 16 `PopScope(canPop:false)` sites.
-- [ ] **4.4 Platform scroll physics** — remove forced `BouncingScrollPhysics` (128 sites); use platform default / `AlwaysScrollableScrollPhysics` where refresh needs it.
-- [ ] **4.5 Adaptive widgets** — `RefreshIndicator.adaptive` (21), `Switch.adaptive`, `CircularProgressIndicator.adaptive()`, `showAdaptiveDialog`, adaptive date picker (`store_registration_screen.dart:469,1144`).
-- [ ] **4.6 Haptics** — `HapticFeedback.selectionClick()` on add-to-cart, quantity stepper, tab/module change; `lightImpact()` on favourite.
+- [~] **4.3 Predictive back (Android)** — `customTransition` using `PredictiveBackPageTransitionsBuilder` on Android; `android:enableOnBackInvokedCallback="true"`; retest 16 `PopScope(canPop:false)` sites.
+  - **Done:** `android:enableOnBackInvokedCallback="true"` added to `MainActivity` in `AndroidManifest.xml`. **Still open:** the `PredictiveBackPageTransitionsBuilder` custom page-transition theming, and retesting the 16 `PopScope(canPop:false)` sites against predictive back's partial-pop gesture.
+- [x] **4.4 Platform scroll physics** — remove forced `BouncingScrollPhysics` (128 sites); use platform default / `AlwaysScrollableScrollPhysics` where refresh needs it.
+  - **Done:** removed all but 1 of ~127 sites across the whole app. First pass: 84 sites in `lib/features/home/`, `lib/features/dashboard/`, `lib/features/store/`, `lib/features/search/`. Second pass: remaining ~42 sites in auth/verification forms, cart/checkout, item galleries/sheets, order/parcel widgets, offer/flash-sale carousels, support/html/profile pages — all removed to fall back to platform-default physics (`null`/omitted), the 4 `isScrollable ? Bouncing : Never` conditionals changed to `isScrollable ? null : Never`, and the 3 `PhotoViewGallery.builder(scrollPhysics: ...)` sites dropped the param entirely (it's optional/nullable, defaults to the gallery's own platform-appropriate `PageView` physics).
+  - **Deliberately left as-is:** `set_parcel_information_bottom_sheet.dart:298` (`_ChipRow`) — has an explicit in-code comment about trackpad/mouse drag on web/desktop; left alone rather than guess at its reasoning. `guest_track_order_screen.dart:52` is already commented out.
+- [~] **4.5 Adaptive widgets** — `RefreshIndicator.adaptive` (21), `Switch.adaptive`, `CircularProgressIndicator.adaptive()`, `showAdaptiveDialog`, adaptive date picker (`store_registration_screen.dart:469,1144`).
+  - **Done:** `CircularProgressIndicator` → `.adaptive()` (126 occurrences, 102 files) and `RefreshIndicator` → `.adaptive()` (21 occurrences, 20 files); 12 sites needed `color:` → `valueColor: AlwaysStoppedAnimation<Color>(...)` since `.adaptive()` only exposes `valueColor`. **Still open:** `Switch.adaptive`, `showAdaptiveDialog`, the adaptive date picker at `store_registration_screen.dart:469,1144`.
+- [x] **4.6 Haptics** — `HapticFeedback.selectionClick()` on add-to-cart, quantity stepper, tab/module change; `lightImpact()` on favourite.
+  - **Done:** `selectionClick()` already in place (`quantity_button.dart`, `cart_quantity_button.dart`, `quantity_button_widget.dart`, `dashboard_screen.dart._setPage`). Added `lightImpact()` on favourite toggle at all 9 tap sites: shared widgets `custom_favourite_widget.dart`, `add_favourite_view.dart`, plus inline toggles in `item_new_bottom_sheet.dart`, `item_title_view_widget.dart`, `item_image_view_widget.dart`, `item_details_new_screen.dart`, `store_description_view_widget.dart`, `store_screen.dart` (`_StoreFavouriteCircleButton`), `popular_store_view.dart`. `flutter analyze` clean; `flutter build apk --debug` succeeded.
 - [~] **4.7 Theme** — splashFactory: InkRipple done (all platforms; no measurable effect). appBarTheme.systemOverlayStyle still open. — `app_theme_builder.dart:35-62`: `splashFactory: isIOS ? NoSplash.splashFactory : InkRipple.splashFactory`; `appBarTheme.systemOverlayStyle`.
 - [ ] **4.8 Status bar tint** — `home_status_bar_tint.dart:42-44` behavior vs comment mismatch under modals; decide intended behavior.
-- [ ] **4.9 Native splash** — `flutter_native_splash` (logo + brand bg, `android_12:`), replacing white `launch_background.xml` / missing `values-v31`.
+- [x] **4.9 Native splash** — `flutter_native_splash` (logo + brand bg, `android_12:`), replacing white `launch_background.xml` / missing `values-v31`.
+  - **Done:** `flutter_native_splash: ^2.4.8` added (dev-only); config in `pubspec.yaml` uses `android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png` (the current Maksab bag/M mark — `logo.png` is stale "6amMart" branding, not used) with the brand's exact light/dark backgrounds (`#F3F4F6` / `#0F1115`). Generated `values-v31`/`values-night-v31` styles (Android 12+ splash API) plus legacy `drawable*/launch_background.xml` for older OS versions, and iOS/web splash as a side effect of the generator. Verified on-device (S25 Ultra, both light and dark system theme): native icon now paints immediately at process start, no blank-white frame before Flutter's first paint.
+  - Needed `dependency_overrides: archive: ^4.7.1` — `image` (pulled in transitively) needs `ZLibDecoder.decodeLazy` (archive 4.4.0+); the solver otherwise kept the already-locked 4.0.9. `lottie` (the only runtime consumer of `archive`) declares `^4.0.0`, so this stays within its own stated range.
+  - **Separate, pre-existing finding (not fixed):** once the native splash hands off, Flutter's own in-app splash screen widget still shows the old "6amMart" hexagon logo (`assets/image/logo.png`) and hardcoded "6amMart" text — same stale branding already flagged in 1.7 for `android:label`. Needs a real Maksab wordmark asset before it can be swapped; left alone here since guessing at a replacement image would be wrong.
 
 ---
 
@@ -174,6 +187,49 @@ Jank % = frames where build **or** raster time > 8.33 ms (120 Hz budget), comput
 - [ ] **5.3 Remove unused deps** — `syncfusion_flutter_datepicker` (0 uses), `open_file` (0 uses).
 - [ ] **5.4 Consolidate duplicates** — one YouTube player (`youtube_player_iframe`), one carousel (`carousel_slider` vs `card_swiper`), drop `loading_animation_widget` (1 use), `chewie` (1 use), one bottom-sheet pkg; evaluate `location` vs `geolocator` (keep GPS-enable prompt); `universal_html` → `package:web`.
 - [ ] **5.5 ABI / AAB** — ship AAB or `abiFilters arm64-v8a, armeabi-v7a`.
+
+---
+
+## Phase 6 — Screen-open delays & interaction lag (audit 2026-12-07)
+
+User reported lag/delay "in some screens". The build on the phone that day was a **debug** build (`kernel_blob.bin` present), so judge how it feels only on `--profile`/`--release`. This is a static audit of the screens Phases 1–5 didn't cover, and the main findings were checked against the code. Most of the "lag" is **waiting**, not dropped frames: network calls made one after another, spinners shown while the data is already in memory, and whole-screen rebuilds.
+
+### 6A — Waiting on the network (biggest perceived delay)
+- [ ] **6.1 Cart add/update waits for 3 network round trips in a row** — `cart_controller.dart` `addToCartOnline`/`updateCartOnline` await `getAllCarts()` (get-all + one call per store) before clearing `_isLoading`, so the sheet/button spins until all of it finishes. Fix: apply the returned cart, `update()`, then run `getAllCarts()` without awaiting.
+- [ ] **6.2 +/- stepper frozen on every tap** — `setQuantity` → `updateCartQuantityOnline` → `getAllCarts` → `Future.delayed(200ms)`, with the buttons disabled while `isLoading`. Callers: `item_details_new_screen.dart:569,653`, `quantity_button_widget.dart:36,39`, `cart_new_item_widget.dart:167,185`, bundle tiles. Fix: use the debounced `changeQuantity` (or an optimistic update) and drop the 200 ms.
+- [ ] **6.3 Card "+" waits for `getItemDetails`** before deciding whether to add directly or open the sheet — `item_controller.dart` `itemDirectlyAddToCart`. Fix: decide from the list item's variations.
+- [ ] **6.4 Dashboard tabs recreated on every switch** — `dashboard_screen.dart:287` uses `PageView.builder` + `jumpToPage`, and only MainScreen keeps itself alive. Favourite/Offers clear their lists, so they shimmer and refetch on every visit; Orders refetches. Fix: `AutomaticKeepAliveClientMixin`, and fetch only when null or stale.
+- [ ] **6.5 Order details: 2 round trips in a row, a duplicate request, and a flip back to the loader** — `order_details_new_screen.dart:85-96` awaits `trackOrder`, fires `timerTrackOrder` (the same request), then `getOrderDetails`, which sets `_trackModel = null`. Fix: `Future.wait` both, drop the immediate `timerTrackOrder`, pass the `OrderModel` via arguments.
+- [ ] **6.6 Order tracking waits for a GPS fix + geocode + zone lookup first** — `order_tracking_screen.dart:51-56`; `getCurrentPosition(high)` has no `timeLimit`. Fix: fetch the order first; don't await location, or use last-known position / `timeLimit`.
+- [ ] **6.7 Address change has a hard-coded 1 s delay** — `location_controller.dart:~391` waits `Future.delayed(1000ms)` after `getModules`, then awaits `getFavouriteList()` before home reloads.
+- [ ] **6.8 Store open: other requests wait for `getStoreDetails`** — `store_screen.dart:~189`. Banners/BOGO/recommended only need the store id. Fix: fire them in parallel, and pass the tapped `Store` so the header paints immediately.
+- [ ] **6.9 Cart / global cart open behind a spinner** although the cart is already in memory — `cart_screen.dart:141-157` (1–2 awaited `getCartDataOnline`), `global_cart_screen.dart:90-93`. Fix: show the cached cart, refresh in the background.
+- [ ] **6.10 Checkout's first paint waits on a chain of calls** — `checkout_controller.dart:523-551` always refetches store details, which also clears `_store` and rebuilds the store screen behind it; distance is only computed after that. Fix: reuse the store when the id matches.
+- [ ] **6.11 Item details / bottom sheet show a spinner although the tapped `Item` is already in hand** — only the id is passed, and `getItemDetails` clears `_item`. Reviews are fetched with `limit: 100`. Fix: show the list item immediately and refresh in the background.
+- [ ] **6.12 Category items: sub-categories are fetched first, then items** — `category_item_screen.dart:41`, `category_controller.dart:95-107`. Tab switches clear the lists.
+- [ ] **6.13 Map pick / add address: zone lookup, then geocode, in sequence** — `location_controller.dart:257-283`. Fix: `Future.wait`.
+- [ ] **6.14 `getUserInfo()` refetched with no guard** when chat, conversation, add-address, loyalty or parcel screens open.
+
+### 6B — Rebuild scope / jank
+- [ ] **6.15 Item details: whole screen inside `GetBuilder<CartController>` + `GetBuilder<ItemController>`** (`item_details_new_screen.dart:148`). Rebuilt on every image swipe, variation/qty tap, review load and cart update.
+- [ ] **6.16 Item details "also love" section calls `getStoreItemList(storeId,1,'all',true)`** (`:~2410`). That clears `_storeItemModel` and calls a bare `update()`, so the store screen behind resets to shimmer mid-transition and loses its scroll/filter. Fix: use a separate field.
+- [ ] **6.17 Shared `ItemController.item`** — "+" on an also-love card swaps the open details page to another item, and back from item B still shows B. Fix: per-screen state.
+- [ ] **6.18 Store screen root wrapped in 3 unfiltered builders** (`store_screen.dart:643-661`, plan 2.5). Also `showButtonAnimation` does a bare `update()` 3 s later from an uncancellable `Future.delayed`.
+- [ ] **6.19 Carousel `height` changes every scroll frame**, and carousel_slider's `didUpdateWidget` then creates a new `PageController` each frame — `store_screen.dart:540` (store banner) and `item_new_bottom_sheet.dart:579`. Fix: fixed height + clip.
+- [ ] **6.20 Order polling every 10 s that never stops, with a bare `update()`** — `order_details_new_screen.dart:98-107`, `order_tracking_screen.dart:85-120` (the timer also restarts on resume even with websockets on). Each poll rebuilds the dashboard shell, the order list and the details map. Fix: stop on a final status, pause when the route is covered, `update(['track'])`.
+- [ ] **6.21 Tracking map `zoomToFit` zooms out in 0.1 steps**, with 3 platform calls per step (`order_tracking_screen.dart:479-502`), which visibly stutters. Fix: one `newLatLngBounds` call.
+- [ ] **6.22 Marker bitmaps decoded from PNG on every tick** — `helper/marker_helper.dart` has no cache and is called on every poll and every Pusher event.
+- [ ] **6.23 Checkout: 4 nested builders around everything, 54 bare `update()`s, tip field calls `update()` per keystroke, side effects + prints in `build`** (`checkout_screen.dart:228-455`).
+- [ ] **6.24 Lists that build every item up front** — `offer_screen.dart:307-462`, `home/screens/all_stores_screen.dart:165-229`, `store/screens/all_store_screen.dart`, `store_item_search_screen.dart`, `brands_product_screen.dart`, `popular_item_screen.dart`, `favourite_screen.dart` (+ `indexOf` per card), `notification_screen.dart` (date parsing inside the sort comparator, prefs write in `build`), wallet/loyalty history. Fix: migrate to slivers (plan 2.3).
+- [ ] **6.25 Video in item details / sheet initialises and autoplays during the page transition**, with a `setState` on every player tick (`item_image_view_widget.dart:335-397`).
+- [ ] **6.26 `_waitForModule` always shows a loader frame** (`route_helper.dart:1295`) even when `checkModuleId` returns immediately, so the screen's first build lands mid-transition. Fix: return `child` directly on the fast path.
+- [ ] **6.27 Cached responses run `jsonDecode` on the main isolate** — store/item/category/reels repositories.
+
+### 6C — Bugs found on the way
+- [ ] **6.28 Flash-sale details never loads page 2+** — `flash_sale_details_screen.dart:57-62`: the scroll controller is never attached.
+- [ ] **6.29 Cart "add more items" pushes StoreScreen twice** — `cart_screen.dart:380-384` calls `toNamed` then `offNamed`.
+- [ ] **6.30 Add-address overwrites the user's edits on every map update** — `add_address_screen.dart:160` sets `_addressController.text` in `build`.
+- [ ] **6.31 Cleanup** — dead file `dashboard/widgets/common_widget/store_card.dart` (unused; drop it from 2.6). Stray `print`s in build paths: `item_details_new_screen.dart:1007`, `zone_free_delivery_helper.dart:25,34` (called from the cart build), the route_helper builder.
 
 ---
 
@@ -228,6 +284,7 @@ Caveat: the demo backend has ~10 products / 1 store, so long-list paths (deep ex
 
 ## Log
 
+- 2026-12-07 — Screen-lag audit (item/cart, checkout/orders, store/category, navigation) → Phase 6. The build installed on the phone was a debug build.
 - 2026-11-19 — Audit completed, plan created.
 - 2026-11-20 — Real-touch store + search runs: both smooth (0.05 % jank) but demo data is too small to stress long lists.
 - 2026-11-20 — Traced remaining hitches to Android stretch overscroll (saveLayer + shader per edge hit); switched to glow via `AppScrollBehavior` → real-touch jank 1.04 % → 0.07 %, 0 raster frames > 16.7 ms. Added real-input benchmark + trace tests, semantics off in perf tests. InkRipple splash adopted (4.7) though it measured no difference.

@@ -67,7 +67,7 @@ class _ProTermsBottomSheetWidgetState extends State<ProTermsBottomSheetWidget> {
           Expanded(
             child: GetBuilder<HtmlController>(builder: (htmlController) {
               if (htmlController.htmlText == null) {
-                return const Center(child: CircularProgressIndicator());
+                return const Center(child: CircularProgressIndicator.adaptive());
               }
               if (htmlController.htmlText!.isEmpty) {
                 return Center(

@@ -118,7 +118,7 @@ class _WalletScreenState extends State<WalletScreen> {
         body: GetBuilder<ProfileController>(
             builder: (profileController) {
               return isLoggedIn ? profileController.userInfoModel != null ? SafeArea(
-                child: RefreshIndicator(
+                child: RefreshIndicator.adaptive(
                   onRefresh: () async{
                     Get.find<WalletController>().setWalletFilerType('all');
                     Get.find<WalletController>().getWalletTransactionList('1', true, 'all');
@@ -187,7 +187,7 @@ class _WalletScreenState extends State<WalletScreen> {
                     ),
                   ),
                 ),
-              ) : const Center(child: CircularProgressIndicator()) : NotLoggedInScreen(callBack: (value){
+              ) : const Center(child: CircularProgressIndicator.adaptive()) : NotLoggedInScreen(callBack: (value){
                 initCall();
                 setState(() {});
               });

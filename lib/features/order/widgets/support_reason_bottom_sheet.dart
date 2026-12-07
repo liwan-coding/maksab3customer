@@ -122,7 +122,7 @@ class _SupportReasonBottomSheetState extends State<SupportReasonBottomSheet> {
                         ]) : const SizedBox() : const Center(
                           child: Padding(
                             padding: EdgeInsets.symmetric(vertical: Dimensions.paddingSizeLarge),
-                            child: CircularProgressIndicator(),
+                            child: CircularProgressIndicator.adaptive(),
                           ),
                         ),
 

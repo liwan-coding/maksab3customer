@@ -91,7 +91,6 @@ class _WebNewOnMartViewWidgetState extends State<WebNewOnMartViewWidget> {
               height: 165, width: Get.width,
               child: storeList != null ? ListView.builder(
                 controller: scrollController,
-                physics: const BouncingScrollPhysics(),
                 scrollDirection: Axis.horizontal,
                 itemCount: storeList.length,
                 itemBuilder: (context, index){
@@ -290,7 +289,6 @@ class WebNewOnMartShimmer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
-      physics: const BouncingScrollPhysics(),
       scrollDirection: Axis.horizontal,
       itemCount: 10,
       itemBuilder: (context, index){

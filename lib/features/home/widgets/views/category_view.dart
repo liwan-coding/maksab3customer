@@ -37,7 +37,6 @@ class CategoryView extends StatelessWidget {
                       controller: scrollController,
                       itemCount: categoryController.categoryList!.length > 10 ? 10 : categoryController.categoryList!.length,
                       padding: const EdgeInsets.only(left: Dimensions.paddingSizeSmall, top: Dimensions.paddingSizeDefault),
-                      physics: const BouncingScrollPhysics(),
                       scrollDirection: Axis.horizontal,
                       itemBuilder: (context, index) {
                         return Padding(
@@ -157,7 +156,6 @@ class PharmacyCategoryView extends StatelessWidget {
         height: 160,
         child: categoryController.categoryList != null ? ListView.builder(
           controller: scrollController,
-          physics: const BouncingScrollPhysics(),
           shrinkWrap: true,
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.only(left: Dimensions.paddingSizeDefault, top: Dimensions.paddingSizeDefault),
@@ -264,7 +262,6 @@ class FoodCategoryView extends StatelessWidget {
           height: 160,
           child: categoryController.categoryList != null ? ListView.builder(
             controller: scrollController,
-            physics: const BouncingScrollPhysics(),
             shrinkWrap: true,
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.only(left: Dimensions.paddingSizeDefault, top: Dimensions.paddingSizeDefault),

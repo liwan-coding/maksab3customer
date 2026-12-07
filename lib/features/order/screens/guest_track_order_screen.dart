@@ -145,7 +145,7 @@ class _GuestTrackOrderScreenState extends State<GuestTrackOrderScreen> {
                       ]),
                     ]) : const Center(child: Padding(
                       padding: EdgeInsets.only(top: 200.0, bottom: 200),
-                      child: CircularProgressIndicator(),
+                      child: CircularProgressIndicator.adaptive(),
                     )),
                   ),
 

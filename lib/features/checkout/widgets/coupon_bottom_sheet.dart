@@ -115,7 +115,7 @@ class _CouponBottomSheetState extends State<CouponBottomSheet> {
 
               Text('no_promo_available'.tr, style: robotoMedium),
               const SizedBox(height: 50),
-            ]) : const Center(child: CircularProgressIndicator());
+            ]) : const Center(child: CircularProgressIndicator.adaptive());
           })
 
         ]),

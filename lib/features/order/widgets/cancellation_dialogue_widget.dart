@@ -82,7 +82,7 @@ class _CancellationDialogueWidgetState extends State<CancellationDialogueWidget>
                         );
                       },
                     ),
-                  ) : const SizedBox() : const Center(child: Padding(padding: EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault), child: CircularProgressIndicator())),
+                  ) : const SizedBox() : const Center(child: Padding(padding: EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault), child: CircularProgressIndicator.adaptive())),
                   const SizedBox(height: Dimensions.paddingSizeSmall),
 
                   Text(
@@ -134,7 +134,7 @@ class _CancellationDialogueWidgetState extends State<CancellationDialogueWidget>
                     }
                   },
                 )),
-              ]) : const Center(child: CircularProgressIndicator()),
+              ]) : const Center(child: CircularProgressIndicator.adaptive()),
             ),
           ]),
         );

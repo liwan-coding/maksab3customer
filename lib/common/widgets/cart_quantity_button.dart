@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:sixam_mart/common/widgets/quantity_decrement_icon.dart';
 import 'package:sixam_mart/features/location/controllers/location_controller.dart';
@@ -126,6 +127,7 @@ class _CartQuantityButtonState extends State<CartQuantityButton> {
   Widget _buildAddButton(BuildContext context) {
     return InkWell(
       onTap: widget.onAdd == null || _isAdding ? null : () async {
+        HapticFeedback.selectionClick();
         if(AddressHelper.getUserAddressFromSharedPref() == null) {
           Get.find<LocationController>().navigateToLocationScreen('home', canRoute: true);
           return;
@@ -149,7 +151,7 @@ class _CartQuantityButtonState extends State<CartQuantityButton> {
         child: _isAdding
             ? const Padding(
                 padding: EdgeInsets.all(4),
-                child: CircularProgressIndicator(strokeWidth: 2),
+                child: CircularProgressIndicator.adaptive(strokeWidth: 2),
               )
             : Icon(Icons.add, size: 20, color: Theme.of(context).primaryColor),
       ),
@@ -172,7 +174,7 @@ class _CartQuantityButtonState extends State<CartQuantityButton> {
         ),
         padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
         child: loading
-            ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2))
+            ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator.adaptive(strokeWidth: 2))
             : _animatedCount(qty, robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault)),
       ),
     );
@@ -191,6 +193,7 @@ class _CartQuantityButtonState extends State<CartQuantityButton> {
       child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
         InkWell(
           onTap: widget.onDecrement == null ? null : () {
+            HapticFeedback.selectionClick();
             if(qty > 1) {
               _keepExpanded();
             } else {
@@ -214,6 +217,7 @@ class _CartQuantityButtonState extends State<CartQuantityButton> {
 
         InkWell(
           onTap: widget.onIncrement == null ? null : () {
+            HapticFeedback.selectionClick();
             _keepExpanded();
             _run(widget.onIncrement!);
           },

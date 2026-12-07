@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:sixam_mart/common/widgets/custom_asset_image_widget.dart';
 import 'package:sixam_mart/common/widgets/custom_snackbar.dart';
@@ -226,6 +227,7 @@ class ItemTitleViewWidget extends StatelessWidget {
                 builder: (favouriteController) {
                   return InkWell(
                     onTap: () {
+                      HapticFeedback.lightImpact();
                       if(AuthHelper.isLoggedIn()){
                         if(favouriteController.wishItemIdList.contains(itemController.item!.id)) {
                           favouriteController.removeFromFavouriteList(itemController.item!.id, false);

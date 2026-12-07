@@ -34,7 +34,6 @@ class MyItemsDetailScreen extends StatelessWidget {
         Expanded(
           child: ListView(
             padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-            physics: const BouncingScrollPhysics(),
             children: [
               _StoreTile(order: order, onMenuSelected: _onMenuSelected),
               const SizedBox(height: Dimensions.paddingSizeLarge),

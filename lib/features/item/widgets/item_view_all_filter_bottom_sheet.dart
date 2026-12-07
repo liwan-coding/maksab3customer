@@ -188,7 +188,7 @@ class ItemViewAllFilterBottomSheet extends StatelessWidget {
 
                   Text('categories'.tr, style: robotoBold),
                   if (itemController.categoryList == null)
-                    Center(child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor)))
+                    Center(child: CircularProgressIndicator.adaptive(valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor)))
                   else if (itemController.categoryList!.isEmpty)
                     Center(child: Text('no_category_found'.tr))
                   else

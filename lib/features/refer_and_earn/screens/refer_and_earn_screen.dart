@@ -199,7 +199,7 @@ class _ReferAndEarnScreenState extends State<ReferAndEarnScreen> {
                                           child: Text('copy'.tr, style: robotoMedium.copyWith(color: Theme.of(context).cardColor, fontSize: Dimensions.fontSizeDefault)),
                                         ),
                                       ),
-                                    ]) : const CircularProgressIndicator(),
+                                    ]) : const CircularProgressIndicator.adaptive(),
                                   ),
                                 ),
                                 const SizedBox(height: Dimensions.paddingSizeLarge),

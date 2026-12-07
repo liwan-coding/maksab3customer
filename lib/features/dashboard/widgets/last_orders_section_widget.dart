@@ -69,7 +69,6 @@ class LastOrdersSectionWidget extends StatelessWidget {
             height: cardHeight,
             child: ListView.builder(
               scrollDirection: Axis.horizontal,
-              physics: const BouncingScrollPhysics(),
               itemCount: orders.length,
               itemBuilder: (context, index) {
                 return Padding(
@@ -96,7 +95,6 @@ class LastOrdersSectionWidget extends StatelessWidget {
           ),
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
-            physics: const BouncingScrollPhysics(),
             padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
             itemCount: orders.length + 1,
             itemBuilder: (context, index) {

@@ -376,7 +376,7 @@ class _MyOrderScreenState extends State<MyOrderScreen> {
 
   Widget _buildScroll<T>({required int count, required bool isEmpty, required String emptyText, required Widget Function(T item) buildCard, required List<_DateGroup<T>> groups, required double bottomClearance,}) {
     final List<_FlatRow<T>> rows = _flattenGroups<T>(groups);
-    return RefreshIndicator(
+    return RefreshIndicator.adaptive(
       onRefresh: _onRefresh,
       child: CustomScrollView(
         controller: _scrollController,
@@ -429,7 +429,7 @@ class _MyOrderScreenState extends State<MyOrderScreen> {
               padding: EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault),
               child: Center(child: SizedBox(
                 height: 24, width: 24,
-                child: CircularProgressIndicator(strokeWidth: 2.5),
+                child: CircularProgressIndicator.adaptive(strokeWidth: 2.5),
               )),
             ),
           ),

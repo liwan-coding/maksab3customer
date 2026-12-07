@@ -39,7 +39,6 @@ class NewOnMartView extends StatelessWidget {
           (isPharmacy || isShop) ? SizedBox(
             height: 215,
             child: ListView.builder(
-                physics: const BouncingScrollPhysics(),
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.only(left: Dimensions.paddingSizeDefault),
                 itemCount: storeList.length,
@@ -52,7 +51,6 @@ class NewOnMartView extends StatelessWidget {
           ) : SizedBox(
             height: 140,
             child: ListView.builder(
-              physics: const BouncingScrollPhysics(),
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.only(left: Dimensions.paddingSizeSmall),
               itemCount: storeList.length,
@@ -80,7 +78,6 @@ class PopularStoreShimmer extends StatelessWidget {
       height: 150,
       child: ListView.builder(
         shrinkWrap: true,
-        physics: const BouncingScrollPhysics(),
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.only(left: Dimensions.paddingSizeSmall),
         itemCount: 10,

@@ -23,7 +23,7 @@ class ConfirmationTripDialog extends StatelessWidget {
             : Text('calculating_fare'.tr, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeOverLarge, color: Theme.of(context).cardColor)),
         const SizedBox(height: Dimensions.paddingSizeDefault),
 
-         const CircularProgressIndicator(),
+         const CircularProgressIndicator.adaptive(),
 
          // const LoadingOverlayPro(isLoading: true,backgroundColor: Colors.transparent, child: SizedBox(),)
 

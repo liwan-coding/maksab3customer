@@ -60,7 +60,6 @@ class _NewPassNewScreenState extends State<NewPassNewScreen> {
         alignment: Alignment.topCenter,
         child: SingleChildScrollView(
           controller: _scrollController,
-          physics: const BouncingScrollPhysics(),
           padding: EdgeInsets.symmetric(
             horizontal: context.width > 700 ? 0 : Dimensions.paddingSizeDefault,
             vertical: Dimensions.paddingSizeLarge,

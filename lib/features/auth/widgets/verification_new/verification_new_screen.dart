@@ -98,7 +98,6 @@ class VerificationNewScreenState extends State<VerificationNewScreen> {
         alignment: Alignment.topCenter,
         child: SingleChildScrollView(
           controller: _scrollController,
-          physics: const BouncingScrollPhysics(),
           padding: EdgeInsets.symmetric(horizontal: context.width > 700 ? 0 : Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeLarge),
           child: Container(
             width: context.width > 700 ? 500 : context.width,
@@ -262,7 +261,7 @@ class VerificationNewScreenState extends State<VerificationNewScreen> {
                           child: verificationController.isLoading || profileController.isLoading ? Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                             SizedBox(
                               height: 15, width: 15,
-                              child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).cardColor), strokeWidth: 2),
+                              child: CircularProgressIndicator.adaptive(valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).cardColor), strokeWidth: 2),
                             ),
                             const SizedBox(width: Dimensions.paddingSizeSmall),
                             Text('loading'.tr, style: robotoMedium.copyWith(color: Theme.of(context).cardColor)),

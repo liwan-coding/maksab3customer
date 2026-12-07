@@ -62,7 +62,6 @@ class BestReviewedProductView extends StatelessWidget {
               child: ListView.builder(
                 controller: scrollController,
                 scrollDirection: Axis.horizontal,
-                physics: const BouncingScrollPhysics(),
                 padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
                 itemCount: 10,
                 itemBuilder: (context, index) {

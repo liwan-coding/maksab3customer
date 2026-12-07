@@ -97,7 +97,6 @@ class FoodModuleExploreRestaurantsFilterWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      physics: const BouncingScrollPhysics(),
       child: Row(
         children: List.generate(itemController.commonConditions!.length, (index) {
           final condition = itemController.commonConditions![index];
@@ -138,7 +137,6 @@ class FoodModuleExploreRestaurantsListWidget extends StatelessWidget {
       height: 272,
       child: GridView.builder(
         scrollDirection: Axis.horizontal,
-        physics: const BouncingScrollPhysics(),
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 2,
           mainAxisExtent: cardWidth,

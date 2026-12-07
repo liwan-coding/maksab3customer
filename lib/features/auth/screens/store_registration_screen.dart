@@ -769,7 +769,7 @@ class _StoreRegistrationScreenState extends State<StoreRegistrationScreen> with 
                                 Text('no_package_available'.tr, style: robotoMedium),
                               ]),
                           ),
-                        ) : const CircularProgressIndicator(),
+                        ) : const CircularProgressIndicator.adaptive(),
 
                       ]),
 
@@ -894,7 +894,7 @@ class _StoreRegistrationScreenState extends State<StoreRegistrationScreen> with 
                         Expanded(
                           child: Column( children: [
                             const SizedBox(height: Dimensions.paddingSizeSmall),
-                            storeRegController.zoneList != null ? const SelectLocationViewWidget(fromView: true, mapView: true, resetZoneIndex: false) : const Center(child: CircularProgressIndicator()),
+                            storeRegController.zoneList != null ? const SelectLocationViewWidget(fromView: true, mapView: true, resetZoneIndex: false) : const Center(child: CircularProgressIndicator.adaptive()),
                           ]),
                         ),
 

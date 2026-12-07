@@ -81,7 +81,6 @@ class _WebPopularStoresViewState extends State<WebPopularStoresView> {
                 child: storeList != null ? ListView.builder(
                   controller: scrollController,
                   scrollDirection: Axis.horizontal,
-                  physics: const BouncingScrollPhysics(),
                   itemCount: storeList.length,
                   itemBuilder: (context, index) {
                     return Padding(

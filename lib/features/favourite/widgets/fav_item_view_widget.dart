@@ -15,7 +15,7 @@ class FavItemViewWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: GetBuilder<FavouriteController>(builder: (favouriteController) {
-        return RefreshIndicator(
+        return RefreshIndicator.adaptive(
           onRefresh: () async {
             await favouriteController.getFavouriteList();
           },

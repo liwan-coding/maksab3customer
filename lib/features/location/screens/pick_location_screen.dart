@@ -706,7 +706,7 @@ class _SuggestionsCard extends StatelessWidget {
           if (loading)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: Dimensions.paddingSizeLarge),
-              child: Center(child: CircularProgressIndicator()),
+              child: Center(child: CircularProgressIndicator.adaptive()),
             )
           else if (suggestions.isEmpty)
             Padding(

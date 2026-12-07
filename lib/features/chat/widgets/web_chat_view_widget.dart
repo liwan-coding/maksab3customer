@@ -80,7 +80,7 @@ class _WebChatViewWidgetState extends State<WebChatViewWidget> with TickerProvid
 
         Expanded(child: SingleChildScrollView(
           controller: widget.scrollController,
-          physics: isHovered ? const NeverScrollableScrollPhysics()  : const BouncingScrollPhysics(),
+          physics: isHovered ? const NeverScrollableScrollPhysics() : null,
           child: AuthHelper.isLoggedIn() ? FooterView(child: SizedBox(
             width: Dimensions.webMaxWidth,
             child:  Row(
@@ -531,7 +531,7 @@ class _WebChatViewWidgetState extends State<WebChatViewWidget> with TickerProvid
                                   borderRadius: const BorderRadius.all(Radius.circular(Dimensions.radiusDefault)),
                                   border: Border.all(color: Theme.of(context).disabledColor.withValues(alpha: 0.6)),
                                 ),
-                                child: chatController.isLoading ? const SizedBox(height: 25, width: 25, child: CircularProgressIndicator()) : Image.asset(
+                                child: chatController.isLoading ? const SizedBox(height: 25, width: 25, child: CircularProgressIndicator.adaptive()) : Image.asset(
                                   Images.sendIconWeb, width: 25, height: 25,
                                   color: chatController.isSendButtonActive ? Theme.of(context).primaryColor : Theme.of(context).hintColor,
                                 ),

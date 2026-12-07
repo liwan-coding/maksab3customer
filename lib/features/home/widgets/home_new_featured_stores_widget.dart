@@ -69,7 +69,6 @@ class HomeNewFeaturedStoresWidget extends StatelessWidget {
             height: 240,
             child: ListView.builder(
               scrollDirection: Axis.horizontal,
-              physics: const BouncingScrollPhysics(),
               padding: const EdgeInsets.only(left: Dimensions.paddingSizeSmall),
               itemCount: _stores.length,
               itemBuilder: (context, index) {

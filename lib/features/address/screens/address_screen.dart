@@ -72,7 +72,7 @@ class _AddressScreenState extends State<AddressScreen> {
             ),
 
             ),
-            child: isLoggedIn ? RefreshIndicator(
+            child: isLoggedIn ? RefreshIndicator.adaptive(
               onRefresh: () async {
                 await addressController.getAddressList();
               },
@@ -153,7 +153,7 @@ class _AddressScreenState extends State<AddressScreen> {
                                   );
                                 },
                               ),
-                            ) : NoDataScreen(text: 'no_saved_address_found'.tr, fromAddress: true) : const Center(child: CircularProgressIndicator()),
+                            ) : NoDataScreen(text: 'no_saved_address_found'.tr, fromAddress: true) : const Center(child: CircularProgressIndicator.adaptive()),
                           ],
                         ),
                       ),

@@ -227,7 +227,6 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
 
             Expanded(child: SingleChildScrollView(
               padding: EdgeInsets.all(ResponsiveHelper.isDesktop(context) ? 0 : Dimensions.paddingSizeLarge),
-              physics: const BouncingScrollPhysics(),
               child: FooterView(
                 child: SizedBox(width: Dimensions.webMaxWidth, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
 
@@ -553,7 +552,7 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
                                 items: zoneList,
                                 child: Text('${deliverymanRegistrationController.zoneList![0].name}'),
                               ),
-                            ) : const Center(child: CircularProgressIndicator()),
+                            ) : const Center(child: CircularProgressIndicator.adaptive()),
 
                             const SizedBox(height: Dimensions.paddingSizeLarge),
 
@@ -583,7 +582,7 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
                                 items: vehicleList,
                                 child: Text('${(deliverymanRegistrationController.vehicles != null && deliverymanRegistrationController.vehicles!.isNotEmpty) ? deliverymanRegistrationController.vehicles![0].type : ''}'),
                               ),
-                            ) : const CircularProgressIndicator(),
+                            ) : const CircularProgressIndicator.adaptive(),
                           ]),
                         ),
 
@@ -1111,7 +1110,7 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
                                   child: Text('${(deliverymanRegistrationController.vehicles != null && deliverymanRegistrationController.vehicles!.isNotEmpty) ? deliverymanRegistrationController.vehicles![0].type : ''}'),
                                 ),
                               ),
-                            ) : const Center(child: CircularProgressIndicator()),
+                            ) : const Center(child: CircularProgressIndicator.adaptive()),
                           ]),
                         ),
 
@@ -1176,7 +1175,6 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
                         height: 120,
                         child: ListView.builder(
                           scrollDirection: Axis.horizontal,
-                          physics: const BouncingScrollPhysics(),
                           itemCount: deliverymanRegistrationController.pickedIdentities.length+1,
                           itemBuilder: (context, index) {
                             XFile? file = index == deliverymanRegistrationController.pickedIdentities.length ? null : deliverymanRegistrationController.pickedIdentities[index];

@@ -168,7 +168,7 @@ class _BogoOfferDetailsScreenState extends State<BogoOfferDetailsScreen> {
                 ? BogoStoreOfferCard(bundle: bundles[index], offerTitle: details?.title, offerLabel: details?.offerLabel, validUntil: details?.validUntil, remainingUses: details?.remainingUses, offerModuleId: bogoOfferDetailsController.offerModuleId)
                 : const Padding(
                     padding: EdgeInsets.only(top: Dimensions.paddingSizeSmall),
-                    child: Center(child: SizedBox(height: 24, width: 24, child: CircularProgressIndicator(strokeWidth: 2))),
+                    child: Center(child: SizedBox(height: 24, width: 24, child: CircularProgressIndicator.adaptive(strokeWidth: 2))),
                   ),
             ),
           ),

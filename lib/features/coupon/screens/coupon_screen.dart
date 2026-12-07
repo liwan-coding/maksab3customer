@@ -61,7 +61,7 @@ class _CouponScreenState extends State<CouponScreen> {
       appBar: CustomAppBar(title: 'coupon'.tr),
       endDrawer: const MenuDrawer(),endDrawerEnableOpenDragGesture: false,
       body: isLoggedIn ? GetBuilder<CouponController>(builder: (couponController) {
-        return couponController.couponList != null && _availableToolTipControllerList != null ? couponController.couponList!.isNotEmpty && _availableToolTipControllerList!.isNotEmpty ? RefreshIndicator(
+        return couponController.couponList != null && _availableToolTipControllerList != null ? couponController.couponList!.isNotEmpty && _availableToolTipControllerList!.isNotEmpty ? RefreshIndicator.adaptive(
           onRefresh: () async {
             await couponController.getCouponList();
           },
@@ -114,7 +114,7 @@ class _CouponScreenState extends State<CouponScreen> {
               ],
             ),
           ),
-        ) : NoDataScreen(text: 'no_coupon_found'.tr, showFooter: true) : const Center(child: CircularProgressIndicator());
+        ) : NoDataScreen(text: 'no_coupon_found'.tr, showFooter: true) : const Center(child: CircularProgressIndicator.adaptive());
       }) :  NotLoggedInScreen(callBack: (bool value)  {
         initCall();
         setState(() {});

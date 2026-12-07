@@ -92,7 +92,6 @@ class _WebMostPopularItemViewWidgetState extends State<WebMostPopularItemViewWid
               child: ListView.builder(
                 controller: scrollController,
                 scrollDirection: Axis.horizontal,
-                physics: const BouncingScrollPhysics(),
                 padding: const EdgeInsets.only(left: Dimensions.paddingSizeExtraLarge),
                 itemCount: itemList.length,
                 itemBuilder: (context, index) {

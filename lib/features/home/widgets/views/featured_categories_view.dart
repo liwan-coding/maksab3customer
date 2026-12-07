@@ -52,7 +52,6 @@ class FeaturedCategoriesView extends StatelessWidget {
                     child: ListView.builder(
                       itemCount: categoryList.length,
                       shrinkWrap: true,
-                      physics: const BouncingScrollPhysics(),
                       scrollDirection: Axis.horizontal,
                       itemBuilder: (context, index) {
                         bool isSelected = itemController.selectedCategory == index;

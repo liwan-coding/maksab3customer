@@ -71,7 +71,6 @@ class _FlashSaleDetailsScreenState extends State<FlashSaleDetailsScreen> {
                               mainAxisSpacing: Dimensions.paddingSizeSmall,
                               mainAxisExtent: ResponsiveHelper.isDesktop(context) ? 340 : 240,
                             ),
-                            physics: const BouncingScrollPhysics(),
                             shrinkWrap: true,
                             itemCount: flashSaleController.productFlashSale!.products!.length,
                             padding: EdgeInsets.symmetric(

@@ -281,7 +281,7 @@ class _NextArrowButton extends StatelessWidget {
             tween: Tween<double>(begin: 0, end: progress),
             duration: const Duration(milliseconds: 450),
             curve: Curves.easeInOut,
-            builder: (context, value, child) => CircularProgressIndicator(
+            builder: (context, value, child) => CircularProgressIndicator.adaptive(
               value: value,
               strokeWidth: 2,
               backgroundColor: Colors.transparent,

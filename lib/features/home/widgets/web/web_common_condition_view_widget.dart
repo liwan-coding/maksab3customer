@@ -122,7 +122,6 @@ class _WebCommonConditionViewWidgetState extends State<WebCommonConditionViewWid
                       shrinkWrap: true,
                       itemCount: itemController.commonConditions!.length,
                       scrollDirection: Axis.horizontal,
-                      physics: const BouncingScrollPhysics(),
                       itemBuilder: (context, index) {
                         bool isSelected = itemController.selectedCommonCondition == index;
                         return InkWell(
@@ -198,7 +197,6 @@ class _WebCommonConditionViewWidgetState extends State<WebCommonConditionViewWid
                 child: itemController.conditionWiseProduct != null ? itemController.conditionWiseProduct!.isNotEmpty ? ListView.builder(
                   controller: scrollController,
                   scrollDirection: Axis.horizontal,
-                  physics: const BouncingScrollPhysics(),
                   padding: const EdgeInsets.only(left: Dimensions.paddingSizeDefault),
                   itemCount: itemController.conditionWiseProduct!.length,
                   itemBuilder: (context, index) {

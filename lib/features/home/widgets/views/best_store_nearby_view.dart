@@ -80,7 +80,6 @@ class BestStoreNearbyView extends StatelessWidget {
               height: 130, width: Get.width,
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
-                physics: const BouncingScrollPhysics(),
                 padding: const EdgeInsets.only(left: Dimensions.paddingSizeDefault),
                 itemCount: storeList.length,
                 itemBuilder: (context, index) {
@@ -93,7 +92,6 @@ class BestStoreNearbyView extends StatelessWidget {
             ) : isFood ? SizedBox(
               height: 215,
               child: ListView.builder(
-                  physics: const BouncingScrollPhysics(),
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.only(top: Dimensions.paddingSizeDefault, bottom: Dimensions.paddingSizeDefault),
                   itemCount: storeList.length,
@@ -132,7 +130,6 @@ class BestStoreNearbyView extends StatelessWidget {
                   Expanded(
                     child: ListView.builder(
                       scrollDirection: Axis.horizontal,
-                      physics: const BouncingScrollPhysics(),
                       padding: const EdgeInsets.only(left: Dimensions.paddingSizeDefault),
                       itemCount: storeList.length,
                       itemBuilder: (context, index) {
@@ -340,7 +337,6 @@ class BestStoreNearbyShimmer extends StatelessWidget {
           height: 130, width: Get.width,
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
-            physics: const BouncingScrollPhysics(),
             padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeExtraSmall),
             itemCount: 6,
             itemBuilder: (context, index) {
@@ -478,7 +474,6 @@ class BestStoreNearbyShimmer extends StatelessWidget {
         ) : isFood ? SizedBox(
           height: 215,
           child: ListView.builder(
-              physics: const BouncingScrollPhysics(),
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.only(top: Dimensions.paddingSizeDefault, bottom: Dimensions.paddingSizeDefault),
               itemCount: 6,
@@ -604,7 +599,6 @@ class BestStoreNearbyShimmer extends StatelessWidget {
           height: 160, width: Get.width,
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
-            physics: const BouncingScrollPhysics(),
             padding: const EdgeInsets.only(left: Dimensions.paddingSizeDefault),
             itemCount: 10,
             itemBuilder: (context, index) {

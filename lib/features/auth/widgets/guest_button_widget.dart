@@ -30,7 +30,7 @@ class GuestButtonWidget extends StatelessWidget {
             TextSpan(text: '${'continue_as'.tr} ', style: robotoRegular.copyWith(color: Theme.of(context).disabledColor)),
             TextSpan(text: 'guest'.tr, style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge!.color)),
           ])),
-        ) : const Center(child: SizedBox(height: 25, width: 25, child: CircularProgressIndicator()));
+        ) : const Center(child: SizedBox(height: 25, width: 25, child: CircularProgressIndicator.adaptive()));
       }
     );
   }

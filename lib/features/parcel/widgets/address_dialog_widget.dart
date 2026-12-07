@@ -76,7 +76,7 @@ class AddressDialogWidget extends StatelessWidget {
                   },
                 ) : NoDataScreen(text: 'no_saved_address_found'.tr) : const Padding(
                   padding: EdgeInsets.only(top: 50),
-                  child: Center(child: CircularProgressIndicator()),
+                  child: Center(child: CircularProgressIndicator.adaptive()),
                 ) : const SizedBox();
               }),
             ),

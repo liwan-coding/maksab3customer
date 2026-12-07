@@ -109,7 +109,7 @@ class _LoyaltyScreenState extends State<LoyaltyScreen> {
         body: GetBuilder<ProfileController>(
             builder: (profileController) {
               return isLoggedIn ? profileController.userInfoModel != null ? SafeArea(
-                child: RefreshIndicator(
+                child: RefreshIndicator.adaptive(
                   onRefresh: () async{
                     Get.find<LoyaltyController>().getLoyaltyTransactionList('1', true);
                     Get.find<ProfileController>().getUserInfo();
@@ -174,7 +174,7 @@ class _LoyaltyScreenState extends State<LoyaltyScreen> {
                     ),
                   ),
                 ),
-              ) : const Center(child: CircularProgressIndicator()) : NotLoggedInScreen(callBack: (value){
+              ) : const Center(child: CircularProgressIndicator.adaptive()) : NotLoggedInScreen(callBack: (value){
                 initCall();
                 setState(() {});
               });

@@ -51,7 +51,6 @@ class _NewPassScreenState extends State<NewPassScreen> {
       appBar:  widget.fromDialog ? null : CustomAppBar(title: widget.fromPasswordChange ? 'change_password'.tr : 'reset_password'.tr),
       body:  SafeArea(child: Center(child: SingleChildScrollView(
         controller: _scrollController,
-        physics: const BouncingScrollPhysics(),
         padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
         child: Center(child: Container(
           height: widget.fromDialog ? 516 : null,

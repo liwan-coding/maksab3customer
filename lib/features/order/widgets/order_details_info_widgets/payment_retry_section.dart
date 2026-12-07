@@ -155,7 +155,7 @@ class _PaymentRetryPrompt extends StatelessWidget {
         const SizedBox(height: Dimensions.paddingSizeLarge),
 
         orderController.isPaymentLoading
-            ? const Center(child: CircularProgressIndicator())
+            ? const Center(child: CircularProgressIndicator.adaptive())
             : _PaymentRetryButtons(trackOrderId: trackOrderId),
       ]);
     });

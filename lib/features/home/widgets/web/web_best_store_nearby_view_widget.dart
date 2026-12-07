@@ -137,7 +137,6 @@ class _WebBestStoreNearbyViewWidgetState extends State<WebBestStoreNearbyViewWid
                       child: ListView.builder(
                         controller: scrollController,
                         scrollDirection: Axis.horizontal,
-                        physics: const BouncingScrollPhysics(),
                         itemCount: storeList.length,
                         itemBuilder: (context, index) {
                           double distance = Get.find<StoreController>().getRestaurantDistance(

@@ -160,7 +160,7 @@ class _SearchItemListView extends StatelessWidget {
     if (items == null) {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: Dimensions.paddingSizeExtraLarge * 2),
-        child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+        child: Center(child: CircularProgressIndicator.adaptive(strokeWidth: 2)),
       );
     }
     if (items!.isEmpty) {

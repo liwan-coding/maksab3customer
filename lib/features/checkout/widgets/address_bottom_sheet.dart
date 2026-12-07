@@ -148,7 +148,7 @@ class _AddressBottomSheetState extends State<AddressBottomSheet> {
                     child: CustomAssetImageWidget(Images.emptyBox, height: 100, width: 100),
                   )) : const Center(child: Padding(
                     padding: EdgeInsets.symmetric(vertical: 100),
-                    child: CircularProgressIndicator(),
+                    child: CircularProgressIndicator.adaptive(),
                   )),
                   const SizedBox(height: Dimensions.paddingSizeSmall),
 
