@@ -38,8 +38,8 @@ class ShopUpToOffer extends StatelessWidget {
       final bool isDark = Get.find<ThemeController>().darkTheme;
 
       return SingleDealWidget(
-        beginColor: isDark ? Colors.amber.withValues(alpha: 0.18) : const Color(0xFFFFF1C2),
-        endColor: isDark ? Colors.amber.withValues(alpha: 0.10) : const Color(0xFFFFF1C2).withValues(alpha: 0.9),
+        beginColor: isDark ? Theme.of(context).primaryColor.withValues(alpha: 0.18) : Color.alphaBlend(Theme.of(context).primaryColor.withAlpha(30), Theme.of(context).cardColor),
+        endColor: isDark ? Theme.of(context).primaryColor.withValues(alpha: 0.10) : Color.alphaBlend(Theme.of(context).primaryColor.withAlpha(30), Theme.of(context).cardColor).withValues(alpha: 0.9),
         title: title,
         subTitle: 'dont_miss_out_order_favorites'.tr,
         onTap: () {

@@ -31,7 +31,8 @@ class TodaysDealsSectionWidget extends StatelessWidget {
       }
 
       final bool isDark = Theme.of(context).brightness == Brightness.dark;
-      final Color tint = isDark ? const Color(0xFFFFC107) : const Color(0xFFFFFBEB);
+      final Color primary = Theme.of(context).primaryColor;
+      final Color tint = isDark ? primary : Color.alphaBlend(primary.withAlpha(30), Theme.of(context).cardColor);
       final List<Color> dealsGradient = isDark
           ? [
               tint.withValues(alpha: 0.18),

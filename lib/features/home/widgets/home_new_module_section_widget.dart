@@ -217,7 +217,7 @@ class _HomeNewModuleSectionWidgetState extends State<HomeNewModuleSectionWidget>
   }
 
   static const List<Color> _fixedBigCardColors = [
-    Color(0xFFFFF1C2),
+    Color(0xFFFFE8E1),
     Color(0xFFCFF7D3),
     Color(0xFFDBE9FF),
   ];
@@ -225,7 +225,7 @@ class _HomeNewModuleSectionWidgetState extends State<HomeNewModuleSectionWidget>
   static const Color _greyCardColor = Color(0xFFF2F2F2);
 
   static const Map<String, _ModuleStyle> _knownStyles = {
-    AppConstants.food: _ModuleStyle(bgColor: Color(0xFFFFE7B3), emojiFallback: '🍔'),
+    AppConstants.food: _ModuleStyle(bgColor: Color(0xFFFFE8E1), emojiFallback: '🍔'),
     AppConstants.grocery: _ModuleStyle(bgColor: Color(0xFFB3DDB4), emojiFallback: '🛒'),
     AppConstants.pharmacy: _ModuleStyle(bgColor: Color(0xFFD6E4FF), emojiFallback: '💊'),
     AppConstants.ecommerce: _ModuleStyle(bgColor: Color(0xFFF2F2F2), emojiFallback: '🛍️'),

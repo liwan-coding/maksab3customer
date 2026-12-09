@@ -362,9 +362,21 @@ class _MainScreenState extends State<MainScreen> with AutomaticKeepAliveClientMi
           final String moduleType = singleModule.moduleType?.toString() ?? '';
           selectedModule = ModuleModel(label: _moduleLabel(singleModule.moduleName, moduleType), moduleType: moduleType);
         }
-        if (splashController.selectedModuleIndex != 1) {
+        // The tab index can already be 1 from a tap that happened before the module
+        // list arrived. That paints the module screen without ever calling setModule,
+        // so every home fetch crashes on a null module and the page stays empty.
+        if (splashController.module?.id != splashController.moduleList![0].id) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (mounted) splashController.selectModuleByTabIndex(1);
+          });
+        }
+      } else {
+        final int selectedIndex = splashController.selectedModuleIndex;
+        final modules = splashController.moduleList;
+        if (selectedIndex > 0 && modules != null && selectedIndex - 1 < modules.length
+            && splashController.module?.id != modules[selectedIndex - 1].id) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) splashController.selectModuleByTabIndex(selectedIndex);
           });
         }
       }

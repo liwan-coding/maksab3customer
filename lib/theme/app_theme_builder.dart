@@ -21,7 +21,7 @@ ThemeData buildAppTheme({
   final ColorScheme colorScheme = base.copyWith(
     primary: primary,
     onPrimary: palette.onPrimary,
-    secondary: primary,
+    secondary: palette.secondary,
     onSecondary: palette.onPrimary,
     tertiary: primary,
     surface: palette.background,

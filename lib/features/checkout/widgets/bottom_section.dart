@@ -478,7 +478,9 @@ class _PolicyAgreementBoxState extends State<_PolicyAgreementBox> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall),
       decoration: BoxDecoration(
-        color: Get.find<ThemeController>().darkTheme ? Theme.of(context).cardColor : const Color(0xFFFFFBEB),
+        color: Get.find<ThemeController>().darkTheme
+            ? Theme.of(context).cardColor
+            : Color.alphaBlend(Theme.of(context).primaryColor.withAlpha(30), Theme.of(context).cardColor),
         borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
       ),
       child: Text.rich(

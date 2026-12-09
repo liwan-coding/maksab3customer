@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'dart:ui' as ui;
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:sixam_mart/util/app_constants.dart';
 
 class MarkerHelper{
 
@@ -53,8 +54,8 @@ class MarkerHelper{
       ).timeout(const Duration(seconds: 8));
       final ui.Image iconImage = (await iconCodec.getNextFrame().timeout(const Duration(seconds: 8))).image;
 
-      final ui.ParagraphBuilder pb = ui.ParagraphBuilder(ui.ParagraphStyle(fontSize: 11, fontWeight: FontWeight.w700))
-        ..pushStyle(ui.TextStyle(color: const Color(0xFFFFFFFF), fontSize: 11, fontWeight: FontWeight.w700))
+      final ui.ParagraphBuilder pb = ui.ParagraphBuilder(ui.ParagraphStyle(fontFamily: AppConstants.fontFamily, fontSize: 11, fontWeight: FontWeight.w700))
+        ..pushStyle(ui.TextStyle(fontFamily: AppConstants.fontFamily, color: const Color(0xFFFFFFFF), fontSize: 11, fontWeight: FontWeight.w700))
         ..addText(label);
       final ui.Paragraph paragraph = pb.build()..layout(const ui.ParagraphConstraints(width: 120));
 

@@ -6,7 +6,7 @@ import 'package:sixam_mart/theme/brand/brand_config.dart';
 abstract final class ClassicBrand {
   static const String id = 'classic';
   static const String appName = '6amMart';
-  static const String fontFamily = 'DMSans';
+  static const String fontFamily = 'IBM Plex Sans Arabic';
   static const String logoAsset = 'assets/image/logo.png';
 
   static const double radiusSmall = 5;

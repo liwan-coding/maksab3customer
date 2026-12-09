@@ -12,7 +12,7 @@ double _contrast(Color a, Color b) {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-ThemeData _build(BrandPalette p, Brightness b) => buildAppTheme(fontFamily: 'DMSans', palette: p, brightness: b);
+ThemeData _build(BrandPalette p, Brightness b) => buildAppTheme(fontFamily: 'IBM Plex Sans Arabic', palette: p, brightness: b);
 
 void main() {
   group('the classic brand reproduces the theme the app shipped with', () {
@@ -48,6 +48,15 @@ void main() {
     });
   });
 
+  test('Maksab uses the official brand colours and the same wash step', () {
+    expect(MaksabBrand.light.primary, const Color(0xFFFF3D00));
+    expect(MaksabBrand.light.secondary, const Color(0xFF00979B));
+    expect(MaksabBrand.dark.secondary, const Color(0xFF00979B));
+    expect(MaksabBrand.light.headerTint, const Color(0xFFFFE8E1));
+    expect(MaksabBrand.dark.headerTint, const Color(0xFF261A19));
+    expect(MaksabBrand.light.onPrimary, const Color(0xFF16181D));
+  });
+
   test('Maksab sets its own header tint', () {
     expect(_build(MaksabBrand.light, Brightness.light).extension<AppColors>()!.headerTint, MaksabBrand.light.headerTint);
     expect(_build(MaksabBrand.dark, Brightness.dark).extension<AppColors>()!.headerTint, MaksabBrand.dark.headerTint);
@@ -75,7 +84,7 @@ void main() {
     }
 
     test('an explicit primary still wins over the brand', () {
-      final ThemeData t = buildAppTheme(fontFamily: 'DMSans', palette: MaksabBrand.light, brightness: Brightness.light, primaryOverride: Colors.purple);
+      final ThemeData t = buildAppTheme(fontFamily: 'IBM Plex Sans Arabic', palette: MaksabBrand.light, brightness: Brightness.light, primaryOverride: Colors.purple);
       expect(t.primaryColor, Colors.purple);
       expect(t.colorScheme.primary, Colors.purple);
     });

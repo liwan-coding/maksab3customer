@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:sixam_mart/theme/app_colors.dart';
+import 'package:sixam_mart/theme/brand/active_brand.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/styles.dart';
 
@@ -16,7 +18,10 @@ void showCustomSnackBar(String? message, {bool isError = true, bool getXSnackBar
   if (message == _pendingMessage) return;
   _pendingMessage = message;
 
-  final Color background = isError ? const Color(0xFFD32F2F) : const Color(0xFF039D55);
+  final BuildContext? context = Get.context;
+  final Color background = isError
+      ? (context == null ? ActiveBrand.light.error : Theme.of(context).colorScheme.error)
+      : (context == null ? ActiveBrand.light.success : (Theme.of(context).extension<AppColors>()?.success ?? ActiveBrand.light.success));
 
   Get.showSnackbar(GetSnackBar(
     snackbarStatus: (SnackbarStatus? status) {

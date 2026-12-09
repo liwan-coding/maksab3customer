@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:sixam_mart/helper/responsive_helper.dart';
 import 'package:sixam_mart/helper/route_helper.dart';
+import 'package:sixam_mart/theme/brand/active_brand.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/styles.dart';
 
@@ -33,9 +34,13 @@ void showCartSnackBar() {
     Get.closeAllSnackbars();
   }
 
+  final BuildContext? context = Get.context;
+  final Color background = context == null ? ActiveBrand.light.primary : Theme.of(context).colorScheme.primary;
+  final Color foreground = context == null ? ActiveBrand.light.onPrimary : Theme.of(context).colorScheme.onPrimary;
+
   Get.showSnackbar(GetSnackBar(
     snackPosition: SnackPosition.BOTTOM,
-    backgroundColor: const Color(0xFF039D55),
+    backgroundColor: background,
     borderRadius: Dimensions.radiusDefault,
     margin: EdgeInsets.fromLTRB(
       Dimensions.paddingSizeDefault,
@@ -54,12 +59,12 @@ void showCartSnackBar() {
       BoxShadow(color: Colors.black.withValues(alpha: 0.18), blurRadius: 12, offset: const Offset(0, 4)),
     ],
     messageText: Row(children: <Widget>[
-      const Icon(Icons.check_circle_outline_rounded, color: Colors.white, size: 22),
+      Icon(Icons.check_circle_outline_rounded, color: foreground, size: 22),
       const SizedBox(width: Dimensions.paddingSizeSmall),
       Expanded(
         child: Text(
           'item_added_to_cart'.tr,
-          style: robotoMedium.copyWith(color: Colors.white, fontSize: Dimensions.fontSizeDefault),
+          style: robotoMedium.copyWith(color: foreground, fontSize: Dimensions.fontSizeDefault),
         ),
       ),
     ]),
@@ -68,7 +73,7 @@ void showCartSnackBar() {
         Get.closeAllSnackbars();
         Get.toNamed(RouteHelper.getCartRoute());
       },
-      child: Text('view_cart'.tr, style: robotoMedium.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
+      child: Text('view_cart'.tr, style: robotoMedium.copyWith(color: foreground, fontWeight: FontWeight.w700)),
     ),
   ));
 }

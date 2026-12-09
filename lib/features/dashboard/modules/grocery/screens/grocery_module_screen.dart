@@ -248,24 +248,25 @@ class _GroceryModuleScreenState extends State<GroceryModuleScreen> {
         sliver: GetBuilder<StoreController>(builder: (controller) {
           final stores = controller.quickDeliveryStoreList?.stores;
           final visible = controller.quickDeliveryStoreList == null || (stores != null && stores.isNotEmpty);
-          // Warm "express delivery" wash. Light mode keeps the cream tint; dark mode
-          // uses a subtle amber glow fading to transparent so it isn't a bright band.
+          // Express-delivery wash at the same strength as before, taken from the
+          // brand primary instead of the old amber.
           final bool isDark = Theme.of(context).brightness == Brightness.dark;
-          final Color tint = isDark ? const Color(0xFFFFC107) : const Color(0xFFFFF1C2);
+          final Color primary = Theme.of(context).primaryColor;
+          final Color wash = Color.alphaBlend(primary.withAlpha(30), Theme.of(context).cardColor);
           final List<Color> expressGradient = isDark
               ? [
-                  tint.withValues(alpha: 0.18),
-                  tint.withValues(alpha: 0.18),
-                  tint.withValues(alpha: 0.10),
-                  tint.withValues(alpha: 0.10),
-                  tint.withValues(alpha: 0.0),
+                  primary.withValues(alpha: 0.18),
+                  primary.withValues(alpha: 0.18),
+                  primary.withValues(alpha: 0.10),
+                  primary.withValues(alpha: 0.10),
+                  primary.withValues(alpha: 0.0),
                 ]
               : [
-                  const Color(0xFFFFF1C2),
-                  const Color(0xFFFFF1C2),
-                  const Color(0xFFFFF1C2).withValues(alpha: 0.5),
-                  const Color(0xFFFFF1C2).withValues(alpha: 0.5),
-                  const Color(0xFFFFFBEB).withValues(alpha: 0.01),
+                  wash,
+                  wash,
+                  wash.withValues(alpha: 0.5),
+                  wash.withValues(alpha: 0.5),
+                  wash.withValues(alpha: 0.01),
                 ];
           return _conditionalSection(visible: visible, slivers: [
             SliverToBoxAdapter(child: Container(

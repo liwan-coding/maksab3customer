@@ -1448,7 +1448,9 @@ class _StoreAnnouncementScroller extends StatelessWidget {
         _StoreOfferData(
           title: _discountTitle(store),
           message: _storeDiscountConditions(store.discount!),
-          imageUrl: Images.discountOfferIcon, color: const Color(0xFFFFF9EA), tint: Theme.of(context).primaryColor,
+          imageUrl: Images.discountOfferIcon,
+          color: Color.alphaBlend(Theme.of(context).colorScheme.secondary.withAlpha(30), Theme.of(context).cardColor),
+          tint: Theme.of(context).primaryColor,
         ),
       );
     }
@@ -1463,7 +1465,7 @@ class _StoreAnnouncementScroller extends StatelessWidget {
             subTitle: '(${coupon.title})',
             message: '${'min_order'.tr} ${coupon.minPurchase} ${'valid_for_all_items'.tr}',
             imageUrl: Images.couponRedIcon,
-            color: const Color(0xFFFFF1F1),
+            color: Color.alphaBlend(context.appColors.offer.withAlpha(30), Theme.of(context).cardColor),
             tint: context.appColors.offer,
             isCoupon: true,
             coupon: coupon,
@@ -1474,7 +1476,8 @@ class _StoreAnnouncementScroller extends StatelessWidget {
     if (store.announcementActive == true && (store.announcementMessage ?? '').isNotEmpty) {
       offers.add(
         _StoreOfferData(title: 'announcement'.tr, message: store.announcementMessage ?? '',
-          imageUrl: Images.announcement, color: const Color(0xFFF1FFF9)
+          imageUrl: Images.announcement,
+          color: Color.alphaBlend(Theme.of(context).primaryColor.withAlpha(30), Theme.of(context).cardColor),
         ),
       );
     }

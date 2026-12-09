@@ -279,9 +279,9 @@ class _FeaturedStoreCard extends StatelessWidget {
             Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: const BoxDecoration(
-                color: Color(0xFFFFF3E0),
-                borderRadius: BorderRadius.vertical(bottom: Radius.circular(Dimensions.radiusDefault)),
+              decoration: BoxDecoration(
+                color: Color.alphaBlend(Theme.of(context).primaryColor.withAlpha(30), Theme.of(context).cardColor),
+                borderRadius: const BorderRadius.vertical(bottom: Radius.circular(Dimensions.radiusDefault)),
               ),
               child: Text(
                 store.offer,

@@ -76,12 +76,13 @@ class _NavbarPromoBannerState extends State<NavbarPromoBanner> with SingleTicker
     final PromoBannerItem item = widget.items[_index.clamp(0, widget.items.length - 1)];
     final Animation<double> curve = CurvedAnimation(parent: _entrance, curve: Curves.easeOutBack);
 
-    // Light: warm cream. Dark: an amber-tinted elevated dark surface so the card
-    // keeps its promo warmth and stays distinct from the (cardColor) navbar pill.
+    // Light: the brand wash (primary at the same alpha as the header). Dark: a
+    // quieter tint of that primary so the card stays distinct from the navbar pill.
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final Color primary = Theme.of(context).primaryColor;
     final Color cardBg = isDark
-        ? Color.alphaBlend(const Color(0xFFFFC107).withValues(alpha: 0.14), Theme.of(context).cardColor)
-        : const Color(0xFFFFFBEB);
+        ? Color.alphaBlend(primary.withValues(alpha: 0.14), Theme.of(context).cardColor)
+        : Color.alphaBlend(primary.withAlpha(30), Theme.of(context).cardColor);
 
     return FadeTransition(
       opacity: _entrance,
