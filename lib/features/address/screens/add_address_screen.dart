@@ -327,13 +327,13 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                                                 height: 24, width: 24,
                                                 child: Image.asset(
                                                   index == 0 ? Images.homeIcon : index == 1 ? Images.workIcon : Images.otherIcon,
-                                                  color: locationController.addressTypeIndex == index ? Theme.of(context).cardColor : Theme.of(context).disabledColor,
+                                                  color: locationController.addressTypeIndex == index ? Colors.white : Theme.of(context).disabledColor,
                                                 ),
                                               ),
                                               const SizedBox(width: Dimensions.paddingSizeSmall),
 
                                               Text(index == 0 ? 'home'.tr : index == 1 ? 'office'.tr : 'others'.tr,
-                                                style: robotoRegular.copyWith(color: locationController.addressTypeIndex == index ? Theme.of(context).cardColor : Theme.of(context).disabledColor),
+                                                style: robotoRegular.copyWith(color: locationController.addressTypeIndex == index ? Colors.white : Theme.of(context).disabledColor),
                                               )
                                             ]),
                                           ),

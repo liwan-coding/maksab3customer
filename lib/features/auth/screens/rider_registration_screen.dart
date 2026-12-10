@@ -206,7 +206,7 @@ class _RiderRegistrationScreenState extends State<RiderRegistrationScreen> {
                         style: robotoMedium.copyWith(
                           fontSize: Dimensions.fontSizeDefault,
                           color: isSelected
-                              ? Theme.of(context).cardColor
+                              ? Colors.white
                               : Theme.of(context).disabledColor,
                         ),
                       ),

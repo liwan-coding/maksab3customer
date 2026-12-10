@@ -218,7 +218,7 @@ class _SubscriptionPaymentScreenState extends State<SubscriptionPaymentScreen> {
                         const SizedBox(width: Dimensions.paddingSizeLarge),
 
                         CustomButton(
-                          textColor: Theme.of(context).cardColor,
+                          textColor: Colors.white,
                           radius: Dimensions.radiusSmall,
                           width: 140,
                           buttonText: 'confirm'.tr,

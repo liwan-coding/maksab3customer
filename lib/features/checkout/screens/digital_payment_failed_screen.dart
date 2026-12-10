@@ -262,7 +262,7 @@ class PaymentIncompleteView extends StatelessWidget {
                         ),
                         child: Text('switch_to_cash_on_delivery'.tr, style: robotoBold.copyWith(
                           fontSize: Dimensions.fontSizeSmall,
-                          color: AuthHelper.isGuestLoggedIn() ? Theme.of(context).cardColor : Theme.of(context).textTheme.bodyLarge!.color,
+                          color: AuthHelper.isGuestLoggedIn() ? Colors.white : Theme.of(context).textTheme.bodyLarge!.color,
                         ),
                         ),
                       ),

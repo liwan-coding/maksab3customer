@@ -59,18 +59,18 @@ class PackageCardWidget extends StatelessWidget {
 
             Text(
               '${packages.packageName}', textAlign: TextAlign.center,
-              style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: canSelect ? Theme.of(context).cardColor : Colors.cyan.shade700),
+              style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: canSelect ? Colors.white : Colors.cyan.shade700),
             ),
             const SizedBox(height: Dimensions.paddingSizeSmall),
 
             Text(
               PriceConverter.convertPrice(packages.price),
-              style: robotoBold.copyWith(fontSize: Dimensions.fontSizeOverLarge, color: canSelect ? Theme.of(context).cardColor : Colors.cyan.shade700),
+              style: robotoBold.copyWith(fontSize: Dimensions.fontSizeOverLarge, color: canSelect ? Colors.white : Colors.cyan.shade700),
             ),
 
-            Text('${packages.validity}' 'days'.tr, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: canSelect ? Theme.of(context).cardColor : Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.7))),
+            Text('${packages.validity}' 'days'.tr, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: canSelect ? Colors.white : Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.7))),
 
-            Divider(color: canSelect ? Theme.of(context).cardColor : Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.7), indent: 70, endIndent: 70, thickness: 1),
+            Divider(color: canSelect ? Colors.white : Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.7), indent: 70, endIndent: 70, thickness: 1),
             const SizedBox(height: Dimensions.paddingSizeDefault),
 
             Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

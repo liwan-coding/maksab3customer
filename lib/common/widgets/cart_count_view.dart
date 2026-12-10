@@ -24,7 +24,13 @@ class CartCountView extends StatelessWidget {
         quantity: cartQty,
         isLoading: cartController.isLoading && cartController.directAddCartItemIndex == index,
         onBeforeAdd: onBeforeAdd,
-        addBuilder: child == null ? null : (_, _) => child!,
+        addBuilder: child == null ? null : (_, isAdding) {
+          if (!isAdding) return child!;
+          return Stack(alignment: Alignment.center, children: [
+            Opacity(opacity: 0.35, child: child!),
+            const SizedBox(width: 18, height: 18, child: CircularProgressIndicator.adaptive(strokeWidth: 2)),
+          ]);
+        },
         onAdd: () => Get.find<ItemController>().itemDirectlyAddToCart(item, context, availableStock: availableStock),
         onIncrement: cartIndex < 0 ? null : () async {
           cartController.setDirectlyAddToCartIndex(index);

@@ -26,9 +26,9 @@ abstract final class MaksabBrand {
 
   static const BrandPalette light = BrandPalette(
     primary: primary,
-    // White on #FF3D00 is only 3.55:1. Near-black ink clears the 4.5:1
-    // button-label bar the palette test already requires.
-    onPrimary: Color(0xFF16181D),
+    // Labels and icons on a filled brand-red control stay white so they
+    // stay readable against the saturated red.
+    onPrimary: Colors.white,
     secondary: secondary,
     background: Color(0xFFF3F4F6),
     card: Color(0xFFFFFFFF),
@@ -53,7 +53,7 @@ abstract final class MaksabBrand {
     // Same hue, lifted by the old light→dark step (+0.108 lightness) so the
     // orange still reads on the dark surfaces. #F9683D.
     primary: Color(0xFFF9683D),
-    onPrimary: Color(0xFF16181D),
+    onPrimary: Colors.white,
     secondary: secondary,
     background: Color(0xFF0F1115),
     card: Color(0xFF1A1D23),

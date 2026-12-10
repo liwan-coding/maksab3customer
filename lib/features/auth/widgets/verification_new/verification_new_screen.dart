@@ -205,7 +205,7 @@ class VerificationNewScreenState extends State<VerificationNewScreen> {
                         child: TextButton(
                           style: TextButton.styleFrom(
                             backgroundColor: canVerify ? Theme.of(context).primaryColor : const Color(0xFFE0E0E0),
-                            foregroundColor: canVerify ? Theme.of(context).cardColor : Theme.of(context).disabledColor,
+                            foregroundColor: canVerify ? Colors.white : Theme.of(context).disabledColor,
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.radiusDefault)),
                           ),
                           onPressed: (!canVerify || verificationController.isLoading || profileController.isLoading) ? null : () {
@@ -261,13 +261,13 @@ class VerificationNewScreenState extends State<VerificationNewScreen> {
                           child: verificationController.isLoading || profileController.isLoading ? Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                             SizedBox(
                               height: 15, width: 15,
-                              child: CircularProgressIndicator.adaptive(valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).cardColor), strokeWidth: 2),
+                              child: CircularProgressIndicator.adaptive(valueColor: const AlwaysStoppedAnimation<Color>(Colors.white), strokeWidth: 2),
                             ),
                             const SizedBox(width: Dimensions.paddingSizeSmall),
-                            Text('loading'.tr, style: robotoMedium.copyWith(color: Theme.of(context).cardColor)),
+                            Text('loading'.tr, style: robotoMedium.copyWith(color: Colors.white)),
                           ]) : Text(
                             'verify_and_continue'.tr,
-                            style: robotoBold.copyWith(color: canVerify ? Theme.of(context).cardColor : Theme.of(context).disabledColor, fontSize: Dimensions.fontSizeLarge),
+                            style: robotoBold.copyWith(color: canVerify ? Colors.white : Theme.of(context).disabledColor, fontSize: Dimensions.fontSizeLarge),
                           ),
                         ),
                       );

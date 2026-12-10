@@ -4,19 +4,14 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:scroll_to_index/scroll_to_index.dart';
-import 'package:sixam_mart/common/widgets/avg_review_widget.dart';
 import 'package:sixam_mart/common/widgets/back_to_top.dart';
-import 'package:sixam_mart/common/widgets/cart_count_view.dart';
 import 'package:sixam_mart/common/widgets/closed_ribbon_badge.dart';
-import 'package:sixam_mart/common/widgets/custom_asset_image_widget.dart';
 import 'package:sixam_mart/common/widgets/custom_button.dart';
-import 'package:sixam_mart/common/widgets/custom_favourite_widget.dart';
 import 'package:sixam_mart/common/widgets/custom_image.dart';
 import 'package:sixam_mart/common/widgets/custom_snackbar.dart';
 import 'package:sixam_mart/common/widgets/food_item_card.dart';
 import 'package:sixam_mart/common/widgets/footer_view.dart';
 import 'package:sixam_mart/common/widgets/menu_drawer.dart';
-import 'package:sixam_mart/common/widgets/not_available_widget.dart';
 import 'package:sixam_mart/common/widgets/paginated_list_view.dart';
 import 'package:sixam_mart/common/widgets/store_header_banner_widget.dart';
 import 'package:sixam_mart/common/widgets/web_item_view.dart';
@@ -41,7 +36,6 @@ import 'package:sixam_mart/features/dashboard/widgets/last_orders_section_widget
 import 'package:sixam_mart/features/favourite/controllers/favourite_controller.dart';
 import 'package:sixam_mart/features/happy_hour/controllers/happy_hour_controller.dart';
 import 'package:sixam_mart/features/happy_hour/widgets/happy_hour_milestone_banner_widget.dart';
-import 'package:sixam_mart/features/item/controllers/item_controller.dart';
 import 'package:sixam_mart/features/item/domain/models/item_model.dart';
 import 'package:sixam_mart/features/order/controllers/order_controller.dart';
 import 'package:sixam_mart/features/pro/controllers/pro_controller.dart';
@@ -60,7 +54,6 @@ import 'package:sixam_mart/features/store/widgets/store_bogo_offer_list_sheet.da
 import 'package:sixam_mart/features/store/widgets/store_description_view_widget.dart';
 import 'package:sixam_mart/features/store/widgets/store_screen_shimmer_widget.dart';
 import 'package:sixam_mart/helper/auth_helper.dart';
-import 'package:sixam_mart/helper/date_converter.dart';
 import 'package:sixam_mart/helper/image_cache_helper.dart';
 import 'package:sixam_mart/helper/module_helper.dart';
 import 'package:sixam_mart/helper/price_converter.dart';
@@ -352,14 +345,16 @@ class _StoreScreenState extends State<StoreScreen> {
     final Map<String, List<StoreCardItem>> itemMap = model.categoryWiseItems ?? {};
 
     final List<_StoreRow> rows = [];
+    int autoIndex = 2;
+    int renderedItems = 0;
     for (int ci = 0; ci < cats.length; ci++) {
       final List<StoreCardItem> items = itemMap[cats[ci].id.toString()] ?? [];
       if (items.isEmpty) continue;
-      _tabToRowIndex[ci + 2] = rows.length + 2; // header row's AutoScroll index
-      rows.add(_HeaderRow(catIndex: ci, name: cats[ci].name ?? ''));
-      for (int ii = 0; ii < items.length; ii++) {
-        rows.add(_ItemRow(item: items[ii], indexInCat: ii, isFirst: ii == 0));
-      }
+      _tabToRowIndex[ci + 2] = autoIndex;
+      rows.add(_HeaderRow(catIndex: ci, name: cats[ci].name ?? '', autoIndex: autoIndex));
+      autoIndex++;
+      rows.add(_ItemsGridRow(items: items));
+      renderedItems += items.length;
     }
 
     assert(() {
@@ -370,7 +365,6 @@ class _StoreScreenState extends State<StoreScreen> {
         debugPrint('StoreScreen: $lost item(s) under category id(s) ${orphaned.join(', ')} have no matching '
             'entry in `categories` and will NOT render.');
       }
-      final int renderedItems = rows.whereType<_ItemRow>().length;
       if (model.totalSize != null && renderedItems < model.totalSize!) {
         debugPrint('StoreScreen: rendering $renderedItems of ${model.totalSize} items '
             '(server sent limit=${model.limit}, offset=${model.offset}) — response is truncated server-side.');
@@ -426,56 +420,69 @@ class _StoreScreenState extends State<StoreScreen> {
             child: KeyedSubtree(key: _bundleSectionKey, child: BundleItemsTabSection(storeId: store.id!)),
           ),
         ),
-      SliverList.builder(
-        itemCount: rows.length + 1,
-        itemBuilder: (context, i) {
-          if (i == rows.length) {
-            return Container(color: Theme.of(context).cardColor, height: _cartBarHeight);
+      SliverLayoutBuilder(
+        builder: (BuildContext context, SliverConstraints constraints) {
+          final double width = constraints.crossAxisExtent;
+          final int columns = _menuColumnCount(width);
+          final double cardWidth = _menuFoodWidth(width, columns);
+          final double extent = _menuFoodExtent(context, cardWidth);
+          final Color sheet = Theme.of(context).cardColor;
+          final List<Widget> slivers = <Widget>[];
+          for (final _StoreRow row in rows) {
+            if (row is _HeaderRow) {
+              slivers.add(SliverToBoxAdapter(
+                child: AutoScrollTag(
+                  key: ValueKey<String>('cat_${row.catIndex}'),
+                  controller: scrollController,
+                  index: row.autoIndex,
+                  child: Container(
+                    key: _getSectionKey(row.catIndex),
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: sheet,
+                      border: Border(top: BorderSide(width: 8, color: Theme.of(context).colorScheme.surface)),
+                    ),
+                    padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault, 20, Dimensions.paddingSizeDefault, 12),
+                    child: Text(
+                      row.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: robotoBold.copyWith(fontSize: Dimensions.fontSizeExtraLarge, letterSpacing: -0.2),
+                    ),
+                  ),
+                ),
+              ));
+            } else if (row is _ItemsGridRow) {
+              slivers.add(DecoratedSliver(
+                decoration: BoxDecoration(color: sheet),
+                sliver: SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(_menuGridHorizontal, 0, _menuGridHorizontal, 8),
+                  sliver: SliverGrid(
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: columns,
+                      mainAxisSpacing: _menuMainSpacing,
+                      crossAxisSpacing: _menuCrossSpacing,
+                      mainAxisExtent: extent,
+                    ),
+                    delegate: SliverChildBuilderDelegate(
+                      (BuildContext context, int index) => FoodItemCard(
+                        data: _storeMenuItem(row.items[index], store),
+                        width: cardWidth,
+                        index: index,
+                        inStore: true,
+                      ),
+                      childCount: row.items.length,
+                    ),
+                  ),
+                ),
+              ));
+            }
           }
-          return _buildStoreRow(context, rows[i], store, i + 2);
+          slivers.add(SliverToBoxAdapter(child: ColoredBox(color: sheet, child: SizedBox(height: _cartBarHeight + 12))));
+          return MultiSliver(children: slivers);
         },
       ),
     ]);
-  }
-
-  Widget _buildStoreRow(BuildContext context, _StoreRow row, Store store, int autoIndex) {
-    if (row is _HeaderRow) {
-      return AutoScrollTag(
-        key: ValueKey('row_$autoIndex'),
-        controller: scrollController,
-        index: autoIndex,
-        child: Container(
-          key: _getSectionKey(row.catIndex),
-          margin: const EdgeInsets.only(top: 4),
-          // The 8px band separates categories; the top padding drops by the
-          // same 8 so the heading keeps its previous height.
-          decoration: BoxDecoration(
-            color: Theme.of(context).cardColor,
-            border: Border(top: BorderSide(width: 8, color: Theme.of(context).colorScheme.surface)),
-          ),
-          padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault, 20, Dimensions.paddingSizeDefault, 6),
-          child: Text(row.name, maxLines: 1, overflow: TextOverflow.ellipsis,
-            style: robotoBold.copyWith(fontSize: Dimensions.fontSizeExtraLarge, letterSpacing: -0.2),
-          ),
-        ),
-      );
-    }
-    final _ItemRow itemRow = row as _ItemRow;
-    return AutoScrollTag(
-      key: ValueKey('row_$autoIndex'),
-      controller: scrollController,
-      index: autoIndex,
-      child: Container(
-        color: Theme.of(context).cardColor,
-        child: Column(children: [
-          if (!itemRow.isFirst) Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-            child: Divider(height: 1, color: Theme.of(context).dividerColor.withValues(alpha: 0.5)),
-          ),
-          _StoreCompactItemCard(data: itemRow.item, store: store, index: itemRow.indexInCat),
-        ]),
-      ),
-    );
   }
 
   void _scrollToTop() {
@@ -618,7 +625,7 @@ class _StoreScreenState extends State<StoreScreen> {
   @override
   Widget build(BuildContext context) {
     _appBarBottom = 70 + MediaQuery.of(context).padding.top;
-    _pinnedTopInset = _appBarBottom + 40;
+    _pinnedTopInset = _appBarBottom + _categoryBarHeight;
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) async {
@@ -1028,7 +1035,7 @@ class _StoreScreenState extends State<StoreScreen> {
                       ResponsiveHelper.isDesktop(context) ? const SliverToBoxAdapter(child: SizedBox())
                         : ((storeController.categoryList?.isNotEmpty ?? false) || _hasBundlesFor(store?.id))
                         ? SliverPersistentHeader(pinned: true,
-                            delegate: SliverDelegate(height: 40,
+                            delegate: SliverDelegate(height: _categoryBarHeight,
                               child: _StoreCategoryTabs(key: _categoryTabsKey, storeController: storeController,
                                 activeIndexNotifier: _categoryScrollIndex, onTabTap: _handleTabTap,
                                 hasBundles: _hasBundlesFor(store?.id),
@@ -1807,6 +1814,8 @@ class _CouponCodeBox extends StatelessWidget {
   }
 }
 
+const double _categoryBarHeight = 56;
+
 class _StoreCategoryTabs extends StatefulWidget {
   final StoreController storeController;
   final ValueNotifier<int> activeIndexNotifier;
@@ -1892,45 +1901,60 @@ class _StoreCategoryTabsState extends State<_StoreCategoryTabs> {
     ];
     final int tabCount = visibleTabs.length;
 
+    final Color ink = Theme.of(context).textTheme.bodyLarge!.color!;
+    final Color accent = Theme.of(context).colorScheme.primary;
+    final Color card = Theme.of(context).cardColor;
+    final Color selectedFill = Color.alphaBlend(accent.withValues(alpha: 0.12), card);
+
     return ValueListenableBuilder<int>(
       valueListenable: widget.activeIndexNotifier,
       builder: (context, activeIndex, _) => Center(
         child: Container(
           key: _containerKey,
           width: Dimensions.webMaxWidth,
-          height: 44,
+          height: _categoryBarHeight,
           decoration: BoxDecoration(
             color: Theme.of(context).cardColor,
+            border: Border(bottom: BorderSide(color: Theme.of(context).dividerColor)),
             boxShadow: [BoxShadow(color: Theme.of(context).shadowColor, blurRadius: 8, offset: const Offset(0, 2))],
           ),
-          child: tabCount == 0 ? const SizedBox() : ListView.builder(
+          child: tabCount == 0 ? const SizedBox() : ListView.separated(
             controller: _tabScrollController,
             scrollDirection: Axis.horizontal,
             itemCount: tabCount,
-            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault - 3),
+            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: 8),
+            separatorBuilder: (BuildContext context, int index) => const SizedBox(width: 8),
             itemBuilder: (context, i) {
               final int index = visibleTabs[i];
               final bool selected = index == activeIndex;
               final String label = index == 0 ? 'most_popular'.tr : index == 1 ? 'bundle_offer'.tr : (cats[index - 2].name ?? '');
-              final Color ink = Theme.of(context).textTheme.bodyLarge!.color!;
-              return InkWell(
-                key: _getTabKey(index),
-                onTap: () => widget.onTabTap(index),
-                borderRadius: BorderRadius.circular(100),
-                child: Container(height: 52,
-                  alignment: Alignment.center,
-                  padding: const EdgeInsets.symmetric(horizontal: 3),
+              return Semantics(
+                button: true,
+                selected: selected,
+                child: InkWell(
+                  key: _getTabKey(index),
+                  onTap: () => widget.onTabTap(index),
+                  borderRadius: BorderRadius.circular(100),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
-                    padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault - 3, vertical: 6),
+                    height: 40,
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
                     decoration: BoxDecoration(
-                      color: selected ? ink : Colors.transparent,
+                      color: selected ? selectedFill : card,
                       borderRadius: BorderRadius.circular(100),
-                      border: Border.all(color: selected ? ink : context.appColors.border),
+                      border: Border.all(
+                        color: selected ? accent : Theme.of(context).dividerColor,
+                        width: selected ? 1.5 : 1,
+                      ),
                     ),
-                    child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
-                      style: robotoBold.copyWith(fontSize: Dimensions.fontSizeSmall,
-                        color: selected ? Theme.of(context).cardColor : ink,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 200),
+                      child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: robotoBold.copyWith(
+                          fontSize: Dimensions.fontSizeDefault,
+                          color: selected ? accent : ink,
+                        ),
                       ),
                     ),
                   ),
@@ -1991,123 +2015,48 @@ sealed class _StoreRow {
   const _StoreRow();
 }
 
+const double _menuGridHorizontal = 15;
+const double _menuCrossSpacing = 10;
+const double _menuMainSpacing = 18;
+
+int _menuColumnCount(double width) {
+  if (width >= 1000) return 4;
+  if (width >= 680) return 3;
+  return 2;
+}
+
+double _menuFoodWidth(double viewport, int columns) {
+  return (viewport - _menuGridHorizontal * 2 - _menuCrossSpacing * (columns - 1)) / columns;
+}
+
+/// [FoodItemCard] is 310 tall at width 158 in the most-popular rail.
+double _menuFoodExtent(BuildContext context, double cardWidth) {
+  final double scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.35);
+  return cardWidth + 152 * scale;
+}
+
+Item _storeMenuItem(StoreCardItem data, Store store) {
+  final Item item = data.toItem();
+  item.avgRating ??= 0;
+  item.storeName ??= store.name;
+  item.storeLogoFullUrl ??= store.logoFullUrl;
+  item.verifiedSeller ??= store.verifiedSeller;
+  if (store.delivery == true && store.freeDelivery == true) {
+    item.freeDelivery = true;
+  }
+  return item;
+}
+
 class _HeaderRow extends _StoreRow {
   final int catIndex;
   final String name;
-  const _HeaderRow({required this.catIndex, required this.name});
+  final int autoIndex;
+  const _HeaderRow({required this.catIndex, required this.name, required this.autoIndex});
 }
 
-class _ItemRow extends _StoreRow {
-  final StoreCardItem item;
-  final int indexInCat;
-  final bool isFirst;
-  const _ItemRow({required this.item, required this.indexInCat, required this.isFirst});
-}
-
-class _StoreCompactItemCard extends StatelessWidget {
-  final StoreCardItem data;
-  final Store store;
-  final int index;
-
-  const _StoreCompactItemCard({required this.data, required this.store, required this.index});
-
-  @override
-  Widget build(BuildContext context) {
-    final Item item = data.toItem();
-    final double discount = item.discount ?? 0;
-    final bool hasDiscount = discount > 0;
-    final bool hasFreeDelivery = store.delivery == true && store.freeDelivery == true;
-    final bool isAvailable = DateConverter.isAvailable(item.availableTimeStarts, item.availableTimeEnds);
-
-    return InkWell(
-      onTap: () => Get.find<ItemController>().navigateToItemPage(item, context, inStore: true, isCampaign: false, ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeDefault),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.only(right: Dimensions.paddingSizeDefault),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(
-                  item.name ?? '', maxLines: 2, overflow: TextOverflow.ellipsis,
-                  style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault),
-                ),
-                const SizedBox(height: 7),
-                AvgReviewWidget(avgRating: item.avgRating ?? 0, ratingCount: item.ratingCount ?? 0),
-                if (AvgReviewWidget.showRating(item.avgRating ?? 0)) const SizedBox(height: 9),
-                Row(children: [
-                  Text(
-                    PriceConverter.convertPrice(item.price, discount: item.discount, discountType: item.discountType),
-                    textDirection: TextDirection.ltr,
-                    style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault),
-                  ),
-                  if (hasDiscount) ...[
-                    const SizedBox(width: 6),
-                    Flexible(child: Text(
-                      PriceConverter.convertPrice(item.price),
-                      textDirection: TextDirection.ltr,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).disabledColor, decoration: TextDecoration.lineThrough),
-                    )),
-                  ],
-                ]),
-                const SizedBox(height: 12),
-                Wrap(spacing: 7, runSpacing: 7, children: [
-                  if (hasDiscount)_SmallDealBadge(text: _discountBadgeText(item), textDirection: TextDirection.ltr),
-                  if (hasFreeDelivery) _SmallDealBadge(text: 'free'.tr, icon: Icons.pedal_bike_outlined, soft: true),
-                ]),
-              ]),
-            ),
-          ),
-          SizedBox(width: 132, height: 132,
-            child: ClipRRect(borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
-              child: Stack(children: [
-                Positioned.fill(
-                  child: CustomImage(image: item.imageFullUrl ?? '', fit: BoxFit.cover, placeholder: Images.placeholder,
-                    cacheWidth: ImageCacheHelper.pixels(context, 132),
-                  ),
-                ),
-                Positioned(top: 8, left: 8,
-                  child: Row(children: [
-                    if (item.isStoreHalalActive == true && item.isHalalItem == true)
-                      const _ImageRoundBadge(assetPath: Images.halalTag),
-
-                    if (item.isStoreHalalActive == true && item.isHalalItem == true && item.veg == 1) const SizedBox(width: 5),
-                    if (item.veg == 1)const _ImageRoundBadge(assetPath: Images.vegTag),
-                  ]),
-                ),
-                Positioned(top: 8, right: 8,
-                  child: GetBuilder<FavouriteController>(
-                    builder: (favouriteController) {
-                      final bool isWished = favouriteController.wishItemIdList.contains(item.id);
-                      return _CardCircleButton(
-                        size: 28,
-                        child: CustomFavouriteWidget(item: item, isWished: isWished, size: 21),
-                      );
-                    },
-                  ),
-                ),
-                // Centred so the ADD pill and, once in the cart, the shared
-                // − n + stepper (100 wide) both sit in the middle of the photo.
-                if(isAvailable) Positioned(left: 0, right: 0, bottom: 8,
-                  child: Center(child: CartCountView(item: item, index: index, child: const _AddPillButton())),
-                ),
-
-                if (!isAvailable) const NotAvailableWidget(isStore: false, radius: Dimensions.radiusLarge),
-              ]),
-            ),
-          ),
-        ]),
-      ),
-    );
-  }
-
-  String _discountBadgeText(Item item) {
-    final double discount = item.discount ?? 0;
-    if (item.discountType == 'percent') {return '-${discount.toStringAsFixed(discount % 1 == 0 ? 0 : 1)}%';}
-    return '-${PriceConverter.convertPrice(discount)}';
-  }
+class _ItemsGridRow extends _StoreRow {
+  final List<StoreCardItem> items;
+  const _ItemsGridRow({required this.items});
 }
 
 class _StoreItemsLoadingList extends StatelessWidget {
@@ -2115,43 +2064,55 @@ class _StoreItemsLoadingList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(color: Theme.of(context).cardColor,
-      child: Column(children: List.generate(4, (index) {
-          return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeDefault),
-            child: Row(children: [
-              const Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  _LoadingBar(width: double.infinity),
-                  SizedBox(height: 10),
-                  _LoadingBar(width: 150),
-                  SizedBox(height: 10),
-                  _LoadingBar(width: 92),
-                ]),
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final double width = constraints.maxWidth;
+        final int columns = _menuColumnCount(width);
+        final double cardWidth = _menuFoodWidth(width, columns);
+        final double extent = _menuFoodExtent(context, cardWidth);
+        return ColoredBox(
+          color: Theme.of(context).cardColor,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(_menuGridHorizontal, 16, _menuGridHorizontal, 8),
+            child: GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: columns * 2,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: columns,
+                mainAxisSpacing: _menuMainSpacing,
+                crossAxisSpacing: _menuCrossSpacing,
+                mainAxisExtent: extent,
               ),
-              const SizedBox(width: Dimensions.paddingSizeDefault),
-              Container(height: 112, width: 112,
-                decoration: BoxDecoration(color: const Color(0xFFE9E9E9), borderRadius: BorderRadius.circular(12)),
-              ),
-            ]),
-          );
-        }),
-      ),
+              itemBuilder: (BuildContext context, int index) => const _MenuFoodSkeleton(),
+            ),
+          ),
+        );
+      },
     );
   }
 }
 
-class _LoadingBar extends StatelessWidget {
-  final double width;
-
-  const _LoadingBar({required this.width});
+class _MenuFoodSkeleton extends StatelessWidget {
+  const _MenuFoodSkeleton();
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 12, width: width,
-      decoration: BoxDecoration(color: const Color(0xFFE9E9E9), borderRadius: BorderRadius.circular(99)),
-    );
+    final Color bone = Theme.of(context).brightness == Brightness.dark
+        ? Colors.white.withValues(alpha: 0.12)
+        : const Color(0xFFE9E9E9);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      AspectRatio(
+        aspectRatio: 1,
+        child: Container(decoration: BoxDecoration(color: bone, borderRadius: BorderRadius.circular(Dimensions.radiusLarge))),
+      ),
+      const SizedBox(height: Dimensions.paddingSizeDefault),
+      Container(height: 12, width: double.infinity, margin: const EdgeInsetsDirectional.only(end: 28), decoration: BoxDecoration(color: bone, borderRadius: BorderRadius.circular(99))),
+      const SizedBox(height: 8),
+      Container(height: 12, width: double.infinity, margin: const EdgeInsetsDirectional.only(end: 48), decoration: BoxDecoration(color: bone, borderRadius: BorderRadius.circular(99))),
+      const SizedBox(height: 8),
+      Container(height: 14, width: 64, decoration: BoxDecoration(color: bone, borderRadius: BorderRadius.circular(99))),
+    ]);
   }
 }
 
@@ -2274,105 +2235,6 @@ class _VerifiedChip extends StatelessWidget {
           style: robotoBold.copyWith(fontSize: Dimensions.fontSizeSmall, color: Colors.white),
         ),
       ]),
-    );
-  }
-}
-
-class _CardCircleButton extends StatelessWidget {
-  final Widget child;
-  final double size;
-
-  const _CardCircleButton({required this.child, required this.size});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size, height: size,
-      alignment: Alignment.center,
-      padding: const EdgeInsets.only(top: 3),
-      decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle,
-        boxShadow: [BoxShadow(color: Color(0x1A000000), blurRadius: 6, offset: Offset(0, 2))],
-      ),
-      child: child,
-    );
-  }
-}
-
-/// The "ADD +" face handed to [CartCountView]; tapping is handled there.
-class _AddPillButton extends StatelessWidget {
-  const _AddPillButton();
-
-  @override
-  Widget build(BuildContext context) {
-    final Color primary = Theme.of(context).primaryColor;
-    return Container(
-      height: 32,
-      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(Dimensions.radiusMedium),
-        border: Border.all(color: context.appColors.border),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.12), blurRadius: 8, offset: const Offset(0, 3))],
-      ),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Text('add'.tr.toUpperCase(), style: robotoBlack.copyWith(fontSize: Dimensions.fontSizeSmall, color: primary, letterSpacing: 0.6)),
-        const SizedBox(width: 3),
-        Icon(Icons.add_rounded, size: 16, color: primary),
-      ]),
-    );
-  }
-}
-
-class _SmallDealBadge extends StatelessWidget {
-  final String text;
-  final IconData? icon;
-  final bool soft;
-  final TextDirection? textDirection;
-
-  const _SmallDealBadge({required this.text, this.icon, this.soft = false, this.textDirection});
-
-  @override
-  Widget build(BuildContext context) {
-    final Color offer = context.appColors.offer;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: soft ? Color.alphaBlend(offer.withValues(alpha: 0.12), Theme.of(context).cardColor) : offer,
-        borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[
-            Icon(icon, size: 13, color: offer),
-            const SizedBox(width: 3),
-          ],
-          Text(
-            text,
-            textDirection: textDirection,
-            style: robotoBold.copyWith(
-              fontSize: Dimensions.fontSizeExtraSmall,
-              color: soft ? offer : Colors.white,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ImageRoundBadge extends StatelessWidget {
-  final String assetPath;
-
-  const _ImageRoundBadge({required this.assetPath});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 26, width: 26,
-      padding: const EdgeInsets.all(3),
-      decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-      child: CustomAssetImageWidget(assetPath),
     );
   }
 }

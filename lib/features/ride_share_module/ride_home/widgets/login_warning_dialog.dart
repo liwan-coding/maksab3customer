@@ -70,7 +70,7 @@ class LoginWarningDialog extends StatelessWidget {
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.radiusDefault)),
                           ),
                           child: Text('login'.tr, textAlign: TextAlign.center,
-                            style: robotoBold.copyWith(color: Theme.of(context).cardColor),
+                            style: robotoBold.copyWith(color: Colors.white),
                           ),
                         ),
                       ),

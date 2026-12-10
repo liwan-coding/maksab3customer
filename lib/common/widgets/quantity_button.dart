@@ -24,7 +24,7 @@ class QuantityButton extends StatelessWidget {
     final Color iconColor = flat
         ? Theme.of(context).textTheme.bodyLarge!.color!
         : showRemoveIcon ? Theme.of(context).colorScheme.error
-            : isIncrement ? Theme.of(context).cardColor : Theme.of(context).disabledColor;
+            : isIncrement ? Colors.white : Theme.of(context).disabledColor;
 
     return InkWell(
       onTap: onTap == null ? null : () {

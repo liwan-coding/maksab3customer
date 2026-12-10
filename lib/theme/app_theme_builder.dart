@@ -28,6 +28,7 @@ ThemeData buildAppTheme({
     onSurface: palette.textPrimary,
     surfaceBright: palette.surfaceMuted,
     error: palette.error,
+    onError: Colors.white,
     outline: palette.border,
     outlineVariant: palette.divider,
   );

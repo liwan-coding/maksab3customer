@@ -68,7 +68,7 @@ class AddressConfirmDialogue extends StatelessWidget {
                     ),
                     child: Text(
                       'delete'.tr, textAlign: TextAlign.center,
-                      style: robotoBold.copyWith(color: Theme.of(context).cardColor),
+                      style: robotoBold.copyWith(color: Colors.white),
                     ),
                   )),
                   SizedBox(width: isDesktop ? Dimensions.paddingSizeExtraLarge : Dimensions.paddingSizeLarge),

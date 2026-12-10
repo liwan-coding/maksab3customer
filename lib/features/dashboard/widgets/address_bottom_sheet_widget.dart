@@ -133,10 +133,10 @@ class AddressBottomSheetWidget extends StatelessWidget {
                         ? Theme.of(context).primaryColor : Colors.transparent,
                       ),
                       icon:  Icon( Icons.my_location, color: addressController.addressList != null && addressController.addressList!.isEmpty
-                          ? Theme.of(context).cardColor : Theme.of(context).primaryColor),
+                          ? Colors.white : Theme.of(context).primaryColor),
                       label: Text('use_current_location'.tr, style: fromDialog ? robotoRegular.copyWith(fontSize: Dimensions.fontSizeExtraSmall, color: addressController.addressList != null && addressController.addressList!.isEmpty
-                          ? Theme.of(context).cardColor : Theme.of(context).primaryColor) : robotoMedium.copyWith(color: addressController.addressList != null && addressController.addressList!.isEmpty
-                          ? Theme.of(context).cardColor : Theme.of(context).primaryColor)),
+                          ? Colors.white : Theme.of(context).primaryColor) : robotoMedium.copyWith(color: addressController.addressList != null && addressController.addressList!.isEmpty
+                          ? Colors.white : Theme.of(context).primaryColor)),
                     ),
                   ),
                   const SizedBox(height: Dimensions.paddingSizeSmall),

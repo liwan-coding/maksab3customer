@@ -18,10 +18,10 @@ class PackageWidget extends StatelessWidget {
       Padding(
         padding: const EdgeInsets.only(left: 20),
         child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
-          Icon(Icons.check_circle, size: 18, color: isSelect ? Theme.of(context).cardColor : Colors.green),
+          Icon(Icons.check_circle, size: 18, color: isSelect ? Colors.white : Colors.green),
           const SizedBox(width: Dimensions.paddingSizeSmall),
 
-          Text(title.tr, style: robotoRegular.copyWith(fontSize: isDesktop ? Dimensions.fontSizeExtraSmall : Dimensions.fontSizeSmall, color: isSelect ? Theme.of(context).cardColor
+          Text(title.tr, style: robotoRegular.copyWith(fontSize: isDesktop ? Dimensions.fontSizeExtraSmall : Dimensions.fontSizeSmall, color: isSelect ? Colors.white
           : Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.7))),
 
         ]),

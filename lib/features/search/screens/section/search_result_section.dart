@@ -652,7 +652,7 @@ class _FilterChip extends StatelessWidget {
           style: robotoSemiBold.copyWith(
             fontSize: Dimensions.fontSizeSmall,
             color: isSelected
-                ? Theme.of(context).cardColor
+                ? Colors.white
                 : Theme.of(context).textTheme.bodyLarge?.color,
           ),
         ),

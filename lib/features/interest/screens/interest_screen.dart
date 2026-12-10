@@ -82,7 +82,7 @@ class _InterestScreenState extends State<InterestScreen> {
                               categoryController.categoryList![index].name!,
                               style: robotoMedium.copyWith(
                                 fontSize: Dimensions.fontSizeSmall,
-                                color: categoryController.interestSelectedList![index] ? Theme.of(context).cardColor
+                                color: categoryController.interestSelectedList![index] ? Colors.white
                                     : Theme.of(context).textTheme.bodyLarge!.color,
                               ),
                               maxLines: 2, overflow: TextOverflow.ellipsis,

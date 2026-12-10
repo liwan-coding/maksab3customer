@@ -270,7 +270,7 @@ class StoreCardWithDistance extends StatelessWidget {
                               },
                               buttonText: 'visit'.tr,
                               color: Theme.of(context).primaryColor,
-                              textColor: Theme.of(context).cardColor,
+                              textColor: Colors.white,
                               fontSize: Dimensions.fontSizeSmall,
                             ),
                           ]),

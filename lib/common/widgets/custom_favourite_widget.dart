@@ -15,7 +15,11 @@ class CustomFavouriteWidget extends StatefulWidget {
   final bool isWished;
   final double? size;
   final int? storeId;
-  const CustomFavouriteWidget({super.key, this.store, this.item, this.isStore = false, required this.isWished, this.size = 25, this.storeId});
+  /// Idle heart colour. Defaults to the theme error colour.
+  final Color? color;
+  /// Filled-heart colour. Falls back to [color].
+  final Color? wishedColor;
+  const CustomFavouriteWidget({super.key, this.store, this.item, this.isStore = false, required this.isWished, this.size = 25, this.storeId, this.color, this.wishedColor});
 
   @override
   State<CustomFavouriteWidget> createState() => _CustomFavouriteWidgetState();
@@ -57,7 +61,13 @@ class _CustomFavouriteWidgetState extends State<CustomFavouriteWidget> with Sing
       },
       child: ScaleTransition(
         scale: Tween(begin: 0.7, end: 1.0).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut)),
-        child: Icon(widget.isWished ? CupertinoIcons.heart_solid : CupertinoIcons.heart, color: Theme.of(context).colorScheme.error, size: widget.size),
+        child: Icon(
+          widget.isWished ? CupertinoIcons.heart_solid : CupertinoIcons.heart,
+          color: widget.isWished
+              ? (widget.wishedColor ?? widget.color ?? Theme.of(context).colorScheme.error)
+              : (widget.color ?? Theme.of(context).colorScheme.error),
+          size: widget.size,
+        ),
       ),
     );
   }

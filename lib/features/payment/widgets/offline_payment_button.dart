@@ -43,7 +43,7 @@ class OfflinePaymentButton extends StatelessWidget {
                 shape: BoxShape.circle, color: isSelected ? Theme.of(context).primaryColor : Theme.of(context).cardColor,
                 border: Border.all(color: Theme.of(context).disabledColor),
               ),
-              child: Icon(Icons.check, color: Theme.of(context).cardColor, size: 16),
+              child: Icon(Icons.check, color: isSelected ? Colors.white : Theme.of(context).cardColor, size: 16),
             ),
             const SizedBox(width: Dimensions.paddingSizeDefault),
 
@@ -127,7 +127,7 @@ class OfflinePaymentButton extends StatelessWidget {
                       },
                       radius: Dimensions.radiusLarge,
                       child: Center(child: Text(offlineMethodList![index].methodName!,
-                        style: robotoMedium.copyWith(color: isSelected ? Theme.of(context).cardColor : Theme.of(context).textTheme.bodyMedium!.color!),
+                        style: robotoMedium.copyWith(color: isSelected ? Colors.white : Theme.of(context).textTheme.bodyMedium!.color!),
                         maxLines: 1, overflow: TextOverflow.ellipsis,
                       )),
                     ),

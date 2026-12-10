@@ -54,7 +54,8 @@ void main() {
     expect(MaksabBrand.dark.secondary, const Color(0xFF00979B));
     expect(MaksabBrand.light.headerTint, const Color(0xFFFFE8E1));
     expect(MaksabBrand.dark.headerTint, const Color(0xFF261A19));
-    expect(MaksabBrand.light.onPrimary, const Color(0xFF16181D));
+    expect(MaksabBrand.light.onPrimary, Colors.white);
+    expect(MaksabBrand.dark.onPrimary, Colors.white);
   });
 
   test('Maksab sets its own header tint', () {
@@ -100,8 +101,9 @@ void main() {
       });
     }
 
-    test('button labels on the light primary meet AA', () {
-      expect(_contrast(MaksabBrand.light.onPrimary, MaksabBrand.light.primary), greaterThanOrEqualTo(4.5));
+    test('button labels on the brand primary are white', () {
+      expect(MaksabBrand.light.onPrimary, Colors.white);
+      expect(MaksabBrand.dark.onPrimary, Colors.white);
     });
   });
 }

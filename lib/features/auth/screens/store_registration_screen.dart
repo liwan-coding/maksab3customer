@@ -1800,7 +1800,7 @@ class _StoreRegistrationScreenState extends State<StoreRegistrationScreen> with 
         child: Center(
           child: Text(
             title.tr,
-            style: robotoRegular.copyWith(color: isSelected ? Theme.of(context).cardColor : Theme.of(context).hintColor, fontWeight: isSelected ? FontWeight.bold : FontWeight.normal),
+            style: robotoRegular.copyWith(color: isSelected ? Colors.white : Theme.of(context).hintColor, fontWeight: isSelected ? FontWeight.bold : FontWeight.normal),
           ),
         ),
       ),

@@ -6,7 +6,7 @@ import 'package:sixam_mart/util/dimensions.dart';
 
 /// Loading placeholder for [StoreScreen] that mirrors the redesigned mobile
 /// layout: cover header → store overview card (logo + stats) → pro banner →
-/// category tabs → "Most Popular" horizontal rail → compact item rows.
+/// category tabs → "Most Popular" horizontal rail → product card grid.
 ///
 /// The desktop layout still uses the legacy web design, so it keeps delegating
 /// to [StoreDetailsScreenShimmerWidget].
@@ -98,17 +98,17 @@ class StoreScreenShimmerWidget extends StatelessWidget {
           const SizedBox(height: Dimensions.paddingSizeSmall),
 
           /// Category tabs row.
-          Container(height: 52,
+          Container(height: 56,
             color: Theme.of(context).cardColor,
             alignment: Alignment.centerLeft,
-            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: 8),
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               physics: const NeverScrollableScrollPhysics(),
               padding: EdgeInsets.zero,
               itemCount: 5,
-              separatorBuilder: (_, _) => const SizedBox(width: 24),
-              itemBuilder: (_, _) => const Center(child: _Bar(width: 70, height: 12)),
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
+              itemBuilder: (_, _) => const Center(child: _Box(height: 40, width: 88, radius: 100)),
             ),
           ),
 
@@ -137,14 +137,32 @@ class StoreScreenShimmerWidget extends StatelessWidget {
           ),
           const SizedBox(height: 6),
 
-          /// Category section: title + compact item rows.
-          Container(color: Theme.of(context).cardColor,
+          /// Category section: title + product grid.
+          Container(
+            color: Theme.of(context).cardColor,
+            padding: const EdgeInsets.fromLTRB(15, 20, 15, 8),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Padding(
-                padding: EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault, 28, Dimensions.paddingSizeDefault, 6),
-                child: _Bar(width: 160, height: 18),
+              const _Bar(width: 140, height: 18),
+              const SizedBox(height: 12),
+              LayoutBuilder(
+                builder: (BuildContext context, BoxConstraints constraints) {
+                  final int columns = constraints.maxWidth >= 1000 ? 4 : constraints.maxWidth >= 680 ? 3 : 2;
+                  const double spacing = 10;
+                  final double cardWidth = (constraints.maxWidth - spacing * (columns - 1)) / columns;
+                  return GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: columns * 2,
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: columns,
+                      mainAxisSpacing: 18,
+                      crossAxisSpacing: spacing,
+                      mainAxisExtent: cardWidth + 152,
+                    ),
+                    itemBuilder: (BuildContext context, int index) => const _MenuFoodPlaceholder(),
+                  );
+                },
               ),
-              ...List.generate(4, (_) => const _CompactItemPlaceholder()),
             ]),
           ),
         ]),
@@ -172,29 +190,23 @@ class _PopularCardPlaceholder extends StatelessWidget {
   }
 }
 
-class _CompactItemPlaceholder extends StatelessWidget {
-  const _CompactItemPlaceholder();
+class _MenuFoodPlaceholder extends StatelessWidget {
+  const _MenuFoodPlaceholder();
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeDefault),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            _Bar(width: double.infinity, height: 14),
-            SizedBox(height: 12),
-            _Bar(width: 120, height: 12),
-            SizedBox(height: 12),
-            _Bar(width: 80, height: 12),
-            SizedBox(height: 14),
-            _Bar(width: 64, height: 20),
-          ]),
-        ),
-        SizedBox(width: Dimensions.paddingSizeDefault),
-        _Box(height: 132, width: 132, radius: 12),
-      ]),
-    );
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      AspectRatio(
+        aspectRatio: 1,
+        child: Container(decoration: BoxDecoration(color: _shimmerColor(context), borderRadius: BorderRadius.circular(Dimensions.radiusLarge))),
+      ),
+      const SizedBox(height: Dimensions.paddingSizeDefault),
+      const _Bar(width: 110, height: 12),
+      const SizedBox(height: 8),
+      const _Bar(width: 78, height: 12),
+      const SizedBox(height: 8),
+      const _Bar(width: 52, height: 14),
+    ]);
   }
 }
 

@@ -94,7 +94,7 @@ class CategoryView extends StatelessWidget {
                           child: CircleAvatar(
                             radius: 35,
                             backgroundColor: Theme.of(context).primaryColor,
-                            child: Text('view_all'.tr, style: TextStyle(fontSize: Dimensions.paddingSizeDefault, color: Theme.of(context).cardColor)),
+                            child: Text('view_all'.tr, style: const TextStyle(fontSize: Dimensions.paddingSizeDefault, color: Colors.white)),
                           ),
                         ),
                       ),

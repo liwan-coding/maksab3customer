@@ -235,20 +235,20 @@ class SignUpScreenState extends State<SignUpScreen> {
         child: TextButton(
           style: TextButton.styleFrom(
             backgroundColor: authController.acceptTerms ? Theme.of(context).primaryColor : const Color(0xFFE0E0E0),
-            foregroundColor: authController.acceptTerms ? Theme.of(context).cardColor : Theme.of(context).disabledColor,
+            foregroundColor: authController.acceptTerms ? Colors.white : Theme.of(context).disabledColor,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.radiusDefault)),
           ),
           onPressed: (!authController.acceptTerms || authController.isLoading) ? null : () => _register(authController),
           child: authController.isLoading ? Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             SizedBox(
               height: 15, width: 15,
-              child: CircularProgressIndicator.adaptive(valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).cardColor), strokeWidth: 2),
+              child: CircularProgressIndicator.adaptive(valueColor: const AlwaysStoppedAnimation<Color>(Colors.white), strokeWidth: 2),
             ),
             const SizedBox(width: Dimensions.paddingSizeSmall),
-            Text('loading'.tr, style: robotoMedium.copyWith(color: Theme.of(context).cardColor)),
+            Text('loading'.tr, style: robotoMedium.copyWith(color: Colors.white)),
           ]) : Text(
             'sign_up'.tr,
-            style: robotoBold.copyWith(color: authController.acceptTerms ? Theme.of(context).cardColor : Theme.of(context).disabledColor, fontSize: Dimensions.fontSizeLarge),
+            style: robotoBold.copyWith(color: authController.acceptTerms ? Colors.white : Theme.of(context).disabledColor, fontSize: Dimensions.fontSizeLarge),
           ),
         ),
       ),

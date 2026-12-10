@@ -72,7 +72,12 @@ class FoodItemCard extends StatelessWidget {
 
     final int? decodeWidth = ImageCacheHelper.pixels(context, width);
 
-    return CustomInkWell(
+    return SizedBox(
+      width: width,
+      child: Stack(
+      clipBehavior: Clip.none,
+      children: [
+      CustomInkWell(
       onTap: () => _handleTap(context),
       radius: 22,
       child: SizedBox(
@@ -109,28 +114,7 @@ class FoodItemCard extends StatelessWidget {
                   ]),
                 ),
 
-                Positioned(
-                  right: Dimensions.paddingSizeSmall,
-                  bottom: Dimensions.paddingSizeSmall,
-                  child: CartCountView(
-                    item: data, index: index, onBeforeAdd: onBeforeTap, availableStock: availableStock,
-                    child: Container(
-                      width: 32, height: 32,
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).cardColor, borderRadius: BorderRadius.circular(8),
-                        boxShadow: [BoxShadow(color: Theme.of(context).disabledColor.withValues(alpha: 0.2), blurRadius: 6, offset: const Offset(0, 2))],
-                      ),
-                      child: const Icon(Icons.add, size: 22),
-                    ),
-                  ),
-                ),
-
                 if(!isAvailable) const NotAvailableWidget(radius: Dimensions.radiusLarge),
-
-                AddFavouriteView(
-                  top: Dimensions.paddingSizeSmall, right: Dimensions.paddingSizeSmall,
-                  item: data, storeId: null, size: 18,
-                ),
               ],
             ),
           ),
@@ -230,6 +214,34 @@ class FoodItemCard extends StatelessWidget {
 
         ],
       ),
+      ),
+      ),
+      if(isAvailable) Positioned(
+        right: Dimensions.paddingSizeSmall - 6,
+        top: width - Dimensions.paddingSizeSmall - 38,
+        child: Material(
+          type: MaterialType.transparency,
+          child: CartCountView(
+            item: data, index: index, onBeforeAdd: onBeforeTap, availableStock: availableStock,
+            child: Padding(
+              padding: const EdgeInsets.all(6),
+              child: Container(
+                width: 32, height: 32,
+                decoration: BoxDecoration(
+                  color: Theme.of(context).cardColor, borderRadius: BorderRadius.circular(8),
+                  boxShadow: [BoxShadow(color: Theme.of(context).disabledColor.withValues(alpha: 0.2), blurRadius: 6, offset: const Offset(0, 2))],
+                ),
+                child: const Icon(Icons.add, size: 22),
+              ),
+            ),
+          ),
+        ),
+      ),
+      AddFavouriteView(
+        top: Dimensions.paddingSizeSmall, right: Dimensions.paddingSizeSmall,
+        item: data, storeId: null, size: 18,
+      ),
+      ],
       ),
     );
   }
