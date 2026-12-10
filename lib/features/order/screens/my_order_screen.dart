@@ -68,7 +68,7 @@ ActionPane _deleteActionPane(BuildContext context, Future<void> Function() onDel
       SlidableAction(
         onPressed: (_) => onDelete(),
         backgroundColor: Theme.of(context).colorScheme.error.withValues(alpha: 0.2),
-        borderRadius: BorderRadius.zero,
+        borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
         foregroundColor: Theme.of(context).colorScheme.error,
         icon: CupertinoIcons.delete,
       ),
@@ -396,7 +396,7 @@ class _MyOrderScreenState extends State<MyOrderScreen> {
           SliverPersistentHeader(
             pinned: true,
             delegate: _PinnedHeaderDelegate(
-              height: 56,
+              height: _OrderTypeFilterBar.height,
               child: _OrderTypeFilterBar(
                 selected: _selectedFilter,
                 count: count,
@@ -418,8 +418,6 @@ class _MyOrderScreenState extends State<MyOrderScreen> {
                   return _OrderDateBand(label: row.label!);
                 case _RowKind.card:
                   return buildCard(row.item as T);
-                case _RowKind.divider:
-                  return const _OrderCardDivider();
               }
             },
           ),
@@ -600,7 +598,7 @@ class _DateGroup<T> {
   const _DateGroup({required this.dateLabel, required this.items});
 }
 
-enum _RowKind { band, card, divider }
+enum _RowKind { band, card }
 
 class _FlatRow<T> {
   final _RowKind kind;
@@ -609,19 +607,26 @@ class _FlatRow<T> {
 
   const _FlatRow.band(this.label) : kind = _RowKind.band, item = null;
   const _FlatRow.card(this.item) : kind = _RowKind.card, label = null;
-  const _FlatRow.divider() : kind = _RowKind.divider, label = null, item = null;
 }
 
 List<_FlatRow<T>> _flattenGroups<T>(List<_DateGroup<T>> groups) {
   final List<_FlatRow<T>> rows = <_FlatRow<T>>[];
   for(final _DateGroup<T> group in groups) {
     rows.add(_FlatRow<T>.band(group.dateLabel));
-    for(int i = 0; i < group.items.length; i++) {
-      rows.add(_FlatRow<T>.card(group.items[i]));
-      if(i < group.items.length - 1) rows.add(const _FlatRow.divider());
+    for(final T item in group.items) {
+      rows.add(_FlatRow<T>.card(item));
     }
   }
   return rows;
+}
+
+String _clockLabel(String? value) {
+  if(value == null || value.isEmpty) return '';
+  try {
+    return DateConverter.dateTimeStringToTime(value);
+  } catch(_) {
+    return '';
+  }
 }
 
 // Opaque wrapper that prevents underlying scroll content from showing through.
@@ -651,40 +656,45 @@ class _OrderModuleTabs extends StatelessWidget {
 
       final int safeSelected = selectedVisibleIndex >= visibleModules.length ? 0 : selectedVisibleIndex;
 
+      final Color primary = Theme.of(context).primaryColor;
+
       return DefaultTabController(
         key: ValueKey('order-module-tab-$safeSelected-${visibleModules.length}'),
         length: visibleModules.length,
         initialIndex: safeSelected,
-        child: Center(
-          child: SizedBox(
-            height: 34,
-            child: TabBar(
-              isScrollable: true,
-              tabAlignment: TabAlignment.start,
-              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-              labelPadding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-              indicatorSize: TabBarIndicatorSize.tab,
-              dividerColor: Colors.transparent,
-              splashFactory: NoSplash.splashFactory,
-              overlayColor: WidgetStateProperty.all(Colors.transparent),
-              indicator: BoxDecoration(
-                color: Theme.of(context).disabledColor.withAlpha(30),
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(Dimensions.radiusDefault)),
-              ),
-              labelStyle: robotoBold.copyWith(
-                fontSize: Dimensions.fontSizeDefault,
-                color: Theme.of(context).textTheme.bodyLarge!.color,
-              ),
-              unselectedLabelStyle: robotoBold.copyWith(
-                fontSize: Dimensions.fontSizeDefault,
-              ),
-              labelColor: Theme.of(context).textTheme.bodyLarge?.color,
-              unselectedLabelColor: Theme.of(context).disabledColor,
-              onTap: (index) => onModuleSelected(index, visibleModules[index]),
-              tabs: visibleModules.map((ModuleModel module) {
-                return Tab(text: _moduleLabel(module.moduleName, module.moduleType ?? ''));
-              }).toList(),
+        child: SizedBox(
+          height: 48,
+          child: TabBar(
+            isScrollable: true,
+            tabAlignment: TabAlignment.start,
+            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: 6),
+            labelPadding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall),
+            indicatorSize: TabBarIndicatorSize.tab,
+            indicatorPadding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
+            dividerColor: Colors.transparent,
+            splashFactory: NoSplash.splashFactory,
+            overlayColor: WidgetStateProperty.all(Colors.transparent),
+            indicator: BoxDecoration(
+              color: primary.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
             ),
+            labelStyle: robotoBold.copyWith(fontSize: Dimensions.fontSizeSmall),
+            unselectedLabelStyle: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall),
+            labelColor: primary,
+            unselectedLabelColor: Theme.of(context).disabledColor,
+            onTap: (index) => onModuleSelected(index, visibleModules[index]),
+            tabs: visibleModules.map((ModuleModel module) {
+              return Tab(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+                  child: Text(
+                    _moduleLabel(module.moduleName, module.moduleType ?? ''),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              );
+            }).toList(),
           ),
         ),
       );
@@ -693,11 +703,11 @@ class _OrderModuleTabs extends StatelessWidget {
 
   String _moduleLabel(String? moduleName, String moduleType) {
     if(moduleName != null && moduleName.trim().isNotEmpty) return moduleName;
-    if(moduleType == AppConstants.food) return 'Food';
-    if(moduleType == AppConstants.grocery) return 'Grocery';
-    if(moduleType == AppConstants.ecommerce) return 'Shop';
-    if(moduleType == AppConstants.pharmacy) return 'Pharmacy';
-    return moduleType.isNotEmpty ? moduleType : 'Module';
+    if(moduleType == AppConstants.food) return 'food'.tr;
+    if(moduleType == AppConstants.grocery) return 'grocery'.tr;
+    if(moduleType == AppConstants.ecommerce) return 'ecommerce'.tr;
+    if(moduleType == AppConstants.pharmacy) return 'pharmacy'.tr;
+    return moduleType;
   }
 }
 
@@ -723,6 +733,8 @@ class _PinnedHeaderDelegate extends SliverPersistentHeaderDelegate {
 }
 
 class _OrderTypeFilterBar extends StatelessWidget {
+  static const double height = 60;
+
   final _OrderFilter selected;
   final int count;
   final ValueChanged<_OrderFilter> onSelected;
@@ -745,37 +757,30 @@ class _OrderTypeFilterBar extends StatelessWidget {
       (_OrderFilter.running, 'running'.tr),
       (_OrderFilter.history, 'history'.tr),
     ];
+    final String unit = switch(kind) {
+      _ModuleKind.taxi => 'trips'.tr,
+      _ModuleKind.ride => 'rides'.tr,
+      _ModuleKind.service => 'bookings'.tr,
+      _ModuleKind.regular => 'orders'.tr,
+    };
 
     return _SolidBar(
       color: tinted,
       child: Column(
         children: [
           Expanded(
-            child: Row(
-              children: [
-                _ResultCountBar(count: count, kind: kind),
-                const Spacer(),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: Dimensions.paddingSizeDefault,
-                    vertical: Dimensions.paddingSizeSmall,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: List<Widget>.generate(tabs.length, (index) {
-                      final (_OrderFilter filter, String label) = tabs[index];
-                      return Padding(
-                        padding: EdgeInsets.only(left: index == 0 ? 0 : Dimensions.paddingSizeSmall),
-                        child: _FilterChipItem(
-                          label: label,
-                          isSelected: filter == selected,
-                          onTap: () => onSelected(filter),
-                        ),
-                      );
-                    }),
-                  ),
-                ),
-              ],
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: Dimensions.paddingSizeDefault,
+                vertical: Dimensions.paddingSizeSmall,
+              ),
+              child: _FilterSegments(
+                tabs: tabs,
+                selected: selected,
+                count: count,
+                countLabel: '$count $unit',
+                onSelected: onSelected,
+              ),
             ),
           ),
           Container(height: 1, color: divider),
@@ -785,41 +790,122 @@ class _OrderTypeFilterBar extends StatelessWidget {
   }
 }
 
-class _FilterChipItem extends StatelessWidget {
-  final String label;
-  final bool isSelected;
-  final VoidCallback onTap;
+class _FilterSegments extends StatelessWidget {
+  final List<(_OrderFilter, String)> tabs;
+  final _OrderFilter selected;
+  final int count;
+  final String countLabel;
+  final ValueChanged<_OrderFilter> onSelected;
 
-  const _FilterChipItem({
-    required this.label,
-    required this.isSelected,
-    required this.onTap,
+  const _FilterSegments({
+    required this.tabs,
+    required this.selected,
+    required this.count,
+    required this.countLabel,
+    required this.onSelected,
   });
 
   @override
   Widget build(BuildContext context) {
     final Color primary = Theme.of(context).primaryColor;
-    final Color textColor = isSelected
-        ? Colors.white
-        : Theme.of(context).textTheme.bodyLarge?.color ?? Colors.black;
 
-    return InkWell(
-      borderRadius: BorderRadius.circular(50),
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Dimensions.paddingSizeDefault,
-          vertical: Dimensions.paddingSizeSmall,
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: Theme.of(context).disabledColor.withAlpha(28),
+        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(3),
+        child: Row(
+          children: [
+            for(final (_OrderFilter filter, String label) in tabs)
+              Expanded(
+                child: _FilterSegment(
+                  label: label,
+                  count: filter == selected ? count : null,
+                  semanticsLabel: filter == selected ? '$label, $countLabel' : label,
+                  isSelected: filter == selected,
+                  primary: primary,
+                  onTap: () => onSelected(filter),
+                ),
+              ),
+          ],
         ),
-        decoration: BoxDecoration(
-          color: isSelected ? primary : Theme.of(context).disabledColor.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(50),
-        ),
-        child: Text(
-          label,
-          style: robotoSemiBold.copyWith(
-            fontSize: Dimensions.fontSizeSmall,
-            color: textColor,
+      ),
+    );
+  }
+}
+
+class _FilterSegment extends StatelessWidget {
+  final String label;
+  final int? count;
+  final String semanticsLabel;
+  final bool isSelected;
+  final Color primary;
+  final VoidCallback onTap;
+
+  const _FilterSegment({
+    required this.label,
+    required this.count,
+    required this.semanticsLabel,
+    required this.isSelected,
+    required this.primary,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final Color foreground = isSelected ? Colors.white : Theme.of(context).textTheme.bodyLarge?.color ?? Colors.black;
+
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      label: semanticsLabel,
+      child: ExcludeSemantics(
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOut,
+          decoration: BoxDecoration(
+            color: isSelected ? primary : Colors.transparent,
+            borderRadius: BorderRadius.circular(Dimensions.radiusMedium),
+          ),
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(Dimensions.radiusMedium),
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: (isSelected ? robotoBold : robotoMedium).copyWith(
+                            fontSize: Dimensions.fontSizeSmall,
+                            color: isSelected ? Colors.white : foreground.withValues(alpha: 0.72),
+                          ),
+                        ),
+                      ),
+                      if(count != null) ...[
+                        const SizedBox(width: 4),
+                        Text(
+                          '$count',
+                          style: robotoBold.copyWith(
+                            fontSize: Dimensions.fontSizeExtraSmall,
+                            color: Colors.white.withValues(alpha: 0.92),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
       ),
@@ -827,49 +913,8 @@ class _FilterChipItem extends StatelessWidget {
   }
 }
 
-class _ResultCountBar extends StatelessWidget {
-  final int count;
-  final _ModuleKind kind;
-  const _ResultCountBar({required this.count, required this.kind});
-
-  @override
-  Widget build(BuildContext context) {
-    final String unit = switch(kind) {
-      _ModuleKind.taxi => 'trips'.tr,
-      _ModuleKind.ride => 'rides'.tr,
-      _ModuleKind.service => 'bookings'.tr,
-      _ModuleKind.regular => 'orders'.tr,
-    };
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: Dimensions.paddingSizeDefault,
-        vertical: Dimensions.paddingSizeSmall,
-      ),
-      child: Text(
-        '$count $unit',
-        style: robotoBold.copyWith(
-          fontSize: Dimensions.fontSizeSmall,
-          color: Theme.of(context).disabledColor,
-        ),
-      ),
-    );
-  }
-}
 
 
-
-
-class _OrderCardDivider extends StatelessWidget {
-  const _OrderCardDivider();
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-      child: Container( height: 1, color: Theme.of(context).disabledColor.withAlpha(40),),
-    );
-  }
-}
 
 class _OrderDateBand extends StatelessWidget {
   final String label;
@@ -877,19 +922,82 @@ class _OrderDateBand extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color line = Theme.of(context).cardColor;
+    final Color line = Theme.of(context).disabledColor.withAlpha(50);
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
+      padding: const EdgeInsets.fromLTRB(
+        Dimensions.paddingSizeLarge,
+        Dimensions.paddingSizeSmall,
+        Dimensions.paddingSizeLarge,
+        Dimensions.paddingSizeSmall,
+      ),
       child: Row(
         children: [
           Expanded(child: Container(height: 1, color: line)),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-            child: Text(label, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeSmall),),
+            child: Text(
+              label,
+              style: robotoMedium.copyWith(
+                fontSize: Dimensions.fontSizeSmall,
+                color: Theme.of(context).textTheme.bodyLarge?.color,
+              ),
+            ),
           ),
           Expanded(child: Container(height: 1, color: line)),
         ],
+      ),
+    );
+  }
+}
+
+/// Shared surface for every row on My Orders: a separated card, a full-row
+/// tap target, and a swipe-to-delete action when the record is finished.
+class _OrderListCard extends StatelessWidget {
+  final Key slidableKey;
+  final bool canDelete;
+  final Future<void> Function() onDelete;
+  final VoidCallback onTap;
+  final Widget child;
+
+  const _OrderListCard({
+    required this.slidableKey,
+    required this.canDelete,
+    required this.onDelete,
+    required this.onTap,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final Color border = Theme.of(context).disabledColor.withAlpha(40);
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        Dimensions.paddingSizeDefault,
+        0,
+        Dimensions.paddingSizeDefault,
+        Dimensions.paddingSizeSmall,
+      ),
+      child: Slidable(
+        key: slidableKey,
+        endActionPane: canDelete ? _deleteActionPane(context, onDelete) : null,
+        child: Material(
+          color: Theme.of(context).cardColor,
+          elevation: 0,
+          borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
+                border: Border.all(color: border),
+              ),
+              child: child,
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -899,117 +1007,253 @@ class _OrderItemCard extends StatelessWidget {
   final OrderModel orderModel;
   final Future<bool> Function() onConfirmDelete;
 
-  const _OrderItemCard({required this.orderModel, required this.onConfirmDelete,});
+  const _OrderItemCard({required this.orderModel, required this.onConfirmDelete});
 
   @override
   Widget build(BuildContext context) {
-
-    // Only delivered and canceled orders can be deleted.
     final String status = (orderModel.orderStatus ?? '').toLowerCase();
     final bool canDelete = status == 'delivered' || status == 'canceled';
+    final List<String> images = _previewImages(orderModel);
+    final int itemTotal = orderModel.itemCount ?? orderModel.detailsCount ?? (orderModel.itemsPreview?.length ?? 0);
+    final int hidden = itemTotal > images.length ? itemTotal - images.length : 0;
+    final List<String> names = (orderModel.itemNames ?? const <String>[])
+        .where((String name) => name.trim().isNotEmpty)
+        .toList();
+    final String summary = names.isNotEmpty
+        ? names.join(', ')
+        : itemTotal > 0
+            ? '$itemTotal ${itemTotal == 1 ? 'item'.tr : 'items'.tr}'
+            : '';
+    final bool showUnpaid = (orderModel.paymentStatus ?? '') == 'unpaid'
+        && orderModel.paymentMethod != 'cash_on_delivery'
+        && orderModel.paymentMethod != 'wallet'
+        && status != 'canceled';
 
-    return Slidable(
-      key: ValueKey<int?>(orderModel.id),
-      endActionPane: canDelete ? _deleteActionPane(context, () async {
+    return _OrderListCard(
+      slidableKey: ValueKey<int?>(orderModel.id),
+      canDelete: canDelete,
+      onDelete: () async {
         final bool ok = await onConfirmDelete();
         if(ok) Get.find<OrderController>().removeOrderFromList(orderModel.id);
-      }) : null,
-      child: ClipRRect(
-        borderRadius: canDelete ? BorderRadius.circular(Dimensions.radiusExtraLarge) : BorderRadius.zero,
-        child: InkWell(
-          onTap: () => Get.toNamed(RouteHelper.getOrderDetailsRoute(orderModel.id)),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeDefault),
-              child: Column(
+      },
+      onTap: () => Get.toNamed(RouteHelper.getOrderDetailsRoute(orderModel.id)),
+      child: Padding(
+        padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _OrderCardHeader(orderModel: orderModel, amount: orderModel.orderAmount,),
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-                Row(
-                  children: [
-                    ImagePreviewWidget(image: ((orderModel.itemsPreview != null && orderModel.itemsPreview!.isNotEmpty) ? orderModel.itemsPreview : null)?.first.imageFullUrl ?? '', extraCount: (orderModel.itemCount)! - 1),
-                    const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                    Expanded(child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          orderModel.parcelCategory != null
-                              ? orderModel.parcelCategory?.name??''
-                              : (orderModel.itemNames != null && orderModel.itemNames!.isNotEmpty)
-                              ? orderModel.itemNames!.join(', ')
-                              : '${orderModel.detailsCount ?? 0} ${'items'.tr}',
-                          style: orderModel.parcelCategory != null ? robotoSemiBold.copyWith(
-                            fontSize: Dimensions.fontSizeDefault,
-                            color: Theme.of(context).textTheme.bodyLarge!.color,
-                          ) : robotoRegular.copyWith(
-                            fontSize: Dimensions.fontSizeSmall,
-                            color: Theme.of(context).disabledColor,
-                          ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
+                _RoundedThumb(
+                  image: orderModel.store?.logoFullUrl ?? '',
+                  size: 44,
+                  icon: Icons.storefront_outlined,
+                ),
+                const SizedBox(width: Dimensions.paddingSizeSmall),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        (orderModel.store?.name ?? '').trim().isNotEmpty
+                            ? orderModel.store!.name!
+                            : 'order'.tr,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        _orderMeta(orderModel),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: robotoRegular.copyWith(
+                          fontSize: Dimensions.fontSizeExtraSmall,
+                          color: Theme.of(context).disabledColor,
                         ),
-                        if(orderModel.parcelCategory != null) Text(
-                          DateConverter.dateTimeStringToTime(orderModel.createdAt!),
-                          style: robotoRegular.copyWith(
-                            fontSize: Dimensions.fontSizeExtraSmall,
-                            color: Theme.of(context).disabledColor,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    )),
-                    const SizedBox(width: Dimensions.paddingSizeSmall),
-                    _OrderActionButton(orderModel: orderModel),
-                  ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: Dimensions.paddingSizeSmall),
+                Text(
+                  PriceConverter.convertPrice(orderModel.orderAmount ?? 0),
+                  style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault),
                 ),
               ],
             ),
-          ),
+
+            if(summary.isNotEmpty || images.isNotEmpty) ...[
+              const SizedBox(height: Dimensions.paddingSizeSmall),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  if(images.isNotEmpty) ...[
+                    _OrderItemThumbs(images: images, hiddenCount: hidden),
+                    const SizedBox(width: Dimensions.paddingSizeSmall),
+                  ],
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if(summary.isNotEmpty)
+                          Text(
+                            summary,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: robotoMedium.copyWith(
+                              fontSize: Dimensions.fontSizeSmall,
+                              color: Theme.of(context).textTheme.bodyLarge?.color,
+                            ),
+                          ),
+                        if(names.isNotEmpty && itemTotal > 0)
+                          Text(
+                            '$itemTotal ${itemTotal == 1 ? 'item'.tr : 'items'.tr}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: robotoRegular.copyWith(
+                              fontSize: Dimensions.fontSizeExtraSmall,
+                              color: Theme.of(context).disabledColor,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ],
+
+            if(orderModel.prescriptionOrder == true || showUnpaid) ...[
+              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+              Text(
+                [
+                  if(orderModel.prescriptionOrder == true) 'prescription'.tr,
+                  if(showUnpaid) 'unpaid'.tr,
+                ].join(' · '),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: robotoMedium.copyWith(
+                  fontSize: Dimensions.fontSizeExtraSmall,
+                  color: showUnpaid
+                      ? Theme.of(context).colorScheme.error
+                      : Theme.of(context).disabledColor,
+                ),
+              ),
+            ],
+
+            const SizedBox(height: Dimensions.paddingSizeSmall),
+            Row(
+              children: [
+                Flexible(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: StatusCard(orderStatus: (orderModel.orderStatus ?? '').tr),
+                  ),
+                ),
+                const SizedBox(width: Dimensions.paddingSizeSmall),
+                _OrderActionButton(orderModel: orderModel),
+              ],
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-class _OrderCardHeader extends StatelessWidget {
-  final double? amount;
-  final OrderModel orderModel;
-  const _OrderCardHeader({required this.orderModel, this.amount});
+List<String> _previewImages(OrderModel order) {
+  final List<ItemsPreview> previews = order.itemsPreview ?? const <ItemsPreview>[];
+  return previews
+      .map((ItemsPreview item) => item.imageFullUrl ?? '')
+      .where((String image) => image.isNotEmpty)
+      .take(3)
+      .toList();
+}
+
+String _orderMeta(OrderModel order) {
+  final List<String> parts = <String>[];
+  if(order.id != null) parts.add('#${order.id}');
+  final String? type = switch(order.orderType) {
+    'take_away' => 'pickup'.tr,
+    'delivery' => 'delivery'.tr,
+    _ => null,
+  };
+  if(type != null) parts.add(type);
+  final bool scheduled = order.scheduled == 1 && (order.scheduleAt ?? '').isNotEmpty;
+  final String time = _clockLabel(scheduled ? order.scheduleAt : order.createdAt);
+  if(scheduled && time.isNotEmpty) {
+    parts.add('${'scheduled_at'.tr} $time');
+  } else if(time.isNotEmpty) {
+    parts.add(time);
+  }
+  return parts.join(' · ');
+}
+
+class _RoundedThumb extends StatelessWidget {
+  final String image;
+  final double size;
+  final IconData icon;
+
+  const _RoundedThumb({required this.image, required this.size, required this.icon});
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if(orderModel.store != null)
-          Text(
-            orderModel.store?.name ?? '',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault),
-          ),
-        Row(
-          children: [
-            Text(
-              '${'order'.tr} #${orderModel.id ?? ''}',
-              style: orderModel.parcelCategory != null ? robotoSemiBold.copyWith(
-                fontSize: Dimensions.fontSizeSmall
-              ) : robotoRegular.copyWith(
-                fontSize: Dimensions.fontSizeExtraSmall,
-                color: Theme.of(context).disabledColor,
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(Dimensions.radiusMedium),
+      child: SizedBox(
+        height: size,
+        width: size,
+        child: image.isEmpty
+            ? ColoredBox(
+                color: Theme.of(context).disabledColor.withAlpha(28),
+                child: Icon(icon, size: size * 0.46, color: Theme.of(context).disabledColor),
+              )
+            : CustomImage(
+                image: image,
+                fit: BoxFit.cover,
+                cacheWidth: ImageCacheHelper.pixels(context, size),
+                cacheHeight: ImageCacheHelper.pixels(context, size),
               ),
+      ),
+    );
+  }
+}
+
+class _OrderItemThumbs extends StatelessWidget {
+  final List<String> images;
+  final int hiddenCount;
+
+  const _OrderItemThumbs({required this.images, required this.hiddenCount});
+
+  static const double _size = 42;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for(int i = 0; i < images.length; i++) ...[
+          if(i > 0) const SizedBox(width: 6),
+          _RoundedThumb(image: images[i], size: _size, icon: Icons.fastfood_outlined),
+        ],
+        if(hiddenCount > 0) ...[
+          const SizedBox(width: 6),
+          Container(
+            height: _size,
+            constraints: const BoxConstraints(minWidth: _size),
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            decoration: BoxDecoration(
+              color: Theme.of(context).disabledColor.withAlpha(24),
+              borderRadius: BorderRadius.circular(Dimensions.radiusMedium),
             ),
-            const SizedBox(width: Dimensions.paddingSizeDefault),
-            StatusCard(orderStatus: (orderModel.orderStatus ?? '').tr),
-            const Spacer(),
-            Text(
-              PriceConverter.convertPrice(amount ?? -1),
-              style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault),
+            child: Text(
+              '+$hiddenCount',
+              style: robotoBold.copyWith(fontSize: Dimensions.fontSizeSmall),
             ),
-          ],
-        ),
+          ),
+        ],
       ],
     );
   }
@@ -1029,19 +1273,79 @@ class _OrderActionButton extends StatelessWidget {
     final String status = (orderModel.orderStatus ?? '').toLowerCase();
     // A BOGO order cannot be repeated — its bundles are re-priced by the offer, not by the cart.
     final bool reorderEnabled = !(orderModel.isBogo ?? false) && Get.find<SplashController>().configModel?.repeatOrderOption == 1;
-    final (String label, VoidCallback onTap) = (status == 'delivered' && reorderEnabled)
-        ? ('reorder'.tr, () => Get.find<OrderController>().reorder(orderModel))
-        : _trackable.contains(status)
-        ? ('track_order'.tr, () => Get.toNamed(RouteHelper.getOrderTrackingRoute(orderModel.id, orderModel.deliveryAddress?.contactPersonNumber)))
-        : ('details'.tr, () => Get.toNamed(RouteHelper.getOrderDetailsRoute(orderModel.id)));
+    final bool canReorder = status == 'delivered' && reorderEnabled;
+    final bool canTrack = _trackable.contains(status);
+    final String label = canReorder
+        ? 'reorder'.tr
+        : canTrack
+            ? 'track_order'.tr
+            : 'details'.tr;
+    final bool busy = canReorder && Get.find<OrderController>().reorderingOrderId == orderModel.id;
 
-    return CustomButton(
-      height: 32,
-      width: 90,
-      color: Theme.of(context).primaryColor,
-      buttonText: label,
-      onPressed: onTap,
-      fontSize: Dimensions.fontSizeSmall,
+    return _CompactOrderButton(
+      label: label,
+      emphasized: canReorder || canTrack,
+      loading: busy,
+      onPressed: busy ? null : () {
+        if(canReorder) {
+          Get.find<OrderController>().reorder(orderModel);
+        } else if(canTrack) {
+          Get.toNamed(RouteHelper.getOrderTrackingRoute(orderModel.id, orderModel.deliveryAddress?.contactPersonNumber));
+        } else {
+          Get.toNamed(RouteHelper.getOrderDetailsRoute(orderModel.id));
+        }
+      },
+    );
+  }
+}
+
+class _CompactOrderButton extends StatelessWidget {
+  final String label;
+  final bool emphasized;
+  final bool loading;
+  final VoidCallback? onPressed;
+
+  const _CompactOrderButton({
+    required this.label,
+    required this.emphasized,
+    required this.onPressed,
+    this.loading = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final Color primary = Theme.of(context).primaryColor;
+    final Color foreground = emphasized ? Colors.white : primary;
+
+    return TextButton(
+      onPressed: onPressed,
+      style: TextButton.styleFrom(
+        backgroundColor: emphasized ? primary : primary.withValues(alpha: 0.08),
+        foregroundColor: foreground,
+        disabledBackgroundColor: emphasized ? primary.withValues(alpha: 0.7) : primary.withValues(alpha: 0.08),
+        disabledForegroundColor: foreground,
+        minimumSize: const Size(0, 36),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+        ),
+      ),
+      child: loading
+          ? SizedBox(
+              height: 16,
+              width: 16,
+              child: CircularProgressIndicator.adaptive(
+                strokeWidth: 2,
+                valueColor: AlwaysStoppedAnimation<Color>(foreground),
+              ),
+            )
+          : Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: robotoBold.copyWith(fontSize: Dimensions.fontSizeSmall, color: foreground),
+            ),
     );
   }
 }
@@ -1054,81 +1358,86 @@ class _ParcelOrderItemCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Only delivered and canceled orders can be deleted.
     final String status = (orderModel.orderStatus ?? '').toLowerCase();
     final bool canDelete = status == 'delivered' || status == 'canceled';
-
-    // For a parcel, delivery_address is the sender and receiver_details the receiver.
     final sender = orderModel.deliveryAddress;
     final receiver = orderModel.receiverDetails;
+    final String time = _clockLabel(orderModel.createdAt);
+    final String meta = [
+      '${'parcel'.tr} #${orderModel.id ?? ''}',
+      if(time.isNotEmpty) time,
+    ].join(' · ');
 
-    return Slidable(
-      key: ValueKey<int?>(orderModel.id),
-      endActionPane: canDelete ? _deleteActionPane(context, () async {
+    return _OrderListCard(
+      slidableKey: ValueKey<int?>(orderModel.id),
+      canDelete: canDelete,
+      onDelete: () async {
         final bool ok = await onConfirmDelete();
         if(ok) Get.find<OrderController>().removeOrderFromList(orderModel.id);
-      }) : null,
-      child: ClipRRect(
-        borderRadius: canDelete ? BorderRadius.circular(Dimensions.radiusExtraLarge) : BorderRadius.zero,
-        child: InkWell(
-          onTap: () => Get.toNamed(RouteHelper.getOrderDetailsRoute(orderModel.id)),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeDefault),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-
-              // Header: parcel category + id + status on the left, amount on the right.
-              Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(
-                    orderModel.parcelCategory?.name ?? 'parcel'.tr,
-                    style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge),
-                    maxLines: 1, overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                  Row(children: [
-                    Flexible(child: Text(
-                      '${'parcel'.tr} #${orderModel.id ?? ''}',
-                      style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).disabledColor),
-                      maxLines: 1, overflow: TextOverflow.ellipsis,
-                    )),
-                    const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                    StatusCard(orderStatus: (orderModel.orderStatus ?? '').tr),
-                  ]),
-                ])),
-                const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                Text(
-                  PriceConverter.convertPrice(orderModel.orderAmount ?? -1),
-                  style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge),
-                ),
-              ]),
-              const SizedBox(height: Dimensions.paddingSizeDefault),
-
-              // Sender -> receiver addresses on the left, track/details button on the right.
-              Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  _ParcelAddressLine(
-                    icon: Icons.location_on_outlined,
-                    label: sender?.addressType,
-                    address: sender?.address ?? '',
-                  ),
-                  const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                  _ParcelAddressLine(
-                    icon: Icons.near_me_outlined,
-                    label: receiver?.addressType,
-                    address: receiver?.address ?? '',
-                  ),
-                ])),
-                const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                _OrderActionButton(orderModel: orderModel),
-              ]),
-            ]),
+      },
+      onTap: () => Get.toNamed(RouteHelper.getOrderDetailsRoute(orderModel.id)),
+      child: Padding(
+        padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            _RoundedThumb(
+              image: orderModel.parcelCategory?.imageFullUrl ?? '',
+              size: 44,
+              icon: Icons.local_shipping_outlined,
+            ),
+            const SizedBox(width: Dimensions.paddingSizeSmall),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(
+                orderModel.parcelCategory?.name ?? 'parcel'.tr,
+                style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 2),
+              Text(
+                meta,
+                style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).disabledColor),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ])),
+            const SizedBox(width: Dimensions.paddingSizeSmall),
+            Text(
+              PriceConverter.convertPrice(orderModel.orderAmount ?? 0),
+              style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault),
+            ),
+          ]),
+          const SizedBox(height: Dimensions.paddingSizeSmall),
+          _ParcelAddressLine(
+            icon: Icons.trip_origin,
+            label: sender?.addressType,
+            address: sender?.address ?? '',
           ),
-        ),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 7),
+            child: Container(
+              width: 1,
+              height: 10,
+              color: Theme.of(context).disabledColor.withAlpha(80),
+            ),
+          ),
+          _ParcelAddressLine(
+            icon: Icons.location_on_outlined,
+            label: receiver?.addressType,
+            address: receiver?.address ?? '',
+          ),
+          const SizedBox(height: Dimensions.paddingSizeSmall),
+          Row(children: [
+            Flexible(
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: StatusCard(orderStatus: (orderModel.orderStatus ?? '').tr),
+              ),
+            ),
+            const SizedBox(width: Dimensions.paddingSizeSmall),
+            _OrderActionButton(orderModel: orderModel),
+          ]),
+        ]),
       ),
     );
   }
@@ -1155,13 +1464,16 @@ class _ParcelAddressLine extends StatelessWidget {
       Expanded(child: RichText(
         maxLines: 1, overflow: TextOverflow.ellipsis,
         text: TextSpan(
-          style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: disabled),
+          style: robotoRegular.copyWith(
+            fontSize: Dimensions.fontSizeSmall,
+            color: Theme.of(context).textTheme.bodyLarge?.color,
+          ),
           children: [
             if(hasLabel) TextSpan(
-              text: '${label!.tr.toTitleCase()} : ',
-              style: robotoBold.copyWith(
+              text: '${label!.tr.toTitleCase()} · ',
+              style: robotoMedium.copyWith(
                 fontSize: Dimensions.fontSizeSmall,
-                color: Theme.of(context).textTheme.bodyLarge?.color,
+                color: disabled,
               ),
             ),
             TextSpan(text: address),
@@ -1188,19 +1500,17 @@ class _TripItemCard extends StatelessWidget {
     final String statusLower = status.toLowerCase();
     final bool canDelete = statusLower == 'confirmed' || statusLower == 'canceled';
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-      child: Slidable(
-        key: ValueKey<int?>(trip.id),
-        endActionPane: canDelete ? _deleteActionPane(context, () async {
-          final bool ok = await onConfirmDelete();
-          if(ok) Get.find<TaxiOrderController>().removeTripFromList(trip.id);
-        }) : null,
-        child: GestureDetector(
-        onTap: () => Get.to(() => TaxiOrderDetailsScreen(tripId: trip.id!)),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeDefault),
-          child: Column(
+    return _OrderListCard(
+      slidableKey: ValueKey<int?>(trip.id),
+      canDelete: canDelete,
+      onDelete: () async {
+        final bool ok = await onConfirmDelete();
+        if(ok) Get.find<TaxiOrderController>().removeTripFromList(trip.id);
+      },
+      onTap: () => Get.to(() => TaxiOrderDetailsScreen(tripId: trip.id!)),
+      child: Padding(
+        padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+        child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(children: [
@@ -1259,21 +1569,16 @@ class _TripItemCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  CustomButton(
-                    height: 32,
-                    width: 90,
-                    color: Theme.of(context).primaryColor,
-                    buttonText: 'details'.tr,
+                  _CompactOrderButton(
+                    label: 'details'.tr,
+                    emphasized: false,
                     onPressed: () => Get.to(() => TaxiOrderDetailsScreen(tripId: trip.id!)),
-                    fontSize: Dimensions.fontSizeSmall,
                   ),
                 ],
               ),
             ],
           ),
         ),
-      ),
-      ),
     );
   }
 }
@@ -1295,19 +1600,17 @@ class _RideItemCard extends StatelessWidget {
     // Only cancelled and completed rides can be deleted.
     final bool canDelete = status == AppConstants.cancelled || status == AppConstants.completed;
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-      child: Slidable(
-        key: ValueKey<String?>(ride.id),
-        endActionPane: canDelete ? _deleteActionPane(context, () async {
-          final bool ok = await onConfirmDelete();
-          if(ok) Get.find<RideController>().removeRideFromList(ride.id);
-        }) : null,
-        child: GestureDetector(
-        onTap: () => _navigateForRide(ride),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeDefault),
-          child: Column(
+    return _OrderListCard(
+      slidableKey: ValueKey<String?>(ride.id),
+      canDelete: canDelete,
+      onDelete: () async {
+        final bool ok = await onConfirmDelete();
+        if(ok) Get.find<RideController>().removeRideFromList(ride.id);
+      },
+      onTap: () => _navigateForRide(ride),
+      child: Padding(
+        padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+        child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(children: [
@@ -1357,21 +1660,16 @@ class _RideItemCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  CustomButton(
-                    height: 32,
-                    width: 90,
-                    color: Theme.of(context).primaryColor,
-                    buttonText: 'details'.tr,
+                  _CompactOrderButton(
+                    label: 'details'.tr,
+                    emphasized: false,
                     onPressed: () => _navigateForRide(ride),
-                    fontSize: Dimensions.fontSizeSmall,
                   ),
                 ],
               ),
             ],
           ),
         ),
-      ),
-      ),
     );
   }
 
@@ -1414,18 +1712,17 @@ class _BookingItemCard extends StatelessWidget {
         ? '${bookingModel.detailsCount ?? 0} ${'services'.tr}'
         : names.length > 1 ? '${names.first} +${names.length - 1}' : names.first;
 
-    return Slidable(
-      key: ValueKey<int?>(bookingModel.id),
-      endActionPane: canDelete ? _deleteActionPane(context, () async {
+    return _OrderListCard(
+      slidableKey: ValueKey<int?>(bookingModel.id),
+      canDelete: canDelete,
+      onDelete: () async {
         final bool ok = await onConfirmDelete();
         if(ok) Get.find<BookingController>().removeBookingFromList(bookingModel.id);
-      }) : null,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () => Get.toNamed(RouteHelper.getBookingDetailsRoute(bookingModel.id)),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeDefault),
-          child: Column(
+      },
+      onTap: () => Get.toNamed(RouteHelper.getBookingDetailsRoute(bookingModel.id)),
+      child: Padding(
+        padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+        child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _BookingCardHeader(bookingModel: bookingModel),
@@ -1445,20 +1742,16 @@ class _BookingItemCard extends StatelessWidget {
                   if (showRebook)
                     RebookButton(booking: bookingModel)
                   else
-                    CustomButton(
-                      height: 32,
-                      width: 90,
-                      color: Theme.of(context).primaryColor,
-                      buttonText: 'details'.tr,
+                    _CompactOrderButton(
+                      label: 'details'.tr,
+                      emphasized: false,
                       onPressed: () => Get.toNamed(RouteHelper.getBookingDetailsRoute(bookingModel.id)),
-                      fontSize: Dimensions.fontSizeSmall,
                     ),
                 ],
               ),
             ],
           ),
         ),
-      ),
     );
   }
 }
@@ -1598,33 +1891,53 @@ class _OrderShimmerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-      child: Padding(
-        padding: EdgeInsets.all(Dimensions.paddingSizeSmall),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          _OrderShimmerBlock(width: 140, height: 14),
-          SizedBox(height: Dimensions.paddingSizeSmall),
-          Row(children: [
-            _OrderShimmerBlock(width: 70, height: 10),
-            SizedBox(width: Dimensions.paddingSizeDefault),
-            _OrderShimmerBlock(width: 60, height: 18),
-            Spacer(),
-            _OrderShimmerBlock(width: 50, height: 12),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        Dimensions.paddingSizeDefault,
+        0,
+        Dimensions.paddingSizeDefault,
+        Dimensions.paddingSizeSmall,
+      ),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: Theme.of(context).cardColor,
+          borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
+          border: Border.all(color: Theme.of(context).disabledColor.withAlpha(40)),
+        ),
+        child: const Padding(
+          padding: EdgeInsets.all(Dimensions.paddingSizeSmall),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              _OrderShimmerBlock(width: 44, height: 44),
+              SizedBox(width: Dimensions.paddingSizeSmall),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                _OrderShimmerBlock(width: 140, height: 14),
+                SizedBox(height: 6),
+                _OrderShimmerBlock(width: 90, height: 10),
+              ])),
+              SizedBox(width: Dimensions.paddingSizeSmall),
+              _OrderShimmerBlock(width: 56, height: 14),
+            ]),
+            SizedBox(height: Dimensions.paddingSizeSmall),
+            Row(children: [
+              _OrderShimmerBlock(width: 42, height: 42),
+              SizedBox(width: 6),
+              _OrderShimmerBlock(width: 42, height: 42),
+              SizedBox(width: Dimensions.paddingSizeSmall),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                _OrderShimmerBlock(width: 160, height: 10),
+                SizedBox(height: 6),
+                _OrderShimmerBlock(width: 70, height: 10),
+              ])),
+            ]),
+            SizedBox(height: Dimensions.paddingSizeSmall),
+            Row(children: [
+              _OrderShimmerBlock(width: 72, height: 22),
+              Spacer(),
+              _OrderShimmerBlock(width: 88, height: 36),
+            ]),
           ]),
-          SizedBox(height: Dimensions.paddingSizeSmall),
-          Row(children: [
-            _OrderShimmerBlock(width: 30, height: 30, circle: true),
-            SizedBox(width: Dimensions.paddingSizeSmall),
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              _OrderShimmerBlock(width: 160, height: 10),
-              SizedBox(height: 6),
-              _OrderShimmerBlock(width: 100, height: 10),
-            ])),
-            SizedBox(width: Dimensions.paddingSizeSmall),
-            _OrderShimmerBlock(width: 120, height: 40),
-          ]),
-        ]),
+        ),
       ),
     );
   }
@@ -1633,8 +1946,7 @@ class _OrderShimmerCard extends StatelessWidget {
 class _OrderShimmerBlock extends StatelessWidget {
   final double width;
   final double height;
-  final bool circle;
-  const _OrderShimmerBlock({required this.width, required this.height, this.circle = false});
+  const _OrderShimmerBlock({required this.width, required this.height});
 
   @override
   Widget build(BuildContext context) {
@@ -1645,8 +1957,7 @@ class _OrderShimmerBlock extends StatelessWidget {
       height: height,
       decoration: BoxDecoration(
         color: color,
-        shape: circle ? BoxShape.circle : BoxShape.rectangle,
-        borderRadius: circle ? null : BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(Dimensions.radiusMedium),
       ),
     );
   }
@@ -1661,12 +1972,20 @@ class _EmptyOrderView extends StatelessWidget {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-        child: Text(
-          text,
-          style: robotoMedium.copyWith(
-            fontSize: Dimensions.fontSizeDefault,
-            color: Theme.of(context).disabledColor,
-          ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.asset(Images.noDataFound, width: 140),
+            const SizedBox(height: Dimensions.paddingSizeDefault),
+            Text(
+              text,
+              textAlign: TextAlign.center,
+              style: robotoMedium.copyWith(
+                fontSize: Dimensions.fontSizeDefault,
+                color: Theme.of(context).disabledColor,
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -1693,6 +2012,8 @@ class StatusCard extends StatelessWidget {
       ),
       child: Text(
         orderStatus.toTitleCase(),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: robotoMedium.copyWith(
           fontSize: Dimensions.fontSizeExtraSmall,
           color: statusColors.text,
