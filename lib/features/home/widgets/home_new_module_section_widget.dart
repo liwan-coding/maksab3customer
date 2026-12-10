@@ -7,6 +7,7 @@ import 'package:sixam_mart/common/widgets/custom_image.dart';
 import 'package:sixam_mart/common/widgets/custom_ink_well.dart';
 import 'package:sixam_mart/features/splash/controllers/splash_controller.dart';
 import 'package:sixam_mart/helper/image_cache_helper.dart';
+import 'package:sixam_mart/theme/app_colors.dart';
 import 'package:sixam_mart/util/app_constants.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/styles.dart';
@@ -15,13 +16,19 @@ class HomeNewModuleSectionWidget extends StatefulWidget {
   final bool isExpanded;
   final ValueChanged<bool>? onExpandedChanged;
 
-  const HomeNewModuleSectionWidget({super.key, this.isExpanded = false, this.onExpandedChanged});
+  const HomeNewModuleSectionWidget({
+    super.key,
+    this.isExpanded = false,
+    this.onExpandedChanged,
+  });
 
   @override
-  State<HomeNewModuleSectionWidget> createState() => _HomeNewModuleSectionWidgetState();
+  State<HomeNewModuleSectionWidget> createState() =>
+      _HomeNewModuleSectionWidgetState();
 }
 
-class _HomeNewModuleSectionWidgetState extends State<HomeNewModuleSectionWidget> {
+class _HomeNewModuleSectionWidgetState
+    extends State<HomeNewModuleSectionWidget> {
   static const int _collapsedCount = 5;
 
   bool get _isExpanded => widget.isExpanded;
@@ -32,26 +39,32 @@ class _HomeNewModuleSectionWidgetState extends State<HomeNewModuleSectionWidget>
 
   @override
   Widget build(BuildContext context) {
-    return GetBuilder<SplashController>(builder: (splashController) {
-      final List<ModuleModel>? apiModules = splashController.moduleList;
+    return GetBuilder<SplashController>(
+      builder: (splashController) {
+        final List<ModuleModel>? apiModules = splashController.moduleList;
 
-      return Container(
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: const BorderRadius.vertical(bottom: Radius.circular(Dimensions.radiusExtraLarge)),
-          // boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.03), blurRadius: 10, offset: const Offset(0, 3))],
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall),
-        child: apiModules == null
-            ? const _ModuleSectionShimmer()
-            : apiModules.isEmpty
-                ? Padding(
-                    padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeLarge),
-                    child: Center(child: Text('no_module_found'.tr, style: robotoMedium)),
-                  )
-                : _buildGrid(context, _mapApiModules(apiModules)),
-      );
-    });
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(
+            Dimensions.paddingSizeDefault,
+            Dimensions.paddingSizeDefault,
+            Dimensions.paddingSizeDefault,
+            Dimensions.paddingSizeSmall,
+          ),
+          child: apiModules == null
+              ? const _ModuleSectionShimmer()
+              : apiModules.isEmpty
+              ? Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: Dimensions.paddingSizeLarge,
+                  ),
+                  child: Center(
+                    child: Text('no_module_found'.tr, style: robotoMedium),
+                  ),
+                )
+              : _buildGrid(context, _mapApiModules(apiModules)),
+        );
+      },
+    );
   }
 
   Widget _buildGrid(BuildContext context, List<_ModuleData> modules) {
@@ -60,11 +73,40 @@ class _HomeNewModuleSectionWidgetState extends State<HomeNewModuleSectionWidget>
         ? modules
         : modules.sublist(0, _collapsedCount);
 
+    final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
+
+    if (modules.length <= 2) {
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          const double gap = Dimensions.paddingSizeSmall;
+          final double side = (constraints.maxWidth - gap) / 2;
+          return Row(
+            children: [
+              for (int i = 0; i < visibleModules.length; i++) ...[
+                if (i > 0) const SizedBox(width: gap),
+                SizedBox(
+                  width: side,
+                  height: side,
+                  child: _ModuleCard(
+                    module: visibleModules[i],
+                    onTap: () => Get.find<SplashController>()
+                        .selectModuleByTabIndex(i + 1),
+                  ),
+                ),
+              ],
+            ],
+          );
+        },
+      );
+    }
+
     return Column(
       children: [
         ClipRect(
           child: AnimatedSize(
-            duration: const Duration(milliseconds: 300),
+            duration: reduceMotion
+                ? Duration.zero
+                : const Duration(milliseconds: 300),
             curve: Curves.easeInOutCubic,
             alignment: Alignment.topCenter,
             child: StaggeredGrid.count(
@@ -77,9 +119,10 @@ class _HomeNewModuleSectionWidgetState extends State<HomeNewModuleSectionWidget>
                 final bool isExtra = index >= _collapsedCount;
                 Widget card = _ModuleCard(
                   module: module,
-                  onTap: () => Get.find<SplashController>().selectModuleByTabIndex(index + 1),
+                  onTap: () => Get.find<SplashController>()
+                      .selectModuleByTabIndex(index + 1),
                 );
-                if (isExtra) {
+                if (isExtra && !reduceMotion) {
                   card = TweenAnimationBuilder<double>(
                     key: ValueKey('module-extra-$index'),
                     tween: Tween(begin: 0, end: 1),
@@ -96,7 +139,10 @@ class _HomeNewModuleSectionWidgetState extends State<HomeNewModuleSectionWidget>
                   );
                 }
                 return StaggeredGridTile.extent(
-                  crossAxisCellCount: _crossAxisCountFor(module.layout, modules.length),
+                  crossAxisCellCount: _crossAxisCountFor(
+                    module.layout,
+                    modules.length,
+                  ),
                   mainAxisExtent: _mainAxisExtentFor(module.layout),
                   child: card,
                 );
@@ -106,36 +152,48 @@ class _HomeNewModuleSectionWidgetState extends State<HomeNewModuleSectionWidget>
         ),
 
         if (canToggle) ...[
-          const SizedBox(height: Dimensions.paddingSizeSmall),
+          const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
-          InkWell(
-            onTap: _toggleExpanded,
-            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: Dimensions.paddingSizeDefault,
-                vertical: Dimensions.paddingSizeExtraSmall,
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    _isExpanded ? 'see_less'.tr : 'see_more'.tr,
-                    style: robotoSemiBold.copyWith(
-                      color: Colors.blueAccent,
-                      fontSize: Dimensions.fontSizeDefault,
+          Semantics(
+            button: true,
+            expanded: _isExpanded,
+            label: _isExpanded ? 'see_less'.tr : 'see_more'.tr,
+            child: ExcludeSemantics(
+              child: InkWell(
+                onTap: _toggleExpanded,
+                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 44),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: Dimensions.paddingSizeDefault,
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          _isExpanded ? 'see_less'.tr : 'see_more'.tr,
+                          style: robotoSemiBold.copyWith(
+                            color: context.appColors.textPrimary,
+                            fontSize: Dimensions.fontSizeDefault,
+                          ),
+                        ),
+                        const SizedBox(width: 2),
+                        AnimatedRotation(
+                          turns: _isExpanded ? 0.5 : 0,
+                          duration: reduceMotion
+                              ? Duration.zero
+                              : const Duration(milliseconds: 200),
+                          child: Icon(
+                            Icons.keyboard_arrow_down_rounded,
+                            size: 20,
+                            color: context.appColors.textPrimary,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 4),
-                  AnimatedRotation(
-                    turns: _isExpanded ? 0.5 : 0,
-                    duration: const Duration(milliseconds: 200),
-                    child: const Icon(
-                      Icons.keyboard_arrow_down,
-                      size: 18,
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
@@ -149,19 +207,26 @@ class _HomeNewModuleSectionWidgetState extends State<HomeNewModuleSectionWidget>
       final int position = entry.key;
       final ModuleModel module = entry.value;
       final _ModuleStyle style = _resolveStyle(module, position);
-      final _ModuleLayout layout = _layoutForPosition(position);
-      final bool isLargeOrMedium = layout == _ModuleLayout.large || layout == _ModuleLayout.mediumHorizontal;
+      final _ModuleLayout layout = _layoutForPosition(
+        position,
+        apiModules.length,
+      );
+      final bool isLargeOrMedium =
+          layout == _ModuleLayout.spotlight ||
+          layout == _ModuleLayout.large ||
+          layout == _ModuleLayout.mediumHorizontal;
 
       return _ModuleData(
         title: (module.moduleName ?? '').trim(),
         subtitle: isLargeOrMedium ? _resolveSubtitle(module) : '',
         iconUrl: module.iconFullUrl,
-        emojiFallback: style.emojiFallback,
+        fallbackIcon: _iconFor(module.moduleType),
         bgColor: style.bgColor,
+        neutral: position >= _fixedBigCardColors.length,
         layout: layout,
         hasFlashSale: module.flashSale == 1,
         hasFreeDelivery: module.freeDelivery == 1,
-        minDeliveryTime: (module.minDeliveryTime ?? '').trim(),
+        minDeliveryTime: _usefulDeliveryTime(module.minDeliveryTime),
         topOffer: module.topOffer,
       );
     }).toList();
@@ -195,7 +260,21 @@ class _HomeNewModuleSectionWidgetState extends State<HomeNewModuleSectionWidget>
     return decoded.replaceAll(RegExp(r'\s+'), ' ').trim();
   }
 
-  _ModuleLayout _layoutForPosition(int position) {
+  /// "0-0" and "min 0-0" come through as delivery times and read as broken.
+  String _usefulDeliveryTime(String? raw) {
+    final String value = (raw ?? '').trim();
+    if (value.isEmpty) return '';
+    final Iterable<int> numbers = RegExp(
+      r'\d+',
+    ).allMatches(value).map((match) => int.tryParse(match.group(0)!) ?? 0);
+    if (numbers.isEmpty || numbers.every((number) => number <= 0)) return '';
+    return value;
+  }
+
+  _ModuleLayout _layoutForPosition(int position, int total) {
+    if (total <= 2) {
+      return _ModuleLayout.spotlight;
+    }
     if (position <= 1) {
       return _ModuleLayout.large;
     } else if (position == 2) {
@@ -207,13 +286,14 @@ class _HomeNewModuleSectionWidgetState extends State<HomeNewModuleSectionWidget>
   }
 
   _ModuleStyle _resolveStyle(ModuleModel module, int position) {
-    final String emoji = _knownStyles[module.moduleType ?? '']?.emojiFallback ?? '📦';
-
     if (position < _fixedBigCardColors.length) {
-      return _ModuleStyle(bgColor: _fixedBigCardColors[position], emojiFallback: emoji);
+      return _ModuleStyle(bgColor: _fixedBigCardColors[position]);
     }
+    return const _ModuleStyle(bgColor: _neutralCardColor);
+  }
 
-    return _ModuleStyle(bgColor: _greyCardColor, emojiFallback: emoji);
+  IconData _iconFor(String? moduleType) {
+    return _moduleIcons[moduleType] ?? Icons.grid_view_rounded;
   }
 
   static const List<Color> _fixedBigCardColors = [
@@ -222,17 +302,17 @@ class _HomeNewModuleSectionWidgetState extends State<HomeNewModuleSectionWidget>
     Color(0xFFDBE9FF),
   ];
 
-  static const Color _greyCardColor = Color(0xFFF2F2F2);
+  static const Color _neutralCardColor = Color(0xFFF2F2F2);
 
-  static const Map<String, _ModuleStyle> _knownStyles = {
-    AppConstants.food: _ModuleStyle(bgColor: Color(0xFFFFE8E1), emojiFallback: '🍔'),
-    AppConstants.grocery: _ModuleStyle(bgColor: Color(0xFFB3DDB4), emojiFallback: '🛒'),
-    AppConstants.pharmacy: _ModuleStyle(bgColor: Color(0xFFD6E4FF), emojiFallback: '💊'),
-    AppConstants.ecommerce: _ModuleStyle(bgColor: Color(0xFFF2F2F2), emojiFallback: '🛍️'),
-    AppConstants.taxi: _ModuleStyle(bgColor: Color(0xFFF2F2F2), emojiFallback: '🚗'),
-    AppConstants.parcel: _ModuleStyle(bgColor: Color(0xFFF2F2F2), emojiFallback: '🛵'),
-    AppConstants.ride: _ModuleStyle(bgColor: Color(0xFFF2F2F2), emojiFallback: '🚗'),
-    AppConstants.service: _ModuleStyle(bgColor: Color(0xFFF2F2F2), emojiFallback: '🏠'),
+  static const Map<String, IconData> _moduleIcons = {
+    AppConstants.food: Icons.restaurant_rounded,
+    AppConstants.grocery: Icons.local_grocery_store_rounded,
+    AppConstants.pharmacy: Icons.medication_rounded,
+    AppConstants.ecommerce: Icons.shopping_bag_rounded,
+    AppConstants.taxi: Icons.local_taxi_rounded,
+    AppConstants.parcel: Icons.inventory_2_rounded,
+    AppConstants.ride: Icons.directions_car_rounded,
+    AppConstants.service: Icons.home_repair_service_rounded,
   };
 
   int _crossAxisCountFor(_ModuleLayout layout, int totalCount) {
@@ -240,6 +320,8 @@ class _HomeNewModuleSectionWidgetState extends State<HomeNewModuleSectionWidget>
       return 12;
     }
     switch (layout) {
+      case _ModuleLayout.spotlight:
+        return 12;
       case _ModuleLayout.large:
       case _ModuleLayout.mediumHorizontal:
         return 6;
@@ -252,17 +334,20 @@ class _HomeNewModuleSectionWidgetState extends State<HomeNewModuleSectionWidget>
 
   double _mainAxisExtentFor(_ModuleLayout layout) {
     switch (layout) {
+      case _ModuleLayout.spotlight:
+        return 112;
       case _ModuleLayout.large:
-        return 125;
+        return 156;
       case _ModuleLayout.mediumHorizontal:
       case _ModuleLayout.iconWithTitle:
       case _ModuleLayout.wideIconWithTitle:
-        return 85;
+        return 100;
     }
   }
 }
 
 enum _ModuleLayout {
+  spotlight,
   large,
   mediumHorizontal,
   iconWithTitle,
@@ -271,26 +356,35 @@ enum _ModuleLayout {
 
 class _ModuleStyle {
   final Color bgColor;
-  final String emojiFallback;
 
-  const _ModuleStyle({required this.bgColor, required this.emojiFallback});
+  const _ModuleStyle({required this.bgColor});
 }
 
 class _ModuleData {
   final String title;
   final String subtitle;
   final String? iconUrl;
-  final String emojiFallback;
+  final IconData fallbackIcon;
   final Color bgColor;
+  final bool neutral;
   final _ModuleLayout layout;
   final bool hasFlashSale;
   final bool hasFreeDelivery;
   final String minDeliveryTime;
   final TopOffer? topOffer;
 
-  const _ModuleData({required this.title,
-    required this.subtitle, required this.iconUrl, required this.emojiFallback, required this.bgColor, required this.layout,
-    required this.hasFlashSale, required this.hasFreeDelivery, required this.minDeliveryTime, this.topOffer,
+  const _ModuleData({
+    required this.title,
+    required this.subtitle,
+    required this.iconUrl,
+    required this.fallbackIcon,
+    required this.bgColor,
+    required this.neutral,
+    required this.layout,
+    required this.hasFlashSale,
+    required this.hasFreeDelivery,
+    required this.minDeliveryTime,
+    this.topOffer,
   });
 }
 
@@ -300,15 +394,16 @@ class _ModuleCard extends StatelessWidget {
 
   const _ModuleCard({required this.module, required this.onTap});
 
-  // Module card background. The design colors are light pastels (fine in light
-  // mode). In dark mode those would be too bright for the (now light) text, so we
-  // keep each module's hue but lay it over a subtly-elevated dark surface.
+  // Module card background. The first tiles keep their light pastels. Later
+  // tiles use the muted surface token. In dark mode each hue is laid over a
+  // slightly elevated card so the (now light) text still reads.
   Color _resolveBackgroundColor(BuildContext context) {
-    if (Theme.of(context).brightness == Brightness.light) {
-      return module.bgColor;
+    final bool light = Theme.of(context).brightness == Brightness.light;
+    if (light) {
+      return module.neutral ? context.appColors.surfaceMuted : module.bgColor;
     }
     final Color base = Color.alphaBlend(
-      Colors.white.withValues(alpha: 0.06), // slight elevation above the section bg
+      Colors.white.withValues(alpha: 0.06),
       Theme.of(context).cardColor,
     );
     return Color.alphaBlend(module.bgColor.withValues(alpha: 0.14), base);
@@ -316,23 +411,36 @@ class _ModuleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: _resolveBackgroundColor(context),
-        borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
-      ),
-      child: CustomInkWell(
-        onTap: onTap,
-        enableRippleEffect: true,
-        radius: Dimensions.radiusLarge,
-        padding: EdgeInsets.all(module.layout == _ModuleLayout.large ? 0 : Dimensions.paddingSizeSmall),
-        child: _buildContent(context),
+    return Semantics(
+      button: true,
+      label: module.title,
+      child: ExcludeSemantics(
+        child: Container(
+          decoration: BoxDecoration(
+            color: _resolveBackgroundColor(context),
+            borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
+          ),
+          child: CustomInkWell(
+            onTap: onTap,
+            enableRippleEffect: true,
+            radius: Dimensions.radiusLarge,
+            padding: EdgeInsets.all(
+              module.layout == _ModuleLayout.large ||
+                      module.layout == _ModuleLayout.spotlight
+                  ? 0
+                  : Dimensions.paddingSizeSmall,
+            ),
+            child: _buildContent(context),
+          ),
+        ),
       ),
     );
   }
 
   Widget _buildContent(BuildContext context) {
     switch (module.layout) {
+      case _ModuleLayout.spotlight:
+        return _buildSpotlight(context);
       case _ModuleLayout.large:
         return _buildLarge(context);
       case _ModuleLayout.mediumHorizontal:
@@ -344,48 +452,106 @@ class _ModuleCard extends StatelessWidget {
     }
   }
 
+  Widget _buildSpotlight(BuildContext context) {
+    final bool hasSubtitle = module.subtitle.isNotEmpty;
+    return Padding(
+      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall + 2),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _ModuleMark(
+            iconUrl: module.iconUrl,
+            fallbackIcon: module.fallbackIcon,
+            width: 72,
+            height: 56,
+          ),
+          const Spacer(),
+          Text(
+            module.title,
+            style: robotoBold.copyWith(
+              fontSize: Dimensions.fontSizeExtraLarge,
+              color: context.appColors.textPrimary,
+              height: 1.15,
+            ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+          if (hasSubtitle) ...[
+            const SizedBox(height: 4),
+            Text(
+              module.subtitle,
+              style: robotoRegular.copyWith(
+                fontSize: Dimensions.fontSizeSmall,
+                color: context.appColors.textPrimary.withValues(alpha: 0.72),
+                height: 1.25,
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
   Widget _buildLarge(BuildContext context) {
+    final bool hasSubtitle = module.subtitle.isNotEmpty;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.only(top: Dimensions.paddingSizeSmall, left: Dimensions.paddingSizeSmall, right: Dimensions.paddingSizeSmall),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      module.title,
-                      style: robotoBold.copyWith(
-                        fontSize: Dimensions.fontSizeExtraLarge,
-                        color: Theme.of(context).textTheme.bodyLarge!.color,
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsetsDirectional.only(
+              top: Dimensions.paddingSizeSmall,
+              start: Dimensions.paddingSizeSmall,
+              end: Dimensions.paddingSizeSmall,
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        module.title,
+                        style: robotoBold.copyWith(
+                          fontSize: Dimensions.fontSizeExtraLarge,
+                          color: context.appColors.textPrimary,
+                          height: 1.2,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 2),
-
-                    Text(
-                      module.subtitle,
-                      style: robotoRegular.copyWith(
-                        fontSize: Dimensions.fontSizeSmall,
-                        color: Theme.of(context).textTheme.bodyLarge!.color!.withValues(alpha: 0.5),
-                        height: 120 * 0.01,
-                      ),
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
+                      if (hasSubtitle) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          module.subtitle,
+                          style: robotoRegular.copyWith(
+                            fontSize: Dimensions.fontSizeSmall,
+                            color: context.appColors.textPrimary.withValues(
+                              alpha: 0.72,
+                            ),
+                            height: 1.25,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
-              ),
-              _ModuleVisual(iconUrl: module.iconUrl, emojiFallback: module.emojiFallback, size: 35),
-            ],
+                const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+                _ModuleMark(
+                  iconUrl: module.iconUrl,
+                  fallbackIcon: module.fallbackIcon,
+                  width: 72,
+                  height: 52,
+                ),
+              ],
+            ),
           ),
         ),
-
-        const Spacer(),
 
         Padding(
           padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
@@ -411,37 +577,45 @@ class _ModuleCard extends StatelessWidget {
                     module.title,
                     style: robotoBold.copyWith(
                       fontSize: Dimensions.fontSizeLarge,
-                      color: Theme.of(context).textTheme.bodyLarge!.color,
+                      color: context.appColors.textPrimary,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    module.subtitle,
-                    style: robotoRegular.copyWith(
-                      fontSize: Dimensions.fontSizeSmall,
-                      color: Theme.of(context).textTheme.bodyLarge!.color!.withValues(alpha: 0.5),
-                      height: 120 * 0.01,
+                  if (module.subtitle.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      module.subtitle,
+                      style: robotoRegular.copyWith(
+                        fontSize: Dimensions.fontSizeSmall,
+                        color: context.appColors.textPrimary.withValues(
+                          alpha: 0.72,
+                        ),
+                        height: 1.25,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                  ],
                 ],
               ),
             ),
             Padding(
               padding: const EdgeInsets.only(top: Dimensions.paddingSizeSmall),
-              child: _ModuleVisual(iconUrl: module.iconUrl, emojiFallback: module.emojiFallback, size: 32),
+              child: _ModuleVisual(
+                iconUrl: module.iconUrl,
+                fallbackIcon: module.fallbackIcon,
+                size: 32,
+              ),
             ),
           ],
         ),
 
         if (module.hasFlashSale)
-          const Positioned(
-            top: -5,
-            right: -5,
-            child: _FlashBadge(size: 15,),
+          const PositionedDirectional(
+            top: -4,
+            end: -4,
+            child: _FlashBadge(size: 16),
           ),
       ],
     );
@@ -455,14 +629,18 @@ class _ModuleCard extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _ModuleVisual(iconUrl: module.iconUrl, emojiFallback: module.emojiFallback, size: 32),
+              _ModuleVisual(
+                iconUrl: module.iconUrl,
+                fallbackIcon: module.fallbackIcon,
+                size: 32,
+              ),
               if (module.title.isNotEmpty) ...[
                 const SizedBox(height: 5),
                 Text(
                   module.title,
                   style: robotoBold.copyWith(
                     fontSize: Dimensions.fontSizeDefault,
-                    color: Theme.of(context).textTheme.bodyLarge!.color,
+                    color: context.appColors.textPrimary,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -472,30 +650,69 @@ class _ModuleCard extends StatelessWidget {
           ),
         ),
         if (module.hasFlashSale)
-          const Positioned(
-            top: -3,
-            right: -3,
-            child: _FlashBadge(size: 15,),
+          const PositionedDirectional(
+            top: -2,
+            end: -2,
+            child: _FlashBadge(size: 16),
           ),
       ],
     );
   }
 }
 
+class _ModuleMark extends StatelessWidget {
+  final String? iconUrl;
+  final IconData fallbackIcon;
+  final double width;
+  final double height;
+
+  const _ModuleMark({
+    required this.iconUrl,
+    required this.fallbackIcon,
+    required this.width,
+    required this.height,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final bool hasUrl = iconUrl != null && iconUrl!.isNotEmpty;
+    if (!hasUrl) {
+      return Icon(fallbackIcon, size: height * 0.7, color: context.appColors.textPrimary);
+    }
+    return CustomImage(
+      image: iconUrl!,
+      width: width,
+      height: height,
+      fit: BoxFit.contain,
+      cacheWidth: ImageCacheHelper.pixels(context, width),
+    );
+  }
+}
+
 class _ModuleVisual extends StatelessWidget {
   final String? iconUrl;
-  final String emojiFallback;
+  final IconData fallbackIcon;
   final double size;
 
-  const _ModuleVisual({required this.iconUrl, required this.emojiFallback, required this.size});
+  const _ModuleVisual({
+    required this.iconUrl,
+    required this.fallbackIcon,
+    required this.size,
+  });
 
   @override
   Widget build(BuildContext context) {
     final bool hasUrl = iconUrl != null && iconUrl!.isNotEmpty;
     if (hasUrl) {
-      return CustomImage(image: iconUrl!, height: size, width: size, cacheWidth: ImageCacheHelper.pixels(context, size));
+      return CustomImage(
+        image: iconUrl!,
+        height: size,
+        width: size,
+        fit: BoxFit.contain,
+        cacheWidth: ImageCacheHelper.pixels(context, size),
+      );
     }
-    return Text(emojiFallback, style: TextStyle(fontSize: size - 5));
+    return Icon(fallbackIcon, size: size, color: context.appColors.textPrimary);
   }
 }
 
@@ -506,7 +723,10 @@ class _ModulePillRow extends StatelessWidget {
 
   String? _offerText() {
     final TopOffer? offer = module.topOffer;
-    if (!module.hasFlashSale || offer == null || offer.discount == null || offer.discount == 0) {
+    if (!module.hasFlashSale ||
+        offer == null ||
+        offer.discount == null ||
+        offer.discount == 0) {
       return null;
     }
     final bool isPercent = offer.discountType == 'percent';
@@ -532,14 +752,16 @@ class _ModulePillRow extends StatelessWidget {
     }
 
     if (module.minDeliveryTime.isNotEmpty) {
-      pills.add(_Pill(
-        leading: Icon(
-          Icons.access_time_rounded,
-          size: 12,
-          color: Theme.of(context).textTheme.bodyLarge!.color!.withValues(alpha: 0.8),
+      pills.add(
+        _Pill(
+          leading: Icon(
+            Icons.access_time_rounded,
+            size: 12,
+            color: context.appColors.textPrimary.withValues(alpha: 0.8),
+          ),
+          text: module.minDeliveryTime,
         ),
-        text: module.minDeliveryTime,
-      ));
+      );
     }
 
     if (pills.isEmpty) {
@@ -548,7 +770,9 @@ class _ModulePillRow extends StatelessWidget {
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+      padding: const EdgeInsets.symmetric(
+        horizontal: Dimensions.paddingSizeSmall,
+      ),
       child: Row(
         children: [
           for (int i = 0; i < pills.length; i++) ...[
@@ -569,28 +793,28 @@ class _Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool light = Theme.of(context).brightness == Brightness.light;
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: leading == null ? 8 : 4,
         vertical: 5,
       ),
       decoration: BoxDecoration(
-        color: Theme.of(context).cardColor.withValues(alpha: 0.6),
+        color: light
+            ? context.appColors.card.withValues(alpha: 0.78)
+            : Colors.white.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (leading != null) ...[
-            leading!,
-            const SizedBox(width: 4),
-          ],
+          if (leading != null) ...[leading!, const SizedBox(width: 4)],
           Text(
             text,
             style: robotoSemiBold.copyWith(
               fontSize: Dimensions.fontSizeSmall,
-              color: Theme.of(context).textTheme.bodyLarge!.color!.withValues(alpha: 0.7),
-              height: 120 * 0.01,
+              color: context.appColors.textPrimary,
+              height: 1.2,
             ),
           ),
         ],
@@ -605,15 +829,22 @@ class _FlashBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: const BoxDecoration(
-        color: Color(0xFFE53935),
-        shape: BoxShape.circle,
+    final double box = size ?? 18;
+    return ExcludeSemantics(
+      child: Container(
+        width: box,
+        height: box,
+        decoration: BoxDecoration(
+          color: Theme.of(context).primaryColor,
+          shape: BoxShape.circle,
+        ),
+        alignment: Alignment.center,
+        child: Icon(
+          Icons.electric_bolt_rounded,
+          size: box * 0.58,
+          color: Theme.of(context).colorScheme.onPrimary,
+        ),
       ),
-      alignment: Alignment.center,
-      child: const Icon(Icons.electric_bolt, size: 10, color: Colors.white),
     );
   }
 }
@@ -623,7 +854,9 @@ class _ModuleSectionShimmer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color baseColor = Theme.of(context).disabledColor.withValues(alpha: 0.15);
+    final Color baseColor = Theme.of(
+      context,
+    ).disabledColor.withValues(alpha: 0.15);
     return Shimmer(
       duration: const Duration(seconds: 2),
       child: StaggeredGrid.count(
@@ -631,11 +864,31 @@ class _ModuleSectionShimmer extends StatelessWidget {
         mainAxisSpacing: Dimensions.paddingSizeSmall,
         crossAxisSpacing: Dimensions.paddingSizeSmall,
         children: [
-          StaggeredGridTile.extent(crossAxisCellCount: 6, mainAxisExtent: 160, child: _shimmerTile(baseColor)),
-          StaggeredGridTile.extent(crossAxisCellCount: 6, mainAxisExtent: 160, child: _shimmerTile(baseColor)),
-          StaggeredGridTile.extent(crossAxisCellCount: 6, mainAxisExtent: 110, child: _shimmerTile(baseColor)),
-          StaggeredGridTile.extent(crossAxisCellCount: 3, mainAxisExtent: 110, child: _shimmerTile(baseColor)),
-          StaggeredGridTile.extent(crossAxisCellCount: 3, mainAxisExtent: 110, child: _shimmerTile(baseColor)),
+          StaggeredGridTile.extent(
+            crossAxisCellCount: 6,
+            mainAxisExtent: 156,
+            child: _shimmerTile(baseColor),
+          ),
+          StaggeredGridTile.extent(
+            crossAxisCellCount: 6,
+            mainAxisExtent: 156,
+            child: _shimmerTile(baseColor),
+          ),
+          StaggeredGridTile.extent(
+            crossAxisCellCount: 6,
+            mainAxisExtent: 100,
+            child: _shimmerTile(baseColor),
+          ),
+          StaggeredGridTile.extent(
+            crossAxisCellCount: 3,
+            mainAxisExtent: 100,
+            child: _shimmerTile(baseColor),
+          ),
+          StaggeredGridTile.extent(
+            crossAxisCellCount: 3,
+            mainAxisExtent: 100,
+            child: _shimmerTile(baseColor),
+          ),
         ],
       ),
     );
@@ -645,7 +898,7 @@ class _ModuleSectionShimmer extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
+        borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
       ),
     );
   }

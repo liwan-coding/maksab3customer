@@ -168,7 +168,7 @@ class FoodModuleExploreRestaurantsListWidget extends StatelessWidget {
               child: FeaturedStoreCard(
                 data: store,
                 width: double.infinity,
-                imageHeight: 150,
+                imageHeight: 190,
                 isQuick: false,
                 onTap: () => _openStore(store),
               ),
@@ -238,7 +238,7 @@ class _ExploreShimmer extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                height: 150,
+                height: 190,
                 width: double.infinity,
                 decoration: BoxDecoration(
                   color: shimmerColor,

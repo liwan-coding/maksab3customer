@@ -160,8 +160,9 @@ class _TopPickImageHeader extends StatelessWidget {
               return ClipRRect(
                 borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
                 child: CustomImage(image: data.coverPhotoFullUrl ?? '', fit: BoxFit.cover,
+                  // Width only. Passing both axes makes the decoder stretch the
+                  // photo to the card, so the cover looks squashed.
                   cacheWidth: ImageCacheHelper.pixels(context, constraints.maxWidth),
-                  cacheHeight: ImageCacheHelper.pixels(context, constraints.maxHeight),
                 ),
               );
             }),

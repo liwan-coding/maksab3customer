@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:sixam_mart/features/banner/controllers/banner_controller.dart';
 import 'package:sixam_mart/features/order/controllers/order_controller.dart';
 import 'package:sixam_mart/features/smart_banner/controllers/smart_banner_controller.dart';
 import 'package:sixam_mart/features/pro/controllers/pro_controller.dart';
@@ -16,13 +17,18 @@ import 'package:sixam_mart/features/dashboard/widgets/top_picks_near_you_widget.
 import 'package:sixam_mart/features/home/screens/preference_screen.dart';
 import 'package:sixam_mart/features/home/widgets/home_new_module_section_widget.dart';
 import 'package:sixam_mart/features/home/widgets/home_smart_banner_widget.dart';
+import 'package:sixam_mart/helper/responsive_helper.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sliver_tools/sliver_tools.dart';
 
 class HomeNewScreen extends StatefulWidget {
   final Key searchHeaderKey;
   final ValueListenable<bool>? isSearchPinned;
-  const HomeNewScreen({super.key, required this.searchHeaderKey, this.isSearchPinned});
+  const HomeNewScreen({
+    super.key,
+    required this.searchHeaderKey,
+    this.isSearchPinned,
+  });
 
   @override
   State<HomeNewScreen> createState() => _HomeNewScreenState();
@@ -40,21 +46,26 @@ class _HomeNewScreenState extends State<HomeNewScreen> {
   void _schedulePreferenceScreen() {
     final int delayInSeconds = 3 + Random().nextInt(5);
     _preferenceScreenTimer = Timer(Duration(seconds: delayInSeconds), () {
-      if(!mounted || _preferenceScreenShown || !(ModalRoute.of(context)?.isCurrent ?? false)) {
+      if (!mounted ||
+          _preferenceScreenShown ||
+          !(ModalRoute.of(context)?.isCurrent ?? false)) {
         return;
       }
       _preferenceScreenShown = true;
-      Get.to(() => const PreferenceScreen(), transition: Transition.rightToLeft);
+      Get.to(
+        () => const PreferenceScreen(),
+        transition: Transition.rightToLeft,
+      );
     });
   }
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_){
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       Get.find<OrderController>().getLastOrders(isHome: false);
       Get.find<StoreController>().getFeaturedStoreList(fromHome: true);
-      if(Get.find<ProfileController>().userInfoModel?.proStatus ?? false) {
+      if (Get.find<ProfileController>().userInfoModel?.proStatus ?? false) {
         Get.find<ProController>().getProActiveOffer(moduleType: 'grocery');
       }
     });
@@ -109,72 +120,117 @@ class _HomeNewScreenState extends State<HomeNewScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final bool desktop = ResponsiveHelper.isDesktop(context);
+    // The floating nav pill is 62 tall and sits 15 above the scaffold edge.
+    // Android already insets that edge; iOS does not.
+    final double bottomClearance = desktop
+        ? Dimensions.paddingSizeExtraLarge
+        : 62 +
+              Dimensions.paddingSizeDefault +
+              Dimensions.paddingSizeLarge +
+              (GetPlatform.isAndroid
+                  ? 0.0
+                  : MediaQuery.viewPaddingOf(context).bottom);
+
     return MultiSliver(
-        children: [
-
-          /// Main Content
-          SliverToBoxAdapter(
-            child: Center(
-              child: Container(
-                width: Dimensions.webMaxWidth,
-                color: Theme.of(context).disabledColor.withAlpha(30),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-
-                    InFeedSearchHeader(
+      children: [
+        /// Main Content
+        SliverToBoxAdapter(
+          child: Center(
+            child: Container(
+              width: Dimensions.webMaxWidth,
+              color: Theme.of(context).cardColor,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ClipRRect(
+                    borderRadius: const BorderRadius.vertical(
+                      bottom: Radius.circular(Dimensions.radiusExtraLarge),
+                    ),
+                    child: InFeedSearchHeader(
                       pinned: widget.isSearchPinned,
-                      child: SearchAndQuickFilterWidget(key: widget.searchHeaderKey, isPinned: false, showQuickFilters: false, isHomeModule: true),
-                    ),
-
-                    HomeNewModuleSectionWidget(
-                      isExpanded: _moduleSectionExpanded,
-                      onExpandedChanged: _setModuleExpanded,
-                    ),
-
-                    _DimmableSection(
-                      isDimmed: _dimOverlayVisible,
-                      onDismiss: _hideDimOverlay,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-
-                          const HomeSmartBannerWidget(),
-
-                          const SizedBox(height: Dimensions.paddingSizeSmall),
-                          const LastOrdersSectionWidget(),
-
-                          const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                          Container(
-                            decoration: BoxDecoration(
-                              color: Theme.of(context).cardColor,
-                              borderRadius: const BorderRadius.vertical(top: Radius.circular(Dimensions.radiusLarge)),
-                            ),
-                            child: Column(children: [
-
-                              const SizedBox(height: Dimensions.paddingSizeLarge),
-
-                              const BannerSliderWidget(isFeatured: true),
-                              // const Divider(height: Dimensions.paddingSizeLarge),
-                              const SizedBox(height: Dimensions.paddingSizeExtraLarge),
-
-                              TopPicksNearYouWidget(title: "featured_stores_restaurants".tr, isFeatured: true),
-                            ]),
-                          ),
-                        ],
+                      child: SearchAndQuickFilterWidget(
+                        key: widget.searchHeaderKey,
+                        isPinned: false,
+                        showQuickFilters: false,
+                        isHomeModule: true,
                       ),
                     ),
+                  ),
 
-                  ],
-                ),
+                  HomeNewModuleSectionWidget(
+                    isExpanded: _moduleSectionExpanded,
+                    onExpandedChanged: _setModuleExpanded,
+                  ),
+
+                  _DimmableSection(
+                    isDimmed: _dimOverlayVisible,
+                    onDismiss: _hideDimOverlay,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const HomeSmartBannerWidget(),
+
+                        const LastOrdersSectionWidget(),
+
+                        _HomeDiscoveryFeed(bottomClearance: bottomClearance),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
-        ],
+        ),
+      ],
     );
   }
+}
 
+/// Banners and featured stores. Hidden once both have loaded empty, so the
+/// home does not keep a blank white panel under the services.
+class _HomeDiscoveryFeed extends StatelessWidget {
+  final double bottomClearance;
+  const _HomeDiscoveryFeed({required this.bottomClearance});
+
+  @override
+  Widget build(BuildContext context) {
+    return GetBuilder<BannerController>(
+      builder: (bannerController) {
+        return GetBuilder<StoreController>(
+          builder: (storeController) {
+            final images = bannerController.featuredBannerList;
+            final stores = storeController.featuredStoreList;
+            final bool showBanners = images == null || images.isNotEmpty;
+            final bool showStores = stores == null || stores.isNotEmpty;
+
+            if (!showBanners && !showStores) {
+              return SizedBox(height: bottomClearance);
+            }
+
+            return Padding(
+              padding: EdgeInsets.only(bottom: bottomClearance),
+              child: Column(
+                children: [
+                  if (showBanners) ...[
+                    const SizedBox(height: Dimensions.paddingSizeLarge),
+                    const BannerSliderWidget(isFeatured: true),
+                  ],
+                  if (showStores) ...[
+                    const SizedBox(height: Dimensions.paddingSizeExtraLarge),
+                    TopPicksNearYouWidget(
+                      title: 'featured_stores_restaurants'.tr,
+                      isFeatured: true,
+                    ),
+                  ],
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
 }
 
 class _DimmableSection extends StatelessWidget {
@@ -182,7 +238,11 @@ class _DimmableSection extends StatelessWidget {
   final VoidCallback onDismiss;
   final Widget child;
 
-  const _DimmableSection({required this.isDimmed, required this.onDismiss, required this.child});
+  const _DimmableSection({
+    required this.isDimmed,
+    required this.onDismiss,
+    required this.child,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -202,10 +262,14 @@ class _DimmableSection extends StatelessWidget {
               onTap: onDismiss,
               child: AnimatedOpacity(
                 opacity: isDimmed ? 1.0 : 0.0,
-                duration: const Duration(milliseconds: 250),
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 250),
                 curve: Curves.easeInOut,
                 child: const ClipPath(
-                  clipper: _DimYokeClipper(cornerRadius: Dimensions.radiusExtraLarge),
+                  clipper: _DimYokeClipper(
+                    cornerRadius: Dimensions.radiusExtraLarge,
+                  ),
                   child: ColoredBox(color: Color(0x66000000)),
                 ),
               ),
@@ -245,5 +309,6 @@ class _DimYokeClipper extends CustomClipper<Path> {
   }
 
   @override
-  bool shouldReclip(covariant _DimYokeClipper oldClipper) => cornerRadius != oldClipper.cornerRadius;
+  bool shouldReclip(covariant _DimYokeClipper oldClipper) =>
+      cornerRadius != oldClipper.cornerRadius;
 }
