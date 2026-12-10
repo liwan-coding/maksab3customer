@@ -313,6 +313,30 @@ class _CartModuleTabs extends StatelessWidget {
   }
 }
 
+/// Delivery time and distance on one line. Each run is isolated so digits
+/// and parentheses keep their order inside an RTL card.
+///
+/// `delivery_time` and `distance_label` are returned by the API as stored.
+/// The kilometre fallback is only used when the API sends no label.
+String _storeMeta(AllCartsStore? store) {
+  final String time = (store?.deliveryTime ?? '').trim();
+  final String distance = _storeDistance(store);
+  final StringBuffer line = StringBuffer();
+  if(time.isNotEmpty) line.write('\u2066$time\u2069');
+  if(time.isNotEmpty && distance.isNotEmpty) line.write(' ');
+  if(distance.isNotEmpty) line.write('\u2066($distance)\u2069');
+  return line.toString();
+}
+
+String _storeDistance(AllCartsStore? store) {
+  final String? label = store?.distanceLabel?.trim();
+  if(label != null && label.isNotEmpty) return label;
+  final double? km = store?.distanceKm;
+  if(km == null || km < 0) return '';
+  final String value = km > 100 ? '100+' : km.toStringAsFixed(km < 10 ? 1 : 0);
+  return '$value ${'km'.tr}';
+}
+
 class _StoreCartCard extends StatelessWidget {
   final AllCartsModel group;
   final VoidCallback onDelete;
@@ -360,25 +384,27 @@ class _StoreCartCard extends StatelessWidget {
                 child: Text(
                   store?.name ?? '',
                   style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge),
-                  maxLines: 1, overflow: TextOverflow.ellipsis,
                 ),
               ),
-              const SizedBox(height: 2),
-              Row(
-                children: [
-                  Image.asset(Images.biking, width: 14, height: 14),
+              if(_storeMeta(store).isNotEmpty) ...<Widget>[
+                const SizedBox(height: 2),
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+                  const Padding(
+                    padding: EdgeInsets.only(top: 1),
+                    child: Image(image: AssetImage(Images.biking), width: 14, height: 14),
+                  ),
                   const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                  Text(
-                    // The API's label carries the platform's configured unit; the
-                    // raw `distance_km` + hardcoded "km" is only the fallback.
-                    '${store?.deliveryTime} (${store?.distanceLabel ?? '${store?.distanceKm} km'})',
-                    style: robotoRegular.copyWith(
-                      fontSize: Dimensions.fontSizeSmall,
-                      color: Theme.of(context).disabledColor,
+                  Expanded(
+                    child: Text(
+                      _storeMeta(store),
+                      style: robotoRegular.copyWith(
+                        fontSize: Dimensions.fontSizeSmall,
+                        color: Theme.of(context).disabledColor,
+                      ),
                     ),
                   ),
-                ],
-              ),
+                ]),
+              ],
             ]),
           ),
           _StoreCartMenu(onAddMore: () =>  Get.to(() => StoreScreen(store: Store(id: store!.id), fromModule: false, slug: store.slug?? store.name ?? '')), onDelete: onDelete),
@@ -391,7 +417,6 @@ class _StoreCartCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall),
             child: Text(
               (bogoTitle != null && bogoTitle.isNotEmpty) ? bogoTitle : 'bogo_offer'.tr,
-              maxLines: 1, overflow: TextOverflow.ellipsis,
               style: robotoBold.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).primaryColor),
             ),
           ),
@@ -414,7 +439,10 @@ class _StoreCartCard extends StatelessWidget {
                 : _CartItemThumbStrip(carts: carts)),
             const SizedBox(width: Dimensions.paddingSizeSmall),
             Text(
+              // Keep the formatted amount in the order PriceConverter built it,
+              // so an RTL paragraph does not swap the currency symbol and digits.
               PriceConverter.convertPrice(subtotal),
+              textDirection: TextDirection.ltr,
               style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge),
             ),
           ]),
@@ -438,10 +466,8 @@ class _StoreCartCard extends StatelessWidget {
                     const SizedBox(width: Dimensions.paddingSizeExtraSmall),
                     Flexible(
                       child: Text(
-                        'add_more_items'.tr,
+                        'add_more'.tr,
                         style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ]),
@@ -449,20 +475,21 @@ class _StoreCartCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: Dimensions.paddingSizeSmall),
-            Expanded(
-              child: ElevatedButton(
-                onPressed: onViewCart,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Theme.of(context).primaryColor,
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.radiusDefault)),
+            ElevatedButton(
+              onPressed: onViewCart,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Theme.of(context).primaryColor,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: Dimensions.paddingSizeDefault,
+                  vertical: Dimensions.paddingSizeSmall,
                 ),
-                child: Text(
-                  'view_cart'.tr,
-                  style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: Colors.white),
-                ),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.radiusDefault)),
+              ),
+              child: Text(
+                'view_cart'.tr,
+                style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: Colors.white),
               ),
             ),
           ]),
@@ -542,7 +569,7 @@ class _BogoItemGroup extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: <Widget>[
       Text(
-        label, maxLines: 1, overflow: TextOverflow.ellipsis,
+        label,
         style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).disabledColor),
       ),
       const SizedBox(height: Dimensions.paddingSizeExtraSmall),
@@ -574,7 +601,7 @@ class _MoreItemsBadge extends StatelessWidget {
           color: Theme.of(context).cardColor,
           border: Border.all(color: Theme.of(context).primaryColor),
         ),
-        child: Text('+$count', style: robotoBold.copyWith(fontSize: Dimensions.fontSizeSmall)),
+        child: Text('\u2066+$count\u2069', style: robotoBold.copyWith(fontSize: Dimensions.fontSizeSmall)),
       ),
     ]);
   }
@@ -608,7 +635,7 @@ class _StoreCartMenu extends StatelessWidget {
           child: Row(children: <Widget>[
             Icon(Icons.add_circle_outline, size: 18, color: Theme.of(context).textTheme.bodyLarge?.color),
             const SizedBox(width: Dimensions.paddingSizeSmall),
-            Text('add_more_items'.tr, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault)),
+            Text('add_more'.tr, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault)),
           ]),
         ),
         PopupMenuItem<String>(

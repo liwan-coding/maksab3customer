@@ -5,6 +5,9 @@ import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/images.dart';
 import 'package:sixam_mart/util/styles.dart';
 
+/// Keeps "+2" from flipping to "2+" when the surrounding text is RTL.
+String _ltr(String value) => '\u2066$value\u2069';
+
 class BogoItemGroupWidget extends StatelessWidget {
   final String label;
   final List<String> thumbnails;
@@ -42,13 +45,13 @@ class BogoThumbCluster extends StatelessWidget {
       height: _thumbSize,
       child: Stack(children: <Widget>[
         for(int i = 0; i < visible; i++)
-          Positioned(
-            left: i * _overlap,
+          PositionedDirectional(
+            start: i * _overlap,
             child: _RoundThumb(imageUrl: images[i]),
           ),
         if(extra > 0)
-          Positioned(
-            left: visible * _overlap + Dimensions.paddingSizeExtraSmall,
+          PositionedDirectional(
+            start: visible * _overlap + Dimensions.paddingSizeExtraSmall,
             child: Container(
               height: _thumbSize, width: _thumbSize,
               alignment: Alignment.center,
@@ -57,7 +60,7 @@ class BogoThumbCluster extends StatelessWidget {
                 borderRadius: BorderRadius.circular(_radius),
               ),
               child: Text(
-                '+$extra',
+                _ltr('+$extra'),
                 style: robotoBold.copyWith(
                   fontSize: Dimensions.fontSizeSmall,
                   color: Theme.of(context).textTheme.bodyLarge?.color,
