@@ -83,6 +83,7 @@ class FoodItemCard extends StatelessWidget {
       child: SizedBox(
       width: width,
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
@@ -122,6 +123,7 @@ class FoodItemCard extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(left: 3),
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(

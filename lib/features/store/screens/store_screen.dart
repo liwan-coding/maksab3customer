@@ -424,8 +424,6 @@ class _StoreScreenState extends State<StoreScreen> {
         builder: (BuildContext context, SliverConstraints constraints) {
           final double width = constraints.crossAxisExtent;
           final int columns = _menuColumnCount(width);
-          final double cardWidth = _menuFoodWidth(width, columns);
-          final double extent = _menuFoodExtent(context, cardWidth);
           final Color sheet = Theme.of(context).cardColor;
           final List<Widget> slivers = <Widget>[];
           for (final _StoreRow row in rows) {
@@ -453,26 +451,30 @@ class _StoreScreenState extends State<StoreScreen> {
                 ),
               ));
             } else if (row is _ItemsGridRow) {
+              final int itemCount = row.items.length;
+              final int rowCount = (itemCount / columns).ceil();
               slivers.add(DecoratedSliver(
                 decoration: BoxDecoration(color: sheet),
                 sliver: SliverPadding(
                   padding: const EdgeInsets.fromLTRB(_menuGridHorizontal, 0, _menuGridHorizontal, 8),
-                  sliver: SliverGrid(
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: columns,
-                      mainAxisSpacing: _menuMainSpacing,
-                      crossAxisSpacing: _menuCrossSpacing,
-                      mainAxisExtent: extent,
-                    ),
-                    delegate: SliverChildBuilderDelegate(
-                      (BuildContext context, int index) => FoodItemCard(
-                        data: _storeMenuItem(row.items[index], store),
-                        width: cardWidth,
-                        index: index,
-                        inStore: true,
-                      ),
-                      childCount: row.items.length,
-                    ),
+                  sliver: SliverList.builder(
+                    itemCount: rowCount,
+                    itemBuilder: (BuildContext context, int rowIndex) {
+                      return Padding(
+                        padding: EdgeInsets.only(bottom: rowIndex == rowCount - 1 ? 0 : _menuMainSpacing),
+                        child: _MenuFoodRow(
+                          columns: columns,
+                          start: rowIndex * columns,
+                          itemCount: itemCount,
+                          buildItem: (int index, double slotWidth) => FoodItemCard(
+                            data: _storeMenuItem(row.items[index], store),
+                            width: slotWidth,
+                            index: index,
+                            inStore: true,
+                          ),
+                        ),
+                      );
+                    },
                   ),
                 ),
               ));
@@ -2017,7 +2019,7 @@ sealed class _StoreRow {
 
 const double _menuGridHorizontal = 15;
 const double _menuCrossSpacing = 10;
-const double _menuMainSpacing = 18;
+const double _menuMainSpacing = 12;
 
 int _menuColumnCount(double width) {
   if (width >= 1000) return 4;
@@ -2025,14 +2027,41 @@ int _menuColumnCount(double width) {
   return 2;
 }
 
-double _menuFoodWidth(double viewport, int columns) {
-  return (viewport - _menuGridHorizontal * 2 - _menuCrossSpacing * (columns - 1)) / columns;
-}
+/// One product row. Height follows the taller card, so a short name does not
+/// leave a reserved hole above the next row.
+class _MenuFoodRow extends StatelessWidget {
+  final int columns;
+  final int start;
+  final int itemCount;
+  final Widget Function(int index, double width) buildItem;
 
-/// [FoodItemCard] is 310 tall at width 158 in the most-popular rail.
-double _menuFoodExtent(BuildContext context, double cardWidth) {
-  final double scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.35);
-  return cardWidth + 152 * scale;
+  const _MenuFoodRow({
+    required this.columns,
+    required this.start,
+    required this.itemCount,
+    required this.buildItem,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (int column = 0; column < columns; column++) ...<Widget>[
+          if (column > 0) const SizedBox(width: _menuCrossSpacing),
+          Expanded(
+            child: start + column < itemCount
+                ? LayoutBuilder(
+                    builder: (BuildContext context, BoxConstraints constraints) {
+                      return buildItem(start + column, constraints.maxWidth);
+                    },
+                  )
+                : const SizedBox.shrink(),
+          ),
+        ],
+      ],
+    );
+  }
 }
 
 Item _storeMenuItem(StoreCardItem data, Store store) {
@@ -2066,25 +2095,24 @@ class _StoreItemsLoadingList extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
-        final double width = constraints.maxWidth;
-        final int columns = _menuColumnCount(width);
-        final double cardWidth = _menuFoodWidth(width, columns);
-        final double extent = _menuFoodExtent(context, cardWidth);
+        final int columns = _menuColumnCount(constraints.maxWidth);
         return ColoredBox(
           color: Theme.of(context).cardColor,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(_menuGridHorizontal, 16, _menuGridHorizontal, 8),
-            child: GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: columns * 2,
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: columns,
-                mainAxisSpacing: _menuMainSpacing,
-                crossAxisSpacing: _menuCrossSpacing,
-                mainAxisExtent: extent,
-              ),
-              itemBuilder: (BuildContext context, int index) => const _MenuFoodSkeleton(),
+            child: Column(
+              children: [
+                for (int rowIndex = 0; rowIndex < 2; rowIndex++)
+                  Padding(
+                    padding: EdgeInsets.only(bottom: rowIndex == 1 ? 0 : _menuMainSpacing),
+                    child: _MenuFoodRow(
+                      columns: columns,
+                      start: rowIndex * columns,
+                      itemCount: columns * 2,
+                      buildItem: (_, _) => const _MenuFoodSkeleton(),
+                    ),
+                  ),
+              ],
             ),
           ),
         );
@@ -2101,7 +2129,7 @@ class _MenuFoodSkeleton extends StatelessWidget {
     final Color bone = Theme.of(context).brightness == Brightness.dark
         ? Colors.white.withValues(alpha: 0.12)
         : const Color(0xFFE9E9E9);
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
       AspectRatio(
         aspectRatio: 1,
         child: Container(decoration: BoxDecoration(color: bone, borderRadius: BorderRadius.circular(Dimensions.radiusLarge))),

@@ -148,18 +148,22 @@ class StoreScreenShimmerWidget extends StatelessWidget {
                 builder: (BuildContext context, BoxConstraints constraints) {
                   final int columns = constraints.maxWidth >= 1000 ? 4 : constraints.maxWidth >= 680 ? 3 : 2;
                   const double spacing = 10;
-                  final double cardWidth = (constraints.maxWidth - spacing * (columns - 1)) / columns;
-                  return GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: columns * 2,
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: columns,
-                      mainAxisSpacing: 18,
-                      crossAxisSpacing: spacing,
-                      mainAxisExtent: cardWidth + 152,
-                    ),
-                    itemBuilder: (BuildContext context, int index) => const _MenuFoodPlaceholder(),
+                  return Column(
+                    children: [
+                      for (int rowIndex = 0; rowIndex < 2; rowIndex++)
+                        Padding(
+                          padding: EdgeInsets.only(bottom: rowIndex == 1 ? 0 : 12),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              for (int column = 0; column < columns; column++) ...<Widget>[
+                                if (column > 0) const SizedBox(width: spacing),
+                                const Expanded(child: _MenuFoodPlaceholder()),
+                              ],
+                            ],
+                          ),
+                        ),
+                    ],
                   );
                 },
               ),
@@ -195,7 +199,7 @@ class _MenuFoodPlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
       AspectRatio(
         aspectRatio: 1,
         child: Container(decoration: BoxDecoration(color: _shimmerColor(context), borderRadius: BorderRadius.circular(Dimensions.radiusLarge))),
