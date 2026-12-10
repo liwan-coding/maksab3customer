@@ -113,15 +113,9 @@ class WalletShimmer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GridView.builder(
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisSpacing: 50,
-        mainAxisSpacing: ResponsiveHelper.isDesktop(context) ? Dimensions.paddingSizeLarge : 0.01,
-        childAspectRatio: ResponsiveHelper.isDesktop(context) ? 5 : 3.8,
-        crossAxisCount: ResponsiveHelper.isMobile(context) ? 1 : 1,
-      ),
-      physics:  const NeverScrollableScrollPhysics(),
-      shrinkWrap:  true,
+    return ListView.builder(
+      physics: const NeverScrollableScrollPhysics(),
+      shrinkWrap: true,
       itemCount: 10,
       padding: EdgeInsets.only(top: ResponsiveHelper.isDesktop(context) ? 28 : 25),
       itemBuilder: (context, index) {
@@ -130,7 +124,7 @@ class WalletShimmer extends StatelessWidget {
           child: Shimmer(
             duration: const Duration(seconds: 2),
             enabled: walletController.transactionList == null,
-            child: Column(children: [
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
               Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
