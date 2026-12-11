@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:sixam_mart/features/profile/domain/constant.dart';
+import 'package:sixam_mart/theme/app_colors.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/styles.dart';
 
@@ -18,51 +19,48 @@ class ProfileMenuSectionWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     if (items.isEmpty) return const SizedBox.shrink();
 
-    return Container(
-      margin: const EdgeInsets.symmetric(
-        horizontal: Dimensions.paddingSizeDefault,
-        vertical: Dimensions.paddingSizeSmall,
-      ),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
-        // boxShadow: lightShadow,
+    final AppColors colors = context.appColors;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        Dimensions.paddingSizeDefault,
+        Dimensions.paddingSizeLarge,
+        Dimensions.paddingSizeDefault,
+        0,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Dimensions.paddingSizeDefault,
-              Dimensions.paddingSizeDefault,
-              Dimensions.paddingSizeDefault,
-              Dimensions.paddingSizeSmall,
-            ),
+            padding: const EdgeInsetsDirectional.only(start: 4, bottom: 8),
             child: Text(
               titleKey.tr,
-              style: robotoRegular.copyWith(
-                fontSize: Dimensions.fontSizeLarge,
-                color: Theme.of(context).disabledColor,
+              style: robotoSemiBold.copyWith(
+                fontSize: Dimensions.fontSizeSmall,
+                color: colors.textPrimary,
               ),
             ),
           ),
-          ...List.generate(items.length, (index) {
-            final isLast = index == items.length - 1;
-            return Column(
+          Material(
+            color: colors.card,
+            clipBehavior: Clip.antiAlias,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
+              side: BorderSide(color: colors.border),
+            ),
+            child: Column(
               children: [
-                _ProfileMenuTile(item: items[index]),
-                if (!isLast)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-                    child: Divider(
-                      height: 1,
-                      thickness: 1,
-                      color: Theme.of(context).disabledColor.withValues(alpha: 0.15),
+                for (int index = 0; index < items.length; index++) ...[
+                  _ProfileMenuTile(item: items[index]),
+                  if (index != items.length - 1)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(start: 58),
+                      child: Divider(height: 1, thickness: 1, color: colors.border),
                     ),
-                  ),
+                ],
               ],
-            );
-          }),
+            ),
+          ),
         ],
       ),
     );
@@ -75,7 +73,8 @@ class _ProfileMenuTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color textColor = item.color ?? Theme.of(context).textTheme.bodyLarge?.color ?? Colors.black;
+    final AppColors colors = context.appColors;
+    final Color textColor = item.color ?? colors.textPrimary;
 
     return InkWell(
       onTap: () {
@@ -85,36 +84,48 @@ class _ProfileMenuTile extends StatelessWidget {
           Get.toNamed(item.route!);
         }
       },
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Dimensions.paddingSizeDefault,
-          vertical: Dimensions.paddingSizeDefault,
-        ),
-        child: Row(
-          children: [
-            Image.asset(
-              item.iconAsset,
-              width: 16,
-              height: 16,
-              fit: BoxFit.contain,
-              color: Theme.of(context).textTheme.bodyLarge!.color!.withValues(alpha: 0.6),
-            ),
-            const SizedBox(width: Dimensions.paddingSizeDefault),
-            Expanded(
-              child: Text(
-                item.titleKey.tr,
-                style: robotoMedium.copyWith(
-                  fontSize: Dimensions.fontSizeDefault,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 52),
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 8, 8),
+          child: Row(
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: colors.surfaceMuted,
+                  borderRadius: BorderRadius.circular(Dimensions.radiusMedium),
+                ),
+                child: Image.asset(
+                  item.iconAsset,
+                  width: 18,
+                  height: 18,
+                  fit: BoxFit.contain,
                   color: textColor,
                 ),
               ),
-            ),
-            // Icon(
-            //   Icons.arrow_forward_ios_rounded,
-            //   size: 14,
-            //   color: Theme.of(context).disabledColor,
-            // ),
-          ],
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  item.titleKey.tr,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: robotoMedium.copyWith(
+                    fontSize: Dimensions.fontSizeDefault,
+                    height: 1.3,
+                    color: textColor,
+                  ),
+                ),
+              ),
+              Icon(
+                Icons.chevron_right_rounded,
+                size: 22,
+                color: colors.textSecondary,
+              ),
+            ],
+          ),
         ),
       ),
     );

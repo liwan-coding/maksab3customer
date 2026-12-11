@@ -14,6 +14,7 @@ import 'package:sixam_mart/helper/auth_helper.dart';
 import 'package:sixam_mart/helper/module_helper.dart';
 import 'package:sixam_mart/helper/responsive_helper.dart';
 import 'package:sixam_mart/helper/route_helper.dart';
+import 'package:sixam_mart/theme/app_colors.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/images.dart';
 
@@ -36,45 +37,51 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Theme.of(context).disabledColor.withAlpha(20),
-      appBar: CustomAppBar(title: 'my_profile'.tr, backButton: widget.onBackPressed != null, onBackPressed: widget.onBackPressed),
-      body: SafeArea(
-        child: Column(
-          children: [
-            const Divider(height: 0.2),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeLarge),
-                child: Column(
-                  children: [
-                    const ProfileHeaderCardWidget(),
-                    const SizedBox(height: Dimensions.paddingSizeDefault),
-                    const ProfileStatCardsWidget(),
-                    const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                    ProfileMenuSectionWidget(
-                      titleKey: 'general',
-                      items: _buildGeneralItems(),
-                    ),
-                    ProfileMenuSectionWidget(
-                      titleKey: 'promotional_activity',
-                      items: _buildPromotionalItems(),
-                    ),
-                    ProfileMenuSectionWidget(
-                      titleKey: 'earnings',
-                      items: _buildEarningsItems(context),
-                    ),
-                    ProfileMenuSectionWidget(
-                      titleKey: 'help_and_support',
-                      items: _buildHelpAndSupportItems(),
-                    ),
+    final bool embeddedInDashboard = widget.onBackPressed != null && !ResponsiveHelper.isDesktop(context);
+    final double bottomPadding = embeddedInDashboard ? 108 : Dimensions.paddingSizeExtraLarge;
 
-                    const ProfileLogoutButtonWidget(),
-                  ],
-                ),
+    return Scaffold(
+      backgroundColor: context.appColors.background,
+      appBar: CustomAppBar(
+        title: 'my_profile'.tr,
+        backButton: widget.onBackPressed != null,
+        onBackPressed: widget.onBackPressed,
+        backgroundColor: context.appColors.headerTint,
+      ),
+      body: SafeArea(
+        top: false,
+        bottom: !embeddedInDashboard,
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: SingleChildScrollView(
+              padding: EdgeInsets.only(bottom: bottomPadding),
+              child: Column(
+                children: [
+                  const ProfileHeaderCardWidget(),
+                  const ProfileStatCardsWidget(),
+                  ProfileMenuSectionWidget(
+                    titleKey: 'general',
+                    items: _buildGeneralItems(),
+                  ),
+                  ProfileMenuSectionWidget(
+                    titleKey: 'promotional_activity',
+                    items: _buildPromotionalItems(),
+                  ),
+                  ProfileMenuSectionWidget(
+                    titleKey: 'earnings',
+                    items: _buildEarningsItems(context),
+                  ),
+                  ProfileMenuSectionWidget(
+                    titleKey: 'help_and_support',
+                    items: _buildHelpAndSupportItems(),
+                  ),
+                  const ProfileLogoutButtonWidget(),
+                ],
               ),
             ),
-          ],
+          ),
         ),
       ),
     );

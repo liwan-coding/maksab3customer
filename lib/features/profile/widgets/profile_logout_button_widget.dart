@@ -10,7 +10,7 @@ import 'package:sixam_mart/features/profile/widgets/logout_confirmation_bottom_s
 import 'package:sixam_mart/features/rental_module/rental_cart_screen/controllers/taxi_cart_controller.dart';
 import 'package:sixam_mart/features/splash/controllers/splash_controller.dart';
 import 'package:sixam_mart/helper/auth_helper.dart';
-import 'package:sixam_mart/helper/route_helper.dart';
+import 'package:sixam_mart/theme/app_colors.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/styles.dart';
 
@@ -19,63 +19,79 @@ class ProfileLogoutButtonWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Rebuild on login/logout: both transitions call ProfileController.update()
-    // (getUserInfo() on sign-in, clearUserInfo() on logout), so the button
-    // re-reads the auth state and swaps the Sign in / Logout label + action.
-    return GetBuilder<ProfileController>(builder: (profileController) {
-      final bool isLoggedIn = AuthHelper.isLoggedIn();
+    // Hidden for guests: sign-in lives in the header. ProfileController.update()
+    // on logout rebuilds this and removes the button once the token is cleared.
+    return GetBuilder<ProfileController>(builder: (_) {
+      if (!AuthHelper.isLoggedIn()) return const SizedBox.shrink();
 
-      return InkWell(
-        onTap: () async {
-          if (isLoggedIn) {
-          showModalBottomSheet(
-            context: context, isScrollControlled: true, backgroundColor: Colors.transparent,
-            builder: (con) => LogoutConfirmationBottomSheetWidget(
-              onYesPressed: () async {
-                Get.find<AuthController>().resetOtpView();
-                Get.find<ProfileController>().clearUserInfo();
-                Get.find<AuthController>().socialLogout();
-                Get.find<CartController>().clearCartList();
-                Get.find<FavouriteController>().removeFavourite();
-                await Get.find<AuthController>().clearSharedData();
-                Get.find<HomeController>().forcefullyNullCashBackOffers();
-                if (Get.find<SplashController>().module != null) {
-                  Get.find<TaxiCartController>().getCarCartList();
-                }
-                // Refresh after the token is actually cleared so the button
-                // re-reads isLoggedIn() == false and shows "Sign in".
-                Get.find<ProfileController>().update();
-                Get.back();
-                showCustomSnackBar('logout_successful'.tr, isError: false);
-              },
-            ),
-          );
-        } else {
-          Get.find<FavouriteController>().removeFavourite();
-          await Get.toNamed(RouteHelper.getSignInRoute(Get.currentRoute));
-          if (AuthHelper.isLoggedIn()) {
-            await Get.find<FavouriteController>().getFavouriteList();
-            Get.find<ProfileController>().getUserInfo();
-          }
-        }
-      },
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(
-              Icons.logout, size: 18, color: Colors.red,
-            ),
-            const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-            Text(
-              isLoggedIn ? 'logout'.tr : 'sign_in'.tr,
-              style: robotoSemiBold.copyWith(fontSize: Dimensions.fontSizeLarge),
-            ),
-          ],
+      final AppColors colors = context.appColors;
+      final Color actionColor = Theme.of(context).colorScheme.error;
+
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(
+          Dimensions.paddingSizeDefault,
+          Dimensions.paddingSizeLarge,
+          Dimensions.paddingSizeDefault,
+          0,
         ),
-      ),
+        child: Material(
+          color: colors.card,
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
+            side: BorderSide(color: colors.border),
+          ),
+          child: InkWell(
+            onTap: () => _confirmLogout(context),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 52),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: 12),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.logout_rounded, size: 20, color: actionColor),
+                    const SizedBox(width: Dimensions.paddingSizeSmall),
+                    Flexible(
+                      child: Text(
+                        'logout'.tr,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: robotoSemiBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: actionColor),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
       );
     });
+  }
+
+  void _confirmLogout(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (con) => LogoutConfirmationBottomSheetWidget(
+        onYesPressed: () async {
+          Get.find<AuthController>().resetOtpView();
+          Get.find<ProfileController>().clearUserInfo();
+          Get.find<AuthController>().socialLogout();
+          Get.find<CartController>().clearCartList();
+          Get.find<FavouriteController>().removeFavourite();
+          await Get.find<AuthController>().clearSharedData();
+          Get.find<HomeController>().forcefullyNullCashBackOffers();
+          if (Get.find<SplashController>().module != null) {
+            Get.find<TaxiCartController>().getCarCartList();
+          }
+          Get.find<ProfileController>().update();
+          Get.back();
+          showCustomSnackBar('logout_successful'.tr, isError: false);
+        },
+      ),
+    );
   }
 }

@@ -23,8 +23,9 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final bool isCart;
   final VoidCallback? onSearchTap;
   final bool isSearchActive;
+  final Color? backgroundColor;
   const CustomAppBar({super.key, required this.title, this.backButton = true, this.onBackPressed, this.showCart = false, this.leadingIcon,
-    this.onVegFilterTap, this.type, this.menuWidget, this.subtitle, this.isCart = false, this.cartSubtitle, this.onSearchTap, this.isSearchActive = false});
+    this.onVegFilterTap, this.type, this.menuWidget, this.subtitle, this.isCart = false, this.cartSubtitle, this.onSearchTap, this.isSearchActive = false, this.backgroundColor});
 
   @override
   Widget build(BuildContext context) {
@@ -69,7 +70,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
           child: Text(subtitle!, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault)),
         ),
       ) : null,
-      backgroundColor: Theme.of(context).cardColor,
+      backgroundColor: backgroundColor ?? Theme.of(context).cardColor,
       surfaceTintColor: Colors.transparent,
       shadowColor: Colors.transparent,
       elevation: 0,
