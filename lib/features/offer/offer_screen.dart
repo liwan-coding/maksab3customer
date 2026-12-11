@@ -440,7 +440,8 @@ class _OfferScreenState extends State<OfferScreen> {
     if (restaurants.isEmpty) {
       return _buildNoResultsView(context: context);
     }
-    final double storeImageHeight = (MediaQuery.of(context).size.width * 0.38).clamp(130.0, 220.0);
+    final double cardWidth = MediaQuery.sizeOf(context).width - (Dimensions.paddingSizeDefault * 2);
+    final double storeImageHeight = (cardWidth * 9 / 16).clamp(190.0, 280.0);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
       Gaps.verticalGapOf(Dimensions.paddingSizeDefault),
       Padding(
@@ -1149,7 +1150,8 @@ class _OfferShimmer extends StatelessWidget {
     final Size screenSize = MediaQuery.of(context).size;
     final double cardWidth = screenSize.width * 0.40;
     final double itemListHeight = cardWidth + (screenSize.height * 0.19).clamp(140.0, 170.0);
-    final double storeImageHeight = (screenSize.width * 0.38).clamp(130.0, 220.0);
+    final double storeCardWidth = screenSize.width - (Dimensions.paddingSizeDefault * 2);
+    final double storeImageHeight = (storeCardWidth * 9 / 16).clamp(190.0, 280.0);
 
     return Shimmer(
       duration: const Duration(seconds: 2),

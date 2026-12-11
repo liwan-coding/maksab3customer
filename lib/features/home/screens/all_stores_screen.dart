@@ -192,6 +192,8 @@ class _AllStoresScreenState extends State<AllStoresScreen> {
                 );
               }
 
+              final double storeImageHeight = _storeCoverHeight(context);
+
               return RefreshIndicator.adaptive(
                 onRefresh: _onRefresh,
                 child: SingleChildScrollView(
@@ -219,7 +221,7 @@ class _AllStoresScreenState extends State<AllStoresScreen> {
                             child: FeaturedStoreCard(
                               data: data.store,
                               width: double.infinity,
-                              imageHeight: 150,
+                              imageHeight: storeImageHeight,
                               isQuick: widget.mode == AllStoresMode.quickDelivery,
                               onTap: () => _openStore(data),
                             ),
@@ -236,6 +238,12 @@ class _AllStoresScreenState extends State<AllStoresScreen> {
         ]),
       ),
     );
+  }
+
+  /// 16:9 of the card. The old fixed 150px strip cropped the cover on a phone.
+  double _storeCoverHeight(BuildContext context) {
+    final double cardWidth = MediaQuery.sizeOf(context).width - (Dimensions.paddingSizeDefault * 2);
+    return (cardWidth * 9 / 16).clamp(190.0, 280.0);
   }
 
   // Returns (rows, isInitialLoading, totalSize, currentOffset) for the active mode.
