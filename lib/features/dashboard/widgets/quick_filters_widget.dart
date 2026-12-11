@@ -9,6 +9,11 @@ import 'package:sixam_mart/util/images.dart';
 import 'package:sixam_mart/util/styles.dart';
 
 class QuickFiltersWidget extends StatelessWidget {
+  /// Tile height. [SearchAndQuickFilterWidget] reserves this plus the gap
+  /// above the row, so the sticky header and the in-feed copy stay aligned.
+  static const double rowHeight = 72;
+  static const double tileWidth = 168;
+
   final bool? isPadding;
   final List<FoodModuleQuickFilterItem> items;
   // When provided, overrides the built-in food navigation so other modules
@@ -29,8 +34,12 @@ class QuickFiltersWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (items.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
     return SizedBox(
-      height: 40,
+      height: rowHeight,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
@@ -38,10 +47,13 @@ class QuickFiltersWidget extends StatelessWidget {
         separatorBuilder: (context, index) => const SizedBox(width: Dimensions.paddingSizeSmall),
         itemBuilder: (context, index) {
           final FoodModuleQuickFilterItem item = items[index];
-          final padding = index == 0 ? const EdgeInsets.only(left: 16)
-            : index == items.length - 1 ? const EdgeInsets.only(right: 16) : EdgeInsets.zero;
+          final EdgeInsetsDirectional edgePadding = index == 0
+              ? const EdgeInsetsDirectional.only(start: 16)
+              : index == items.length - 1
+                  ? const EdgeInsetsDirectional.only(end: 16)
+                  : EdgeInsetsDirectional.zero;
           return Padding(
-            padding: (isPadding ?? false) ? padding : EdgeInsets.zero,
+            padding: (isPadding ?? false) ? edgePadding : EdgeInsets.zero,
             child: _QuickFilterCard(item: item, onTap: () => onItemTap != null ? onItemTap!(item) : _handleTap(context, item)),
           );
         },
@@ -81,48 +93,98 @@ class _QuickFilterCard extends StatelessWidget {
 
   const _QuickFilterCard({required this.item, required this.onTap});
 
+  static const double _plateSize = 48;
+
   @override
   Widget build(BuildContext context) {
-    final Color borderColor = context.appColors.border;
-    // final Color shadowColor = Theme.of(context).disabledColor.withValues(alpha: 0.06);
-    final BorderRadius radius = BorderRadius.circular(Dimensions.radiusExtraLarge + Dimensions.radiusSmall);
+    final Color accent = _accentFor(context);
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final Color wash = accent.withValues(alpha: isDark ? 0.22 : 0.14);
+    final BorderRadius radius = BorderRadius.circular(Dimensions.radiusLarge);
+    final String label = item.titleKey.tr;
 
-    return Center(
-      child: Material(
-        color: Theme.of(context).cardColor,
-        borderRadius: radius,
-        child: InkWell(
-          borderRadius: radius,
-          onTap: onTap,
-          child: Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: Dimensions.paddingSizeSmall,
-              vertical: Dimensions.paddingSizeSmall - 2,
-            ),
-            decoration: BoxDecoration(
+    return Semantics(
+      button: true,
+      label: label,
+      child: ExcludeSemantics(
+        child: SizedBox(
+          width: QuickFiltersWidget.tileWidth,
+          height: QuickFiltersWidget.rowHeight,
+          child: Material(
+            color: wash,
+            borderRadius: radius,
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onTap,
               borderRadius: radius,
-              border: Border.all(color: borderColor),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                (item.image != null)
-                    ? Image.asset(item.image!, height: 14)
-                    : Icon(item.icon, size: 14, color: item.color ?? context.appColors.warning),
-                const SizedBox(width: Dimensions.paddingSizeSmall),
-                Text(
-                  item.titleKey.tr,
-                  style: robotoSemiBold.copyWith(
-                    fontSize: Dimensions.fontSizeSmall,
-                    color: Theme.of(context).textTheme.bodyLarge?.color,
-                  ),
+              splashColor: accent.withValues(alpha: 0.18),
+              highlightColor: accent.withValues(alpha: 0.08),
+              child: Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(8, 8, 12, 8),
+                child: Row(
+                  children: [
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).cardColor,
+                        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                      ),
+                      child: SizedBox(
+                        width: _plateSize,
+                        height: _plateSize,
+                        child: item.image != null
+                            ? Padding(
+                                padding: const EdgeInsets.all(6),
+                                child: Image.asset(
+                                  item.image!,
+                                  fit: BoxFit.contain,
+                                  excludeFromSemantics: true,
+                                ),
+                              )
+                            : Icon(item.icon ?? Icons.tune_rounded, size: 26, color: accent),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        label,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.start,
+                        style: robotoSemiBold.copyWith(
+                          fontSize: Dimensions.fontSizeDefault,
+                          height: 1.2,
+                          color: Theme.of(context).textTheme.bodyLarge?.color,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
       ),
     );
+  }
+
+  /// Each shortcut keeps its own wash so the row can be scanned by colour,
+  /// using brand roles rather than one shared chip style.
+  Color _accentFor(BuildContext context) {
+    if (item.color != null) {
+      return item.color!;
+    }
+    switch (item.titleKey) {
+      case 'offers':
+        return context.appColors.offer;
+      case 'express_delivery':
+        return Theme.of(context).colorScheme.secondary;
+      case 'top_rated':
+        return context.appColors.warning;
+      case 'nearby':
+        return Theme.of(context).colorScheme.primary;
+      default:
+        return Theme.of(context).colorScheme.primary;
+    }
   }
 }
 

@@ -5,9 +5,11 @@ import 'package:sixam_mart/features/dashboard/widgets/search_widget.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 
 class SearchAndQuickFilterWidget extends StatelessWidget {
-  static const double height = 135;
-  static const double topFilterHeight = Dimensions.paddingSizeDefault + 40;
-  static const double searchOnlyHeight = height - topFilterHeight;
+  /// Search block only. MainScreen pins the explore-restaurant filter to this,
+  /// so it stays put when the shortcut row below it grows.
+  static const double searchOnlyHeight = 80;
+  static const double topFilterHeight = Dimensions.paddingSizeDefault + QuickFiltersWidget.rowHeight;
+  static const double height = searchOnlyHeight + topFilterHeight;
   final bool isPinned;
   final bool showQuickFilters;
   final double topFilterScrollOutOffset;
@@ -26,11 +28,13 @@ class SearchAndQuickFilterWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final double pinnedTopFilterScrollOutOffset = topFilterScrollOutOffset.clamp(0, topFilterHeight).toDouble();
-    final double visibleTopFilterHeight = showQuickFilters ? topFilterHeight - pinnedTopFilterScrollOutOffset : 0;
+    final bool hasQuickFilters = showQuickFilters && (quickFilterItems == null || quickFilterItems!.isNotEmpty);
+    final double activeTopFilterHeight = hasQuickFilters ? topFilterHeight : 0;
+    final double pinnedTopFilterScrollOutOffset = topFilterScrollOutOffset.clamp(0, activeTopFilterHeight).toDouble();
+    final double visibleTopFilterHeight = activeTopFilterHeight - pinnedTopFilterScrollOutOffset;
 
     return SizedBox(
-      height: showQuickFilters ? height - pinnedTopFilterScrollOutOffset : searchOnlyHeight,
+      height: (hasQuickFilters ? height : searchOnlyHeight) - pinnedTopFilterScrollOutOffset,
       child: Container(
         decoration: BoxDecoration(
           color: Theme.of(context).cardColor,
@@ -57,7 +61,7 @@ class SearchAndQuickFilterWidget extends StatelessWidget {
                   ),
                   child: SearchNewWidget(isPinnedStyle: isPinned, isHomeModule: isHomeModule),
                 ),
-                if(showQuickFilters)
+                if(hasQuickFilters)
                   SizedBox(
                     height: visibleTopFilterHeight,
                     child: ClipRect(
