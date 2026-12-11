@@ -540,7 +540,7 @@ class _BogoCartStrip extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(top: 20),
                 child: Icon(
-                  Directionality.of(context) == TextDirection.ltr ? Icons.arrow_forward : Icons.arrow_back,
+                  Icons.arrow_forward,
                   size: 16, color: Theme.of(context).hintColor,
                 ),
               ),

@@ -80,7 +80,7 @@ class _ItemThatYouLoveViewState extends State<ItemThatYouLoveView> {
                 top: 150, right: 10,
                 child: InkWell(
                   onTap: () => swiperController.next(),
-                  child: Icon(Icons.arrow_forward, color: Theme.of(context).primaryColor),
+                  child: Icon(Icons.arrow_forward, color: Theme.of(context).primaryColor, textDirection: TextDirection.ltr),
                 ),
               ),
 
@@ -88,7 +88,7 @@ class _ItemThatYouLoveViewState extends State<ItemThatYouLoveView> {
                 top: 150, left: 10,
                 child: InkWell(
                   onTap: () => swiperController.previous(),
-                  child: Icon(Icons.arrow_back, color: Theme.of(context).primaryColor),
+                  child: Icon(Icons.arrow_back, color: Theme.of(context).primaryColor, textDirection: TextDirection.ltr),
                 ),
               ),
             ],

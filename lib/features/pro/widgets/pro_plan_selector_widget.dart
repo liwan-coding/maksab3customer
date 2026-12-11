@@ -164,7 +164,7 @@ class _ProPlanSelectorWidgetState extends State<ProPlanSelectorWidget> {
                   child: Container(
                     padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
                     decoration: BoxDecoration(color: Theme.of(context).cardColor, shape: BoxShape.circle),
-                    child: Icon(Icons.chevron_left, size: 18, color: color),
+                    child: Icon(Icons.chevron_left, size: 18, color: color, textDirection: TextDirection.ltr),
                   ),
                 ),
               ),
@@ -177,7 +177,7 @@ class _ProPlanSelectorWidgetState extends State<ProPlanSelectorWidget> {
                   child: Container(
                     padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
                     decoration: BoxDecoration(color: Theme.of(context).cardColor, shape: BoxShape.circle),
-                    child: Icon(Icons.chevron_right, size: 18, color: color),
+                    child: Icon(Icons.chevron_right, size: 18, color: color, textDirection: TextDirection.ltr),
                   ),
                 ),
               ),

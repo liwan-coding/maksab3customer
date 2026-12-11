@@ -805,7 +805,7 @@ class _ItemNewBottomSheetState extends State<ItemNewBottomSheet> {
             border: Border.all(color: Colors.white.withValues(alpha: 0.55), width: 1),
             boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 8, offset: Offset(0, 2))],
           ),
-          child: Icon(icon, color: Colors.white, size: 22),
+          child: Icon(icon, color: Colors.white, size: 22, textDirection: TextDirection.ltr),
         ),
       ),
     );

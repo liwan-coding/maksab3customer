@@ -153,7 +153,7 @@ class _StoreBogoOfferTile extends StatelessWidget {
               ),
 
               Icon(
-                Directionality.of(context) == TextDirection.ltr ? Icons.arrow_forward : Icons.arrow_back,
+                Icons.arrow_forward,
                 size: 20, color: Theme.of(context).hintColor,
               ),
 

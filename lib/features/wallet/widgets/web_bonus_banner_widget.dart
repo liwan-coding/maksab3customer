@@ -127,7 +127,7 @@ class WebBonusBannerWidget extends StatelessWidget {
                     decoration: BoxDecoration(
                       shape: BoxShape.circle, color: Theme.of(context).cardColor,
                     ),
-                    child: const Icon(Icons.arrow_back),
+                    child: const Icon(Icons.arrow_back, textDirection: TextDirection.ltr),
                   ),
                 ),
               ) : const SizedBox(),
@@ -141,7 +141,7 @@ class WebBonusBannerWidget extends StatelessWidget {
                     decoration: BoxDecoration(
                       shape: BoxShape.circle, color: Theme.of(context).cardColor,
                     ),
-                    child: const Icon(Icons.arrow_forward),
+                    child: const Icon(Icons.arrow_forward, textDirection: TextDirection.ltr),
                   ),
                 ),
               ) : const SizedBox(),

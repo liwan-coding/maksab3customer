@@ -82,7 +82,7 @@ class _OrderDetailsStatus extends StatelessWidget {
               ),
 
               Icon(
-                Get.find<LocalizationController>().isLtr ? Icons.arrow_forward : Icons.arrow_back,
+                Icons.arrow_forward,
                 color: Theme.of(context).primaryColor,
                 size: 20,
               ),

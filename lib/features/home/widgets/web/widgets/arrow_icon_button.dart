@@ -19,7 +19,7 @@ class ArrowIconButton extends StatelessWidget {
             color: Theme.of(context).cardColor,
             boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 5, spreadRadius: 1)],
           ),
-          child: Icon(isRight ? Icons.arrow_forward_ios : Icons.arrow_back_ios, color: Theme.of(context).disabledColor, size: 15),
+          child: Icon(isRight ? Icons.arrow_forward_ios : Icons.arrow_back_ios, color: Theme.of(context).disabledColor, size: 15, textDirection: TextDirection.ltr),
         ),
       ),
     );

@@ -106,7 +106,7 @@ class ItemImageViewWidget extends StatelessWidget {
                 _controller.animateToPage(newIndex, duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);
                 itemController.setImageSliderIndex(newIndex);
               },
-              child: const Icon(Icons.arrow_back_ios, color: Colors.black, size: 16),
+              child: const Icon(Icons.arrow_back_ios, color: Colors.black, size: 16, textDirection: TextDirection.ltr),
             ),
           ) : const SizedBox(),
 
@@ -119,7 +119,7 @@ class ItemImageViewWidget extends StatelessWidget {
                 _controller.animateToPage(newIndex, duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);
                 itemController.setImageSliderIndex(newIndex);
               },
-              child: const Icon(Icons.arrow_forward_ios, color: Colors.black, size: 16),
+              child: const Icon(Icons.arrow_forward_ios, color: Colors.black, size: 16, textDirection: TextDirection.ltr),
             ),
           ) : const SizedBox(),
 

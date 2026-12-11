@@ -155,7 +155,7 @@ class _PairedImages extends StatelessWidget {
       SizedBox(
         width: 54,
         child: Icon(
-          Directionality.of(context) == TextDirection.ltr ? Icons.arrow_forward : Icons.arrow_back,
+          Icons.arrow_forward,
           size: 24, color: Theme.of(context).hintColor,
         ),
       ),

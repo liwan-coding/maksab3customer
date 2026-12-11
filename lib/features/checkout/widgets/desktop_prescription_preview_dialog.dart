@@ -168,7 +168,9 @@ class _DesktopPrescriptionPreviewDialogState extends State<DesktopPrescriptionPr
           ),
           if (widget.images.length > 1)
             Positioned.fill(
-              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+              child: Directionality(
+                textDirection: TextDirection.ltr,
+                child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                 _DesktopPreviewArrowButton(
                   icon: Icons.chevron_left,
                   isEnabled: currentIndex > 0,
@@ -188,7 +190,8 @@ class _DesktopPrescriptionPreviewDialogState extends State<DesktopPrescriptionPr
                   },
                 ),
               ]),
-            ),
+                ),
+              ),
         ]),
         const SizedBox(height: Dimensions.paddingSizeLarge),
         Row(children: [
@@ -257,7 +260,7 @@ class _DesktopPreviewArrowButton extends StatelessWidget {
           shape: BoxShape.circle,
           boxShadow: isEnabled ? [BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 16, offset: const Offset(0, 6))] : null,
         ),
-        child: Icon(icon, color: isEnabled ? Theme.of(context).textTheme.bodyLarge?.color : Theme.of(context).disabledColor, size: 34),
+        child: Icon(icon, color: isEnabled ? Theme.of(context).textTheme.bodyLarge?.color : Theme.of(context).disabledColor, size: 34, textDirection: TextDirection.ltr),
       ),
     );
   }

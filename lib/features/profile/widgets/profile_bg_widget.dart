@@ -54,16 +54,16 @@ class ProfileBgWidget extends StatelessWidget {
           ),
         ),
 
-        backButton ? Positioned(
-          top: MediaQuery.of(context).padding.top, left: 10,
+        backButton ? PositionedDirectional(
+          top: MediaQuery.of(context).padding.top, start: 4,
           child: IconButton(
-            icon: Icon(Icons.arrow_back_ios, color: Theme.of(context).cardColor, size: 20),
+            icon: Icon(Icons.arrow_back, color: Theme.of(context).cardColor, size: 22),
             onPressed: () => Get.back(),
           ),
         ) : const SizedBox(),
 
-        Positioned(
-          top: MediaQuery.of(context).padding.top, right: 10,
+        PositionedDirectional(
+          top: MediaQuery.of(context).padding.top, end: 10,
           child: AuthHelper.isLoggedIn() ? CustomPopupMenuButton(
             items: items,
             onSelected: (int value) {

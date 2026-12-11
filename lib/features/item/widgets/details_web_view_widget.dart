@@ -153,7 +153,7 @@ class _DetailsWebViewWidgetState extends State<DetailsWebViewWidget> {
                                   child: InkWell(
                                     onTap: () => itemController.setSelect(itemController.productSelect == 0 ? mediaList.length - 1 : itemController.productSelect - 1, true),
                                     child: Container(decoration: BoxDecoration(color: Theme.of(context).disabledColor, borderRadius: BorderRadius.circular(50)),
-                                        padding: const EdgeInsets.all(6),child: const Icon(Icons.arrow_back_ios, color: Colors.black, size: 16)),
+                                        padding: const EdgeInsets.all(6),child: const Icon(Icons.arrow_back_ios, color: Colors.black, size: 16, textDirection: TextDirection.ltr)),
                                   ),
                                 ),
                               ) : const SizedBox(),
@@ -165,7 +165,7 @@ class _DetailsWebViewWidgetState extends State<DetailsWebViewWidget> {
                                   child: InkWell(
                                     onTap: () => itemController.setSelect(itemController.productSelect == mediaList.length - 1 ? 0 : itemController.productSelect + 1, true),
                                     child: Container(decoration: BoxDecoration(color: Theme.of(context).disabledColor, borderRadius: BorderRadius.circular(50)),
-                                      padding: const EdgeInsets.all(6),child: const Icon(Icons.arrow_forward_ios, color: Colors.black, size: 16)),
+                                      padding: const EdgeInsets.all(6),child: const Icon(Icons.arrow_forward_ios, color: Colors.black, size: 16, textDirection: TextDirection.ltr)),
                                   ),
                                 ),
                               ) : const SizedBox(),

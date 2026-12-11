@@ -144,9 +144,7 @@ class _PromoBannerCard extends StatelessWidget {
               ),
               const SizedBox(width: Dimensions.paddingSizeExtraSmall),
               Icon(
-                Directionality.of(context) == TextDirection.rtl
-                    ? Icons.chevron_left_rounded
-                    : Icons.chevron_right_rounded,
+                Icons.chevron_right_rounded,
                 size: 22,
                 color: colors.textSecondary,
               ),

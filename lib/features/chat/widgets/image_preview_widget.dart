@@ -174,7 +174,9 @@ class _ImagePreviewWidgetState extends State<ImagePreviewWidget> {
               top: 0, left: 0, right: 0, bottom: 0,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                child: Row(children: [
+                child: Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: Row(children: [
                   if (_currentIndex > 0)
                   InkWell(
                     onTap: () {
@@ -192,7 +194,7 @@ class _ImagePreviewWidgetState extends State<ImagePreviewWidget> {
                         border: Border.all(color: Colors.white),
                         color: Colors.black54,
                       ),
-                      child: const Icon(Icons.arrow_back, color: Colors.white),
+                      child: const Icon(Icons.arrow_back, color: Colors.white, textDirection: TextDirection.ltr),
                     ),
                   ),
                   const Spacer(),
@@ -214,12 +216,13 @@ class _ImagePreviewWidgetState extends State<ImagePreviewWidget> {
                         border: Border.all(color: Colors.white),
                         color: Colors.black54,
                       ),
-                      child: const Icon(Icons.arrow_forward, color: Colors.white),
+                      child: const Icon(Icons.arrow_forward, color: Colors.white, textDirection: TextDirection.ltr),
                     ),
                   ),
                 ]),
+                  ),
+                ),
               ),
-            ),
           ],
         ),
       ]),

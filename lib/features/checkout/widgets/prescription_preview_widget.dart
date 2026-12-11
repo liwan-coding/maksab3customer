@@ -167,7 +167,9 @@ class _PrescriptionPreviewWidgetState extends State<PrescriptionPreviewWidget> {
               // Left/Right Navigation Arrows
               if (widget.images.length > 1)
                 Positioned.fill(
-                  child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                  child: Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                     InkWell(
                       onTap: () {
                         if (currentIndex > 0) {pageController.previousPage(duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);}
@@ -196,7 +198,8 @@ class _PrescriptionPreviewWidgetState extends State<PrescriptionPreviewWidget> {
                         child: Icon(Icons.chevron_right, color: currentIndex < widget.images.length - 1 ? Colors.black54 : Colors.transparent, size: 18),
                       ),
                     ),
-                  ]),
+                    ]),
+                  ),
                 ),
             ]),
           ),
