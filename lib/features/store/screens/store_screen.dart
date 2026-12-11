@@ -2042,7 +2042,7 @@ class _MostPopularItemsSection extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
                   itemCount: items.length,
                   separatorBuilder: (BuildContext context, int index) => Gaps.horizontalGapOf(Dimensions.paddingSizeSmall),
-                  itemBuilder: (BuildContext context, int index) => FoodItemCard(data: items[index], width: 158, index: index),
+                  itemBuilder: (BuildContext context, int index) => FoodItemCard(data: items[index], width: 158, index: index, inStore: true),
                 ),
               );
             },

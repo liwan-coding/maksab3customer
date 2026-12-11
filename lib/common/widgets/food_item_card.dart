@@ -126,46 +126,51 @@ class FoodItemCard extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    StoreVerifiedAvatar(
-                      imageUrl: data.storeLogoFullUrl ?? data.storeImageFullUrl ?? '',
-                      isVerified: data.verifiedSeller == 1,
-                      size: 18,
-                    ),
-                    const SizedBox(width: 6),
-                    Flexible(
-                      child: Text(
-                        data.storeName ?? '',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: robotoRegular.copyWith(
-                          color: Theme.of(context).hintColor,
-                          fontSize: Dimensions.fontSizeSmall,
-                          height: 130 * 0.01,
+                if(!inStore || (data.avgRating ?? 0) > 0) ...[
+                  Row(
+                    children: [
+                      // Inside a store the name is already on the page, so the
+                      // card only keeps the rating.
+                      if(!inStore) ...[
+                        StoreVerifiedAvatar(
+                          imageUrl: data.storeLogoFullUrl ?? data.storeImageFullUrl ?? '',
+                          isVerified: data.verifiedSeller == 1,
+                          size: 18,
                         ),
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    if(data.avgRating! > 0)...[
-                      Icon(
-                        Icons.star_rounded,
-                        size: Dimensions.fontSizeSmall,
-                        color: const Color(0xFFF5A623),
-                      ),
-                      const SizedBox(width: 2),
-                      Text(
-                        data.avgRating?.toStringAsFixed(1)?? '0.0',
-                        style: robotoMedium.copyWith(
-                          color: titleColor,
-                          fontSize: Dimensions.fontSizeSmall,
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            data.storeName ?? '',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: robotoRegular.copyWith(
+                              color: Theme.of(context).hintColor,
+                              fontSize: Dimensions.fontSizeSmall,
+                              height: 130 * 0.01,
+                            ),
+                          ),
                         ),
-                      ),
-                    ]
-                  ],
-                ),
-
-                const SizedBox(height: 8),
+                        const SizedBox(width: 4),
+                      ],
+                      if((data.avgRating ?? 0) > 0)...[
+                        Icon(
+                          Icons.star_rounded,
+                          size: Dimensions.fontSizeSmall,
+                          color: const Color(0xFFF5A623),
+                        ),
+                        const SizedBox(width: 2),
+                        Text(
+                          data.avgRating?.toStringAsFixed(1)?? '0.0',
+                          style: robotoMedium.copyWith(
+                            color: titleColor,
+                            fontSize: Dimensions.fontSizeSmall,
+                          ),
+                        ),
+                      ]
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                ],
                 Text(
                   data.name ?? '',
                   maxLines: 2,
