@@ -265,11 +265,6 @@ class _FoodModuleScreenState extends State<FoodModuleScreen> {
       ),
       sliverGepY(value: Dimensions.paddingSizeDefault),
 
-      SliverToBoxAdapter(child: Container(
-        height: 5, width: double.infinity, color: Theme.of(context).disabledColor.withValues(alpha: 0.2),
-      )),
-      sliverGepY(value: Dimensions.paddingSizeDefault),
-
       // Section: explore restaurants
       LazySliver(
         onReveal: () => Get.find<StoreController>().getStoreList(1, true),

@@ -135,7 +135,6 @@ class StoreScreenShimmerWidget extends StatelessWidget {
               const SizedBox(height: 26),
             ]),
           ),
-          const SizedBox(height: 6),
 
           /// Category section: title + product grid.
           Container(

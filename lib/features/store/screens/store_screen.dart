@@ -47,6 +47,7 @@ import 'package:sixam_mart/features/splash/controllers/splash_controller.dart';
 import 'package:sixam_mart/features/store/controllers/store_controller.dart';
 import 'package:sixam_mart/features/store/domain/models/store_category_item_model.dart';
 import 'package:sixam_mart/features/store/domain/models/store_model.dart';
+import 'package:sixam_mart/features/store/store_menu_tab.dart';
 import 'package:sixam_mart/features/store/widgets/bottom_add_to_cart_widget.dart';
 import 'package:sixam_mart/features/store/widgets/coupon_clipper.dart';
 import 'package:sixam_mart/features/store/widgets/filter_widget.dart';
@@ -109,6 +110,7 @@ class _StoreScreenState extends State<StoreScreen> {
   double _cartBarHeight = 0;
   bool _userClickedTab = false;
   int? _pendingTabIndex;
+  double _lastScrollPixels = 0;
   bool _initialCategorySet = false;
   bool _catalogRequested = false;
 
@@ -254,29 +256,34 @@ class _StoreScreenState extends State<StoreScreen> {
   }
 
   void _updateCategoryScrollIndex() {
-    if (_userClickedTab) return;
+    if (_userClickedTab || !scrollController.hasClients) return;
 
-    final storeController = Get.find<StoreController>();
-
-    final cats = storeController.storeCategoryItemsModel?.categories ?? [];
+    final StoreController storeController = Get.find<StoreController>();
+    final List<StoreItemCategory> cats = storeController.storeCategoryItemsModel?.categories ?? [];
     final bool hasMostPopular = storeController.recommendedItemModel?.items?.isNotEmpty == true;
     final bool hasBundles = _hasBundlesFor(storeController.store?.id ?? widget.store?.id);
-    const double threshold = 180.0;
+    final int firstTab = hasMostPopular ? 0 : (hasBundles ? 1 : (cats.isNotEmpty ? 2 : 0));
 
-    final double pixels = scrollController.hasClients ? scrollController.position.pixels : 0;
-    final List<MapEntry<int, double>> realized = [];
+    // A section becomes current once its header reaches the bottom of the pinned chips.
+    final double anchor = _appBarBottom + _categoryBarHeight;
+    final double pixels = scrollController.position.pixels;
+    final bool movingTowardStart = pixels < _lastScrollPixels - 0.5;
+    _lastScrollPixels = pixels;
+
+    final List<MapEntry<int, double>> realized = <MapEntry<int, double>>[];
     void measure(int tabIndex, GlobalKey? key) {
       final RenderObject? box = key?.currentContext?.findRenderObject();
-      if (box is RenderBox && box.hasSize) {
+      if (box is RenderBox && box.attached && box.hasSize) {
         final double top = box.localToGlobal(Offset.zero).dy;
+        if (!top.isFinite) return;
         // Held in scroll space, where it stays true after the section unmounts.
         _sectionOffsets[tabIndex] = pixels + top;
-        realized.add(MapEntry(tabIndex, top));
+        realized.add(MapEntry<int, double>(tabIndex, top));
         return;
       }
       final double? lastKnown = _sectionOffsets[tabIndex];
       if (lastKnown != null) {
-        realized.add(MapEntry(tabIndex, lastKnown - pixels));
+        realized.add(MapEntry<int, double>(tabIndex, lastKnown - pixels));
       }
     }
     if (hasMostPopular) measure(0, _popularSectionKey);
@@ -284,31 +291,45 @@ class _StoreScreenState extends State<StoreScreen> {
     for (int i = 0; i < cats.length; i++) {
       measure(i + 2, categoryKeys[i]);
     }
-    if (realized.isEmpty) return;
 
-    final List<MapEntry<int, double>> passed = realized.where((e) => e.value <= threshold).toList();
-    int autoIndex = passed.isNotEmpty
-        ? passed.map((e) => e.key).reduce((a, b) => a > b ? a : b)
-        : realized.first.key;
+    final bool atPageTop = pixels <= scrollController.position.minScrollExtent + 1;
+    final bool? barPinned = _categoryBarIsPinned();
+    final int? resolved = activeStoreMenuTab(
+      firstTab: firstTab,
+      aboveMenu: atPageTop || barPinned == false,
+      anchor: anchor,
+      sectionTops: realized,
+    );
+    if (resolved == null) return;
 
-    if (_pendingTabIndex != null &&
-        scrollController.position.userScrollDirection != ScrollDirection.idle) {
+    int autoIndex = resolved;
+    final ScrollDirection direction = scrollController.position.userScrollDirection;
+    // A tapped chip stays highlighted until the scroll arrives. Scrolling back
+    // up releases it, otherwise the bar keeps the later chip at the top.
+    final bool releasePending = _pendingTabIndex != null && (movingTowardStart
+        || direction == ScrollDirection.forward || atPageTop || autoIndex >= _pendingTabIndex!);
+    if (releasePending) {
       _pendingTabIndex = null;
     }
-
-    if (_pendingTabIndex != null) {
-      if (autoIndex < _pendingTabIndex!) {
-        if (_categoryScrollIndex.value != _pendingTabIndex) {
-          _categoryScrollIndex.value = _pendingTabIndex!;
-        }
-        return;
-      }
-      _pendingTabIndex = null;
+    if (_pendingTabIndex != null && direction == ScrollDirection.idle && autoIndex < _pendingTabIndex!) {
+      autoIndex = _pendingTabIndex!;
     }
 
     if (_categoryScrollIndex.value != autoIndex) {
       _categoryScrollIndex.value = autoIndex;
     }
+  }
+
+  /// True while the category chips are stuck under the app bar.
+  /// Null when the bar is not laid out yet.
+  bool? _categoryBarIsPinned() {
+    final RenderObject? renderObject = _categoryTabsKey.currentContext?.findRenderObject();
+    if (renderObject is! RenderBox || !renderObject.attached || !renderObject.hasSize) {
+      return null;
+    }
+    final double tabsTop = renderObject.localToGlobal(Offset.zero).dy;
+    if (!tabsTop.isFinite) return null;
+    return tabsTop <= _appBarBottom + 1;
   }
 
   double _resolveBackToTopTop() {
@@ -436,10 +457,7 @@ class _StoreScreenState extends State<StoreScreen> {
                   child: Container(
                     key: _getSectionKey(row.catIndex),
                     width: double.infinity,
-                    decoration: BoxDecoration(
-                      color: sheet,
-                      border: Border(top: BorderSide(width: 8, color: Theme.of(context).colorScheme.surface)),
-                    ),
+                    color: sheet,
                     padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault, 20, Dimensions.paddingSizeDefault, 12),
                     child: Text(
                       row.name,
@@ -1836,6 +1854,7 @@ class _StoreCategoryTabsState extends State<_StoreCategoryTabs> {
   final ScrollController _tabScrollController = ScrollController();
   final Map<int, GlobalKey> _tabKeys = {};
   final GlobalKey _containerKey = GlobalKey();
+  List<int> _visibleTabs = const <int>[];
 
   GlobalKey _getTabKey(int index) => _tabKeys.putIfAbsent(index, () => GlobalKey());
 
@@ -1867,27 +1886,47 @@ class _StoreCategoryTabsState extends State<_StoreCategoryTabs> {
     });
   }
 
-  void _scrollToActiveTab(int index) {
+  void _scrollToActiveTab(int index, {bool revealed = false}) {
     if (!_tabScrollController.hasClients) return;
-    final key = _tabKeys[index];
-    if (key?.currentContext == null) return;
 
-    final RenderBox? tabBox = key!.currentContext!.findRenderObject() as RenderBox?;
+    // The first chip lives at offset 0 in both directions. Centering it in RTL
+    // scrolls the row away from the start, and the chip is often not built
+    // once the row has moved on, so a context lookup cannot bring it back.
+    if (_visibleTabs.isNotEmpty && index == _visibleTabs.first) {
+      if (_tabScrollController.offset < 1) return;
+      _tabScrollController.animateTo(0, duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
+      return;
+    }
+
+    final BuildContext? tabContext = _tabKeys[index]?.currentContext;
+    if (tabContext == null) {
+      if (revealed) return;
+      final int position = _visibleTabs.indexOf(index);
+      final int count = _visibleTabs.length;
+      if (position < 0 || count <= 1) return;
+      final double maxExtent = _tabScrollController.position.maxScrollExtent;
+      final double guess = maxExtent * position / (count - 1);
+      _tabScrollController.jumpTo(guess.clamp(0.0, maxExtent));
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || widget.activeIndexNotifier.value != index) return;
+        _scrollToActiveTab(index, revealed: true);
+      });
+      return;
+    }
+
+    final RenderBox? tabBox = tabContext.findRenderObject() as RenderBox?;
     final RenderBox? containerBox = _containerKey.currentContext?.findRenderObject() as RenderBox?;
     if (tabBox == null || containerBox == null || !tabBox.attached || !containerBox.attached) return;
 
-    final double tabScreenLeft = tabBox.localToGlobal(Offset.zero).dx;
-    final double containerScreenLeft = containerBox.localToGlobal(Offset.zero).dx;
-    final double tabWidth = tabBox.size.width;
-    final double currentOffset = _tabScrollController.offset;
+    final double tabCenter = (tabBox.localToGlobal(Offset.zero).dx - containerBox.localToGlobal(Offset.zero).dx) + tabBox.size.width / 2;
     final double viewportWidth = _tabScrollController.position.viewportDimension;
+    final AxisDirection axis = _tabScrollController.position.axisDirection;
+    // LTR grows right: a positive offset moves the chip left. RTL grows left.
+    final double delta = axis == AxisDirection.left ? viewportWidth / 2 - tabCenter : tabCenter - viewportWidth / 2;
+    final double targetOffset = (_tabScrollController.offset + delta).clamp(0.0, _tabScrollController.position.maxScrollExtent);
+    if ((targetOffset - _tabScrollController.offset).abs() < 8) return;
 
-    final double tabContentLeft = currentOffset + (tabScreenLeft - containerScreenLeft);
-    final double targetOffset = (tabContentLeft + tabWidth / 2 - viewportWidth / 2)
-        .clamp(0.0, _tabScrollController.position.maxScrollExtent);
-
-    _tabScrollController.animateTo(targetOffset,
-        duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
+    _tabScrollController.animateTo(targetOffset, duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
   }
 
   @override
@@ -1901,6 +1940,7 @@ class _StoreCategoryTabsState extends State<_StoreCategoryTabs> {
       if (widget.hasBundles) 1,
       for (int ci = 0; ci < cats.length; ci++) ci + 2,
     ];
+    _visibleTabs = visibleTabs;
     final int tabCount = visibleTabs.length;
 
     final Color ink = Theme.of(context).textTheme.bodyLarge!.color!;
