@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:sixam_mart/common/controllers/theme_controller.dart';
 import 'package:sixam_mart/common/widgets/custom_button.dart';
 import 'package:sixam_mart/common/widgets/footer_view.dart';
 import 'package:sixam_mart/common/widgets/menu_drawer.dart';
@@ -16,8 +15,9 @@ import 'package:sixam_mart/helper/price_converter.dart';
 import 'package:sixam_mart/helper/auth_helper.dart';
 import 'package:sixam_mart/helper/responsive_helper.dart';
 import 'package:sixam_mart/helper/route_helper.dart';
+import 'package:sixam_mart/helper/string_extension.dart';
+import 'package:sixam_mart/theme/app_colors.dart';
 import 'package:sixam_mart/util/dimensions.dart';
-import 'package:sixam_mart/util/images.dart';
 import 'package:sixam_mart/util/styles.dart';
 
 class OrderSuccessfulScreen extends StatefulWidget {
@@ -74,7 +74,7 @@ class _OrderSuccessfulScreenState extends State<OrderSuccessfulScreen> {
         await Get.offAllNamed(RouteHelper.getInitialRoute());
       },
       child: Scaffold(
-        backgroundColor: Theme.of(context).cardColor,
+        backgroundColor: context.appColors.background,
         appBar: ResponsiveHelper.isDesktop(context) ? const WebMenuBar() : null,
         endDrawer: const MenuDrawer(),endDrawerEnableOpenDragGesture: false,
         body: GetBuilder<OrderController>(builder: (orderController){
@@ -102,157 +102,301 @@ class _OrderSuccessfulScreenState extends State<OrderSuccessfulScreen> {
 
           if(GetPlatform.isWeb) {
             return orderController.paymentModel != null ? SingleChildScrollView(
-              child: FooterView(child: SizedBox(
-                width: Dimensions.webMaxWidth,
-                child: success
-                    ? _orderSuccessfulContent(total: total, parcel: parcel, takeAway: takeAway, success: success)
-                    : const PaymentIncompleteView(),
-              )),
+              child: FooterView(child: success
+                  ? Center(child: SizedBox(
+                      width: 440,
+                      child: _orderSuccessfulContent(total: total, parcel: parcel, takeAway: takeAway, success: success, pinActions: false),
+                    ))
+                  : const PaymentIncompleteView()),
             ) : const Center(child: CircularProgressIndicator.adaptive());
           }
 
-          return orderController.trackModel != null || widget.createAccount! ? Center(
-            child: SingleChildScrollView(
-              child: FooterView(child: SizedBox(width: Dimensions.webMaxWidth,
-                  child: GetPlatform.isWeb && orderController.paymentModel != null
-                      ? const PaymentIncompleteView()
-                      : _orderSuccessfulContent(total: total, parcel: parcel, takeAway: takeAway, success: success),
-              )),
-            ),
-          ) : const Center(child: CircularProgressIndicator.adaptive());
+          return orderController.trackModel != null || widget.createAccount!
+              ? _orderSuccessfulContent(total: total, parcel: parcel, takeAway: takeAway, success: success, pinActions: true)
+              : const Center(child: CircularProgressIndicator.adaptive());
         }),
       ),
     );
   }
 
-  Widget _orderSuccessfulContent({required double total, required bool parcel, required bool takeAway, required bool success}) {
-    return Container(
-      decoration: !ResponsiveHelper.isDesktop(context) ? null : BoxDecoration(
-        borderRadius: const  BorderRadius.all(Radius.circular(Dimensions.radiusDefault)),
-        color: Theme.of(context).cardColor,
-        boxShadow: [BoxShadow(color: Colors.grey.withValues(alpha: 0.2), blurRadius: 5, spreadRadius: 1)],
-      ),
-      margin: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeLarge),
-      padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeLarge),
-      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+  Widget _orderSuccessfulContent({required double total, required bool parcel, required bool takeAway, required bool success, required bool pinActions}) {
+    final AppColors colors = context.appColors;
+    final OrderModel? order = Get.find<OrderController>().trackModel;
+    final bool paid = success && order?.paymentStatus == 'paid';
+    final String title = !success
+        ? 'your_order_is_failed_to_place'.tr
+        : paid
+            ? 'payment_successful'.tr
+            : parcel
+                ? 'you_placed_the_parcel_request_successfully'.tr
+                : 'you_placed_the_order_successfully'.tr;
+    final String detail = !success
+        ? 'your_order_is_failed_to_place_because'.tr
+        : parcel
+            ? 'your_parcel_request_is_placed_successfully'.tr
+            : takeAway
+                ? 'your_takeaway_order_has_been_placed_successfully'.tr
+                : 'your_order_is_placed_successfully'.tr;
+    final double? amount = order?.orderAmount;
+    final String method = _paymentMethodLabel(order?.paymentMethod);
+    final bool showPoints = success && AuthHelper.isLoggedIn() && Get.find<SplashController>().configModel!.loyaltyPointStatus == 1 && total.floor() > 0;
+    final int? parsedOrderId = int.tryParse(orderId ?? '');
 
-        Image.asset(success ? Images.checked : Images.warning, width: 70, height: 100),
-
-        !AuthHelper.isGuestLoggedIn() ? SelectableText('${'order'.tr} #$orderId', style: robotoMedium.copyWith(color: Theme.of(context).primaryColor)) : const SizedBox(),
-        const SizedBox(height: Dimensions.paddingSizeDefault),
-
-        AuthHelper.isGuestLoggedIn() ? SelectableText(
-          '${'order_id'.tr}: $orderId',
-          style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).primaryColor),
-        ) : const SizedBox(),
-
+    final Widget body = Padding(
+      padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeLarge, 36, Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge),
+      child: Column(children: [
+        _ResultMark(success: success),
+        const SizedBox(height: Dimensions.paddingSizeExtraLarge),
         Text(
-          success ? parcel ? 'you_placed_the_parcel_request_successfully'.tr
-              : 'you_placed_the_order_successfully'.tr : 'your_order_is_failed_to_place'.tr,
-          style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge),
+          title,
+          textAlign: TextAlign.center,
+          style: robotoBold.copyWith(fontSize: Dimensions.fontSizeOverLarge, color: colors.textPrimary, height: 1.3),
         ),
         const SizedBox(height: Dimensions.paddingSizeSmall),
-
-        widget.createAccount! ? Padding(
-          padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Text(
-              'and_create_account_successfully'.tr,
-              style: robotoMedium,
-            ),
-            InkWell(
-              onTap: () {
-                if(ResponsiveHelper.isDesktop(context)){
+        Text(
+          detail,
+          textAlign: TextAlign.center,
+          style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: colors.textSecondary, height: 1.5),
+        ),
+        if(widget.createAccount!) Padding(
+          padding: const EdgeInsets.only(top: Dimensions.paddingSizeSmall),
+          child: Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            Text('and_create_account_successfully'.tr, style: robotoMedium.copyWith(color: colors.textPrimary)),
+            TextButton(
+              onPressed: () {
+                if(ResponsiveHelper.isDesktop(context)) {
                   Get.dialog(const Center(child: AuthDialogWidget(exitFromApp: false, backFromThis: false)));
-                }else{
+                } else {
                   Get.toNamed(RouteHelper.getSignInRoute(RouteHelper.splash));
                 }
               },
-              child: Padding(
-                padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-                child: Text('sign_in'.tr, style: robotoMedium.copyWith(color: Theme.of(context).primaryColor)),
-              ),
+              child: Text('sign_in'.tr, style: robotoBold.copyWith(color: Theme.of(context).primaryColor)),
             ),
           ]),
-        ) : const SizedBox(),
-
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge, vertical: Dimensions.paddingSizeSmall),
-          child: Text(
-            success ? parcel ? 'your_parcel_request_is_placed_successfully'.tr : takeAway ? 'your_takeaway_order_has_been_placed_successfully'.tr
-                : 'your_order_is_placed_successfully'.tr : 'your_order_is_failed_to_place_because'.tr,
-            style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).disabledColor),
-            textAlign: TextAlign.center,
-          ),
         ),
-
-        _ProSavingsView(success: success),
-
-        ResponsiveHelper.isDesktop(context) && (success && Get.find<SplashController>().configModel!.loyaltyPointStatus == 1 && total.floor() > 0 ) && AuthHelper.isLoggedIn()  ? Column(children: [
-
-          Image.asset(Get.find<ThemeController>().darkTheme ? Images.congratulationDark : Images.congratulationLight, width: 150, height: 150),
-
-          Text('congratulations'.tr , style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge)),
-          const SizedBox(height: Dimensions.paddingSizeSmall),
-
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
-            child: Text(
-              '${'you_have_earned'.tr} ${total.floor().toString()} ${'points_it_will_add_to'.tr}',
-              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeLarge,color: Theme.of(context).disabledColor),
-              textAlign: TextAlign.center,
-            ),
+        if(amount != null) ...[
+          const SizedBox(height: Dimensions.paddingSizeExtraLarge),
+          Text(
+            PriceConverter.convertPrice(amount),
+            textAlign: TextAlign.center,
+            style: robotoBold.copyWith(fontSize: 32, color: colors.textPrimary, height: 1.1),
           ),
-
-        ]) : const SizedBox.shrink() ,
-        const SizedBox(height: 30),
-
-        Padding(
-          padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-          child: CustomButton(
-              width: ResponsiveHelper.isDesktop(context) ? 300 : double.infinity,
-              color: /*ResponsiveHelper.isDesktop(context) ? Theme.of(context).disabledColor :*/ Theme.of(context).primaryColor,
-              buttonText: 'back_to_home'.tr, onPressed: () {
-            if(AuthHelper.isLoggedIn()) {
-              Get.find<AuthController>().saveEarningPoint(total.toStringAsFixed(0));
-            }
-            Get.offAllNamed(RouteHelper.getInitialRoute());
-          }),
+        ],
+        if(orderId != null && orderId!.isNotEmpty) ...[
+          const SizedBox(height: Dimensions.paddingSizeSmall),
+          SelectableText(
+            '${'order'.tr} #$orderId',
+            textAlign: TextAlign.center,
+            style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge, color: colors.textSecondary),
+          ),
+        ],
+        const SizedBox(height: Dimensions.paddingSizeExtraLarge),
+        _Receipt(
+          method: method,
+          paid: paid,
+          paymentStatus: order?.paymentStatus,
+          success: success,
+        ),
+        if(showPoints) Padding(
+          padding: const EdgeInsets.only(top: Dimensions.paddingSizeLarge),
+          child: Text(
+            '${'you_have_earned'.tr} ${total.floor()} ${'points_it_will_add_to'.tr}',
+            textAlign: TextAlign.center,
+            style: robotoRegular.copyWith(color: colors.textSecondary, fontSize: Dimensions.fontSizeDefault, height: 1.5),
+          ),
         ),
       ]),
+    );
+
+    final Widget actions = Padding(
+      padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeLarge, 0, Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge),
+      child: Column(children: [
+        LayoutBuilder(builder: (context, constraints) {
+          return CustomButton(
+            width: constraints.maxWidth,
+            buttonText: 'back_to_home'.tr,
+            radius: Dimensions.radiusLarge,
+            onPressed: () {
+              if(AuthHelper.isLoggedIn()) {
+                Get.find<AuthController>().saveEarningPoint(total.toStringAsFixed(0));
+              }
+              Get.offAllNamed(RouteHelper.getInitialRoute());
+            },
+          );
+        }),
+        if(parsedOrderId != null) TextButton(
+          onPressed: () => Get.toNamed(RouteHelper.getOrderDetailsRoute(parsedOrderId, contactNumber: widget.contactPersonNumber)),
+          child: Text('track_order'.tr, style: robotoBold.copyWith(color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeLarge)),
+        ),
+      ]),
+    );
+
+    if(!pinActions) {
+      return Column(children: [
+        body,
+        actions,
+        const SizedBox(height: Dimensions.paddingSizeLarge),
+      ]);
+    }
+
+    return SafeArea(child: Column(children: [
+      Expanded(child: SingleChildScrollView(child: body)),
+      actions,
+    ]));
+  }
+}
+
+String _paymentMethodLabel(String? method) {
+  if(method == null || method.isEmpty) {
+    return '';
+  }
+  if(method == 'cash_on_delivery') {
+    return 'cash_on_delivery'.tr;
+  }
+  if(method == 'wallet') {
+    return 'wallet'.tr;
+  }
+  if(method == 'partial_payment') {
+    return 'partial_payment'.tr;
+  }
+  if(method == 'offline_payment') {
+    return 'offline_payment'.tr;
+  }
+  if(method == 'digital_payment') {
+    return 'digital_payment'.tr;
+  }
+  return '${'digital_payment'.tr} (${method.replaceAll('_', ' ').toCapitalized()})';
+}
+
+class _ResultMark extends StatefulWidget {
+  final bool success;
+  const _ResultMark({required this.success});
+
+  @override
+  State<_ResultMark> createState() => _ResultMarkState();
+}
+
+class _ResultMarkState extends State<_ResultMark> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 420));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if(!mounted) {
+        return;
+      }
+      if(MediaQuery.disableAnimationsOf(context)) {
+        _controller.value = 1;
+      } else {
+        _controller.forward();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final Color color = widget.success ? context.appColors.success : context.appColors.warning;
+    final Animation<double> scale = Tween<double>(begin: 0.86, end: 1).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeOutBack),
+    );
+
+    return FadeTransition(
+      opacity: _controller,
+      child: ScaleTransition(
+        scale: scale,
+        child: Container(
+          width: 112,
+          height: 112,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(color: color.withValues(alpha: 0.12), shape: BoxShape.circle),
+          child: Container(
+            width: 72,
+            height: 72,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+            child: ExcludeSemantics(
+              child: Icon(
+                widget.success ? Icons.check_rounded : Icons.close_rounded,
+                color: Colors.white,
+                size: 40,
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
 
-// Shows the amount the user saved as a pro member on this order.
-// Visible only when the pro feature is enabled, the user is a pro member,
-// the order succeeded and the order carries a positive pro saving.
-class _ProSavingsView extends StatelessWidget {
+class _Receipt extends StatelessWidget {
+  final String method;
+  final bool paid;
+  final String? paymentStatus;
   final bool success;
-  const _ProSavingsView({required this.success});
+  const _Receipt({
+    required this.method, required this.paid, required this.paymentStatus, required this.success,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final AppColors colors = context.appColors;
     final OrderModel? order = Get.find<OrderController>().trackModel;
     final double proSavings = (order?.proDiscount ?? 0) + (order?.deliveryFeeReductionAmount ?? 0);
-    final bool isProUser = Get.find<ProfileController>().proStatus;
+    final bool showPro = success && Get.find<ProfileController>().proStatus && proSavings > 0;
+    final List<Widget> rows = <Widget>[];
 
-    if (!success || !isProUser || proSavings <= 0) {
+    if(method.isNotEmpty) {
+      rows.add(_fact(context, 'payment_method'.tr, method));
+    }
+    if(paymentStatus != null && paymentStatus!.isNotEmpty) {
+      rows.add(_fact(
+        context,
+        'payment_status'.tr,
+        paid ? 'paid'.tr : paymentStatus!.tr,
+        valueColor: paid ? colors.success : colors.textPrimary,
+      ));
+    }
+    if(showPro) {
+      rows.add(_fact(context, 'you_saved'.tr, '${PriceConverter.convertPrice(proSavings)} ${'with_pro'.tr}', valueColor: colors.offer));
+    }
+    if(rows.isEmpty) {
       return const SizedBox.shrink();
     }
 
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.card,
+        borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
+        border: Border.all(color: colors.border),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
+        child: Column(children: [
+          for(int i = 0; i < rows.length; i++) ...[
+            if(i > 0) Divider(height: 1, thickness: 1, color: colors.border),
+            rows[i],
+          ],
+        ]),
+      ),
+    );
+  }
+
+  Widget _fact(BuildContext context, String label, String value, {Color? valueColor}) {
+    final AppColors colors = context.appColors;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge, vertical: Dimensions.paddingSizeSmall),
-      child: Row(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
-        Image.asset(Images.proPlanCrown, height: 18, width: 18, color: const Color(0xFFFFC107)),
-        const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-        Flexible(
-          child: Text(
-            '${'you_saved'.tr} ${PriceConverter.convertPrice(proSavings)} ${'with_pro'.tr}',
-            textAlign: TextAlign.center,
-            style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: Colors.deepPurpleAccent),
-          ),
-        ),
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(child: Text(label, style: robotoRegular.copyWith(color: colors.textSecondary, fontSize: Dimensions.fontSizeDefault, height: 1.4))),
+        const SizedBox(width: Dimensions.paddingSizeSmall),
+        Flexible(child: Text(value, textAlign: TextAlign.end, style: robotoMedium.copyWith(color: valueColor ?? colors.textPrimary, fontSize: Dimensions.fontSizeDefault, height: 1.4))),
       ]),
     );
   }
