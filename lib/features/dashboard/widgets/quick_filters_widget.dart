@@ -14,6 +14,9 @@ class QuickFiltersWidget extends StatelessWidget {
   static const double rowHeight = 72;
   static const double tileWidth = 168;
 
+  /// Slice of the next card left in view so the row reads as scrollable.
+  static const double nextCardPeek = 40;
+
   final bool? isPadding;
   final List<FoodModuleQuickFilterItem> items;
   // When provided, overrides the built-in food navigation so other modules
@@ -40,21 +43,33 @@ class QuickFiltersWidget extends StatelessWidget {
 
     return SizedBox(
       height: rowHeight,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-        itemCount: items.length,
-        separatorBuilder: (context, index) => const SizedBox(width: Dimensions.paddingSizeSmall),
-        itemBuilder: (context, index) {
-          final FoodModuleQuickFilterItem item = items[index];
-          final EdgeInsetsDirectional edgePadding = index == 0
-              ? const EdgeInsetsDirectional.only(start: 16)
-              : index == items.length - 1
-                  ? const EdgeInsetsDirectional.only(end: 16)
-                  : EdgeInsetsDirectional.zero;
-          return Padding(
-            padding: (isPadding ?? false) ? edgePadding : EdgeInsets.zero,
-            child: _QuickFilterCard(item: item, onTap: () => onItemTap != null ? onItemTap!(item) : _handleTap(context, item)),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final double tileWidth = quickFilterTileWidth(
+            viewport: constraints.maxWidth,
+            itemCount: items.length,
+          );
+          return ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+            itemCount: items.length,
+            separatorBuilder: (context, index) => const SizedBox(width: Dimensions.paddingSizeSmall),
+            itemBuilder: (context, index) {
+              final FoodModuleQuickFilterItem item = items[index];
+              final EdgeInsetsDirectional edgePadding = index == 0
+                  ? const EdgeInsetsDirectional.only(start: 16)
+                  : index == items.length - 1
+                      ? const EdgeInsetsDirectional.only(end: 16)
+                      : EdgeInsetsDirectional.zero;
+              return Padding(
+                padding: (isPadding ?? false) ? edgePadding : EdgeInsets.zero,
+                child: _QuickFilterCard(
+                  item: item,
+                  width: tileWidth,
+                  onTap: () => onItemTap != null ? onItemTap!(item) : _handleTap(context, item),
+                ),
+              );
+            },
           );
         },
       ),
@@ -89,9 +104,10 @@ class QuickFiltersWidget extends StatelessWidget {
 
 class _QuickFilterCard extends StatelessWidget {
   final FoodModuleQuickFilterItem item;
+  final double width;
   final VoidCallback onTap;
 
-  const _QuickFilterCard({required this.item, required this.onTap});
+  const _QuickFilterCard({required this.item, required this.width, required this.onTap});
 
   static const double _plateSize = 48;
 
@@ -108,7 +124,7 @@ class _QuickFilterCard extends StatelessWidget {
       label: label,
       child: ExcludeSemantics(
         child: SizedBox(
-          width: QuickFiltersWidget.tileWidth,
+          width: width,
           height: QuickFiltersWidget.rowHeight,
           child: Material(
             color: wash,
@@ -186,6 +202,36 @@ class _QuickFilterCard extends StatelessWidget {
         return Theme.of(context).colorScheme.primary;
     }
   }
+}
+
+/// Width of one shortcut card.
+///
+/// Three or more shortcuts are sized so two cards are fully visible and the
+/// next one is cut off by [QuickFiltersWidget.nextCardPeek]. A wide window
+/// that would stretch the cards past a comfortable width shows more of them
+/// in full and peeks the one after that. Two or fewer shortcuts keep
+/// [QuickFiltersWidget.tileWidth].
+double quickFilterTileWidth({required double viewport, required int itemCount}) {
+  const double peek = QuickFiltersWidget.nextCardPeek;
+  const double gap = Dimensions.paddingSizeSmall;
+  const double pad = Dimensions.paddingSizeDefault;
+  const double minTile = 136;
+  const double maxTile = 210;
+  const double design = QuickFiltersWidget.tileWidth;
+
+  if (itemCount < 3 || !viewport.isFinite || viewport <= 0) {
+    return design;
+  }
+
+  final int maxFull = itemCount - 1;
+  for (int full = 2; full <= maxFull; full++) {
+    final double raw = (viewport - pad - (gap * full) - peek) / full;
+    if (raw <= maxTile || full == maxFull) {
+      if (raw > maxTile) return design;
+      return raw.clamp(minTile, maxTile).toDouble();
+    }
+  }
+  return design;
 }
 
 class FoodModuleQuickFilterItem {
