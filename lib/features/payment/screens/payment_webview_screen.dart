@@ -36,7 +36,8 @@ class PaymentWebViewScreen extends StatefulWidget {
 class PaymentScreenState extends State<PaymentWebViewScreen> {
   late String selectedUrl;
   bool _isLoading = true;
-  final bool _canRedirect = true;
+  bool _paymentHandled = false;
+  bool _redirecting = false;
   double? maximumCodOrderAmount;
   PullToRefreshController? pullToRefreshController;
   InAppWebViewController? webViewController;
@@ -82,6 +83,27 @@ class PaymentScreenState extends State<PaymentWebViewScreen> {
     );
   }
 
+  bool _redirectIfPaymentFinished(String? url) {
+    if (url == null || url.isEmpty) {
+      return false;
+    }
+    if (_paymentHandled || _redirecting) {
+      return true;
+    }
+    _redirecting = true;
+    final bool handled = Get.find<OrderController>().paymentRedirect(
+      url: url, canRedirect: true, onClose: () {},
+      addFundUrl: widget.addFundUrl, orderID: widget.orderModel.id.toString(), contactNumber: widget.contactNumber,
+      subscriptionUrl: widget.subscriptionUrl, storeId: widget.storeId, createAccount: widget.createAccount!,
+      guestId: widget.guestId, isProSubscription: widget.isProSubscription, isRenew: widget.isRenew,
+    );
+    _redirecting = false;
+    if (handled) {
+      _paymentHandled = true;
+    }
+    return handled;
+  }
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
@@ -100,6 +122,7 @@ class PaymentScreenState extends State<PaymentWebViewScreen> {
               initialUserScripts: UnmodifiableListView<UserScript>([]),
               pullToRefreshController: pullToRefreshController,
               initialSettings: InAppWebViewSettings(
+                useShouldOverrideUrlLoading: true,
                 isInspectable: kDebugMode,
                 mediaPlaybackRequiresUserGesture: false,
                 allowsInlineMediaPlayback: true,
@@ -110,36 +133,42 @@ class PaymentScreenState extends State<PaymentWebViewScreen> {
                 webViewController = controller;
               },
               onLoadStart: (controller, url) async {
-                Get.find<OrderController>().paymentRedirect(
-                  url: url.toString(), canRedirect: _canRedirect, onClose: (){} ,
-                  addFundUrl: widget.addFundUrl, orderID: widget.orderModel.id.toString(), contactNumber: widget.contactNumber,
-                  subscriptionUrl: widget.subscriptionUrl, storeId: widget.storeId, createAccount: widget.createAccount!,
-                  guestId: widget.guestId, isProSubscription: widget.isProSubscription, isRenew: widget.isRenew,
-                );
+                if (_redirectIfPaymentFinished(url?.toString()) || !mounted) {
+                  return;
+                }
                 setState(() {
                   _isLoading = true;
                 });
               },
               shouldOverrideUrlLoading: (controller, navigationAction) async {
-                Uri uri = navigationAction.request.url!;
+                final Uri? uri = navigationAction.request.url;
+                if (uri == null) {
+                  return NavigationActionPolicy.ALLOW;
+                }
                 if (!["http", "https", "file", "chrome", "data", "javascript", "about"].contains(uri.scheme)) {
                   launchUrl(uri, mode: LaunchMode.externalApplication);
+                  return NavigationActionPolicy.CANCEL;
+                }
+                if (_redirectIfPaymentFinished(uri.toString())) {
                   return NavigationActionPolicy.CANCEL;
                 }
                 return NavigationActionPolicy.ALLOW;
               },
               onLoadStop: (controller, url) async {
                 pullToRefreshController?.endRefreshing();
+                final bool left = _redirectIfPaymentFinished(url?.toString());
+                if (left || !mounted) {
+                  return;
+                }
                 setState(() {
                   _isLoading = false;
                 });
-                Get.find<OrderController>().paymentRedirect(
-                  url: url.toString(), canRedirect: _canRedirect, onClose: (){} ,
-                  addFundUrl: widget.addFundUrl, orderID: widget.orderModel.id.toString(), contactNumber: widget.contactNumber,
-                  subscriptionUrl: widget.subscriptionUrl, storeId: widget.storeId, createAccount: widget.createAccount!,
-                  guestId: widget.guestId, isProSubscription: widget.isProSubscription, isRenew: widget.isRenew,
-                );
-                // _redirect(url.toString());
+              },
+              onPageCommitVisible: (controller, url) {
+                _redirectIfPaymentFinished(url?.toString());
+              },
+              onUpdateVisitedHistory: (controller, url, isReload) {
+                _redirectIfPaymentFinished(url?.toString());
               },
               onProgressChanged: (controller, progress) {
                 if (progress == 100) {

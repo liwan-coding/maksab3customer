@@ -17,8 +17,8 @@ import 'package:sixam_mart/features/order/domain/services/order_service_interfac
 import 'package:sixam_mart/features/pro/controllers/pro_controller.dart';
 import 'package:sixam_mart/features/profile/controllers/profile_controller.dart';
 import 'package:sixam_mart/features/splash/controllers/splash_controller.dart';
+import 'package:sixam_mart/helper/payment_callback_url.dart';
 import 'package:sixam_mart/helper/route_helper.dart';
-import 'package:sixam_mart/util/app_constants.dart';
 
 class OrderService implements OrderServiceInterface {
   final OrderRepositoryInterface orderRepositoryInterface;
@@ -231,62 +231,53 @@ class OrderService implements OrderServiceInterface {
   }
 
   @override
-  void paymentRedirect({required String url, required bool canRedirect, required String? contactNumber,
+  bool paymentRedirect({required String url, required bool canRedirect, required String? contactNumber,
     required Function onClose, required final String? addFundUrl, required final String? subscriptionUrl,
     required final String orderID, int? storeId, required bool createAccount, required String guestId, bool isProSubscription = false, bool isRenew = false}) {
 
     bool forOrder = (addFundUrl == '' && addFundUrl!.isEmpty && subscriptionUrl == '' && subscriptionUrl!.isEmpty);
     bool forSubscription = (subscriptionUrl != null && subscriptionUrl.isNotEmpty && addFundUrl == '' && addFundUrl!.isEmpty);
 
-    if(canRedirect) {
-      bool isSuccess;
-      bool isFailed;
-      bool isCancel;
-
-      if(isProSubscription) {
-        // Pro subscription gateway redirects to the regular payment callbacks.
-        isSuccess = url.startsWith('${AppConstants.baseUrl}/payment-success');
-        isFailed = url.startsWith('${AppConstants.baseUrl}/payment-fail');
-        isCancel = url.startsWith('${AppConstants.baseUrl}/payment-cancel');
-      } else {
-        isSuccess = forSubscription ? url.startsWith('${AppConstants.baseUrl}/subscription-success')
-            : url.startsWith('${AppConstants.baseUrl}/payment-success');
-        isFailed = forSubscription ? url.startsWith('${AppConstants.baseUrl}/subscription-fail')
-            : url.startsWith('${AppConstants.baseUrl}/payment-fail');
-        isCancel = forSubscription ? url.startsWith('${AppConstants.baseUrl}/subscription-cancel')
-            : url.startsWith('${AppConstants.baseUrl}/payment-cancel');
-      }
-      if (isSuccess || isFailed || isCancel) {
-        canRedirect = false;
-        onClose();
-      }
-
-      if(forOrder){
-        if (isSuccess) {
-          Get.offNamed(RouteHelper.getOrderSuccessRoute(orderID, contactNumber, createAccount: createAccount, guestId: guestId));
-        } else if (isFailed || isCancel) {
-          Get.offNamed(RouteHelper.getDigitalPaymentFailedScreen(orderID, createAccount: createAccount));
-          // Get.offNamed(RouteHelper.getOrderSuccessRoute(orderID, contactNumber, createAccount: createAccount, guestId: guestId));
-        }
-      } else{
-        if(isSuccess || isFailed || isCancel) {
-          if(Get.currentRoute.contains(RouteHelper.payment)) {
-            Get.back();
-          }
-          if(isProSubscription) {
-            _proSubscriptionRedirect(isSuccess, isRenew);
-          } else if(forSubscription) {
-            Get.find<HomeController>().saveRegistrationSuccessfulSharedPref(true);
-            Get.find<HomeController>().saveIsStoreRegistrationSharedPref(true);
-            Get.offAllNamed(RouteHelper.getSubscriptionSuccessRoute(status: isSuccess ? 'success' : isFailed ? 'fail' : 'cancel', fromSubscription: true, storeId: storeId));
-          } else {
-            Get.back();
-            Get.toNamed(RouteHelper.getWalletRoute(fundStatus: isSuccess ? 'success' : isFailed ? 'fail' : 'cancel', token: DateTime.timestamp().toString()));
-          }
-        }
-      }
-
+    if(!canRedirect) {
+      return false;
     }
+
+    // Pro uses the same payment-* return routes as an order.
+    final PaymentCallbackStatus? status = paymentCallbackStatus(
+      url,
+      forSubscription: forSubscription && !isProSubscription,
+    );
+    if (status == null) {
+      return false;
+    }
+
+    final bool isSuccess = status == PaymentCallbackStatus.success;
+    final bool isFailed = status == PaymentCallbackStatus.failed;
+    final bool isCancel = status == PaymentCallbackStatus.cancelled;
+    onClose();
+
+    if(forOrder){
+      if (isSuccess) {
+        Get.offNamed(RouteHelper.getOrderSuccessRoute(orderID, contactNumber, createAccount: createAccount, guestId: guestId));
+      } else if (isFailed || isCancel) {
+        Get.offNamed(RouteHelper.getDigitalPaymentFailedScreen(orderID, createAccount: createAccount));
+      }
+    } else{
+      if(Get.currentRoute.contains(RouteHelper.payment)) {
+        Get.back();
+      }
+      if(isProSubscription) {
+        _proSubscriptionRedirect(isSuccess, isRenew);
+      } else if(forSubscription) {
+        Get.find<HomeController>().saveRegistrationSuccessfulSharedPref(true);
+        Get.find<HomeController>().saveIsStoreRegistrationSharedPref(true);
+        Get.offAllNamed(RouteHelper.getSubscriptionSuccessRoute(status: isSuccess ? 'success' : isFailed ? 'fail' : 'cancel', fromSubscription: true, storeId: storeId));
+      } else {
+        Get.back();
+        Get.toNamed(RouteHelper.getWalletRoute(fundStatus: isSuccess ? 'success' : isFailed ? 'fail' : 'cancel', token: DateTime.timestamp().toString()));
+      }
+    }
+    return true;
   }
 
   void _proSubscriptionRedirect(bool isSuccess, bool isRenew) {

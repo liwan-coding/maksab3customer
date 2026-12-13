@@ -99,7 +99,7 @@ class _FoodModuleScreenState extends State<FoodModuleScreen> {
         sliver: GetBuilder<AdvertisementController>(builder: (controller) {
           final visible = controller.advertisementList == null || controller.advertisementList!.isNotEmpty;
           return _conditionalSection(visible: visible, slivers: [
-            sliverPadX(child: const FeaturedRestaurant()),
+            sliverPadX(child: const FeaturedRestaurant(showLogo: true)),
             sliverGepY(value: Dimensions.paddingSizeDefault),
           ]);
         }),
@@ -139,7 +139,7 @@ class _FoodModuleScreenState extends State<FoodModuleScreen> {
           final visible = controller.recommendedStoreList == null || controller.recommendedStoreList!.isNotEmpty;
           return _conditionalSection(visible: visible, slivers: [
             SliverToBoxAdapter(
-              child: TopPicksNearYouWidget(title: "recommended_for_you".tr, isRecommended: true,),
+              child: TopPicksNearYouWidget(title: "recommended_for_you".tr, isRecommended: true, showLogo: true),
             ),
           ]);
         }),
@@ -180,7 +180,7 @@ class _FoodModuleScreenState extends State<FoodModuleScreen> {
           final visible = controller.latestStoreList == null || controller.latestStoreList!.isNotEmpty;
           return _conditionalSection(visible: visible, slivers: [
             SliverToBoxAdapter(
-              child: TopPicksNearYouWidget(isQuick: true, height: 85, title: "quick_delivery".tr, subTitle: 'get_fastest_order_from_your_nearby_restaurant'.tr,),
+              child: TopPicksNearYouWidget(isQuick: true, height: 85, title: "quick_delivery".tr, subTitle: 'get_fastest_order_from_your_nearby_restaurant'.tr, showLogo: true),
             ),
             // sliverGepY(value: Dimensions.paddingSizeDefault),
           ]);
@@ -218,7 +218,7 @@ class _FoodModuleScreenState extends State<FoodModuleScreen> {
           final visible = controller.topOfferStoreList == null || controller.topOfferStoreList!.isNotEmpty;
           return _conditionalSection(visible: visible, slivers: [
             SliverToBoxAdapter(
-              child: TopPicksNearYouWidget(title: "top_picks_near_you".tr, isNearYou: true),
+              child: TopPicksNearYouWidget(title: "top_picks_near_you".tr, isNearYou: true, showLogo: true),
             ),
             SliverToBoxAdapter(child: Container(
               height: 5, width: double.infinity, color: Theme.of(context).disabledColor.withValues(alpha: 0.2),
@@ -268,7 +268,7 @@ class _FoodModuleScreenState extends State<FoodModuleScreen> {
       // Section: explore restaurants
       LazySliver(
         onReveal: () => Get.find<StoreController>().getStoreList(1, true),
-        sliver: ExploreRestaurantSection(exploreRestaurantKey: widget.exploreRestaurantKey, scrollController: widget.scrollController,),
+        sliver: ExploreRestaurantSection(exploreRestaurantKey: widget.exploreRestaurantKey, scrollController: widget.scrollController, showLogo: true),
       ),
 
     ]

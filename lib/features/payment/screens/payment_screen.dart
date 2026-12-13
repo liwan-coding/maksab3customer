@@ -8,7 +8,6 @@ import 'package:sixam_mart/features/order/domain/models/order_model.dart';
 import 'package:sixam_mart/features/location/domain/models/zone_response_model.dart';
 import 'package:sixam_mart/helper/address_helper.dart';
 import 'package:sixam_mart/util/app_constants.dart';
-import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/common/widgets/custom_app_bar.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:sixam_mart/features/checkout/widgets/payment_failed_dialog.dart';
@@ -38,8 +37,6 @@ class PaymentScreen extends StatefulWidget {
 
 class PaymentScreenState extends State<PaymentScreen> {
   late String selectedUrl;
-  double value = 0.0;
-  final bool _isLoading = true;
   PullToRefreshController? pullToRefreshController;
   late MyInAppBrowser browser;
   double? _maximumCodOrderAmount;
@@ -107,7 +104,11 @@ class PaymentScreenState extends State<PaymentScreen> {
     await browser.openUrlRequest(
       urlRequest: URLRequest(url: WebUri(selectedUrl)),
       settings: InAppBrowserClassSettings(
-        webViewSettings: InAppWebViewSettings(useShouldOverrideUrlLoading: true, useOnLoadResource: true),
+        webViewSettings: InAppWebViewSettings(
+          useShouldOverrideUrlLoading: true,
+          useOnLoadResource: true,
+          underPageBackgroundColor: Colors.white,
+        ),
         browserSettings: InAppBrowserSettings(hideUrlBar: true, hideToolbarTop: GetPlatform.isAndroid),
       ),
     );
@@ -122,19 +123,10 @@ class PaymentScreenState extends State<PaymentScreen> {
         _exitApp().then((value) => value!);
       },
       child: Scaffold(
-        backgroundColor: Theme.of(context).primaryColor,
-        appBar: CustomAppBar(title: 'payment'.tr, onBackPressed: () => _exitApp()),
-        body: Center(
-          child: SizedBox(
-            width: Dimensions.webMaxWidth,
-            child: Stack(
-              children: [
-                _isLoading ? Center(
-                  child: CircularProgressIndicator.adaptive(valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor)),
-                ) : const SizedBox.shrink(),
-              ],
-            ),
-          ),
+        backgroundColor: Colors.white,
+        appBar: CustomAppBar(title: 'payment'.tr, onBackPressed: () => _exitApp(), backgroundColor: Colors.white),
+        body: const Center(
+          child: CircularProgressIndicator.adaptive(),
         ),
       ),
     );
@@ -176,7 +168,28 @@ class MyInAppBrowser extends InAppBrowser {
     this.addFundUrl, this.subscriptionUrl, this.contactNumber, this.storeId,
     required this.createAccount, required this.guestId, this.isProSubscription = false, this.isRenew = false});
 
-  final bool _canRedirect = true;
+  bool _paymentHandled = false;
+  bool _redirecting = false;
+
+  bool _redirectIfPaymentFinished(String? url) {
+    if (url == null || url.isEmpty) {
+      return false;
+    }
+    if (_paymentHandled || _redirecting) {
+      return true;
+    }
+    _redirecting = true;
+    final bool handled = Get.find<OrderController>().paymentRedirect(
+      url: url, canRedirect: true, onClose: () => close(),
+      addFundUrl: addFundUrl, orderID: orderID, contactNumber: contactNumber, storeId: storeId,
+      subscriptionUrl: subscriptionUrl, createAccount: createAccount, guestId: guestId, isProSubscription: isProSubscription, isRenew: isRenew,
+    );
+    _redirecting = false;
+    if (handled) {
+      _paymentHandled = true;
+    }
+    return handled;
+  }
 
   @override
   Future onBrowserCreated() async {
@@ -186,30 +199,31 @@ class MyInAppBrowser extends InAppBrowser {
   }
 
   @override
-  Future onLoadStart(url) async {
+  Future onLoadStart(WebUri? url) async {
     if (kDebugMode) {
       print("\n\nStarted: $url\n\n");
     }
-    Get.find<OrderController>().paymentRedirect(
-      url: url.toString(), canRedirect: _canRedirect, onClose: () => close(),
-      addFundUrl: addFundUrl, orderID: orderID, contactNumber: contactNumber, storeId: storeId,
-      subscriptionUrl: subscriptionUrl, createAccount: createAccount, guestId: guestId, isProSubscription: isProSubscription, isRenew: isRenew,
-    );
-
+    _redirectIfPaymentFinished(url?.toString());
   }
 
 
   @override
-  Future onLoadStop(url) async {
+  Future onLoadStop(WebUri? url) async {
     pullToRefreshController?.endRefreshing();
     if (kDebugMode) {
       print("\n\nStopped: $url\n\n");
     }
-    Get.find<OrderController>().paymentRedirect(
-      url: url.toString(), canRedirect: _canRedirect, onClose: () => close(),
-      addFundUrl: addFundUrl, orderID: orderID, contactNumber: contactNumber, storeId: storeId,
-      subscriptionUrl: subscriptionUrl, createAccount: createAccount, guestId: guestId, isProSubscription: isProSubscription, isRenew: isRenew,
-    );
+    _redirectIfPaymentFinished(url?.toString());
+  }
+
+  @override
+  void onPageCommitVisible(WebUri? url) {
+    _redirectIfPaymentFinished(url?.toString());
+  }
+
+  @override
+  void onUpdateVisitedHistory(WebUri? url, bool? isReload) {
+    _redirectIfPaymentFinished(url?.toString());
   }
 
   // @override
@@ -258,9 +272,16 @@ class MyInAppBrowser extends InAppBrowser {
     if (kDebugMode) {
       print("\n\nOverride ${navigationAction.request.url}\n\n");
     }
-    Uri uri = navigationAction.request.url!;
+    final Uri? uri = navigationAction.request.url;
+    if (uri == null) {
+      return NavigationActionPolicy.ALLOW;
+    }
     if (!["http", "https", "file", "chrome", "data", "javascript", "about"].contains(uri.scheme)) {
       launchUrl(uri, mode: LaunchMode.externalApplication);
+      return NavigationActionPolicy.CANCEL;
+    }
+    // Cancel before the JSON body of /payment-success is drawn.
+    if (_redirectIfPaymentFinished(uri.toString())) {
       return NavigationActionPolicy.CANCEL;
     }
     return NavigationActionPolicy.ALLOW;

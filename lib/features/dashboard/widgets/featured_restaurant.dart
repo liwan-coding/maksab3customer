@@ -5,6 +5,7 @@ import 'package:shimmer_animation/shimmer_animation.dart';
 import 'package:sixam_mart/common/widgets/ad_video_player_widget.dart';
 import 'package:sixam_mart/common/widgets/custom_favourite_widget.dart';
 import 'package:sixam_mart/common/widgets/custom_image.dart';
+import 'package:sixam_mart/common/widgets/store_logo_badge.dart';
 import 'package:sixam_mart/common/widgets/title_widget.dart';
 import 'package:sixam_mart/features/favourite/controllers/favourite_controller.dart';
 import 'package:sixam_mart/features/home/controllers/advertisement_controller.dart';
@@ -22,8 +23,9 @@ import 'package:sixam_mart/util/styles.dart';
 
 class FeaturedRestaurant extends StatefulWidget {
   final bool isShop;
+  final bool showLogo;
 
-  const FeaturedRestaurant({super.key, this.isShop = false});
+  const FeaturedRestaurant({super.key, this.isShop = false, this.showLogo = false});
 
   @override
   State<FeaturedRestaurant> createState() => _FeaturedRestaurantState();
@@ -77,7 +79,7 @@ class _FeaturedRestaurantState extends State<FeaturedRestaurant> {
                 final AdvertisementModel ad = list[index];
                 return Padding(
                   padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall),
-                  child: _AdCard(advertisement: ad),
+                  child: _AdCard(advertisement: ad, showLogo: widget.showLogo),
                 );
               },
             ),
@@ -167,7 +169,8 @@ void _openStore(int? storeId) {
 
 class _AdCard extends StatelessWidget {
   final AdvertisementModel advertisement;
-  const _AdCard({required this.advertisement});
+  final bool showLogo;
+  const _AdCard({required this.advertisement, this.showLogo = false});
 
   @override
   Widget build(BuildContext context) {
@@ -178,15 +181,31 @@ class _AdCard extends StatelessWidget {
           ? AdVideoPlayerWidget(videoUrl: advertisement.videoAttachmentFullUrl ?? '')
           : _AdImageMedia(advertisement: advertisement),
       info: _AdCardInfo(advertisement: advertisement),
+      logo: showLogo
+          ? StoreLogoBadge(
+              imageUrl: _advertisementLogoUrl(advertisement),
+              name: advertisement.store?.name ?? advertisement.title,
+              size: 46,
+            )
+          : null,
     );
   }
+}
+
+String? _advertisementLogoUrl(AdvertisementModel advertisement) {
+  final String storeLogo = (advertisement.store?.logoFullUrl ?? '').trim();
+  if (storeLogo.isNotEmpty) return storeLogo;
+  final String profile = (advertisement.profileImageFullUrl ?? '').trim();
+  if (profile.isNotEmpty) return profile;
+  return null;
 }
 
 class _AdCardChrome extends StatelessWidget {
   final Widget media;
   final Widget info;
   final VoidCallback onTap;
-  const _AdCardChrome({required this.media, required this.info, required this.onTap});
+  final Widget? logo;
+  const _AdCardChrome({required this.media, required this.info, required this.onTap, this.logo});
 
   @override
   Widget build(BuildContext context) {
@@ -199,21 +218,32 @@ class _AdCardChrome extends StatelessWidget {
         ),
         child: Column(
           children: [
-            Container(
-              decoration: BoxDecoration(
-                border: Border.all(color: Colors.white, width: _kAdMediaBorderWidth),
-                boxShadow: [
-                  BoxShadow(offset: const Offset(0, 5), blurRadius: 5, color: Colors.black.withAlpha(30)),
-                ],
-                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                child: SizedBox(
-                  height: _kAdMediaHeight,
-                  child: media,
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Container(
+                  decoration: BoxDecoration(
+                    border: Border.all(color: Colors.white, width: _kAdMediaBorderWidth),
+                    boxShadow: [
+                      BoxShadow(offset: const Offset(0, 5), blurRadius: 5, color: Colors.black.withAlpha(30)),
+                    ],
+                    borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                    child: SizedBox(
+                      height: _kAdMediaHeight,
+                      child: media,
+                    ),
+                  ),
                 ),
-              ),
+                if (logo != null)
+                  PositionedDirectional(
+                    start: 12,
+                    top: 12,
+                    child: logo!,
+                  ),
+              ],
             ),
 
             Expanded(

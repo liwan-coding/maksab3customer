@@ -37,7 +37,7 @@ abstract class OrderServiceInterface {
   OrderModel? prepareOrderModel(PaginatedOrderModel? runningOrderModel, int? orderID);
   Future<bool> switchToCOD(String? orderID, {String? guestId});
   Future<bool> switchToWalletPayment(String? orderID);
-  void paymentRedirect({required String url, required bool canRedirect, required String? contactNumber,
+  bool paymentRedirect({required String url, required bool canRedirect, required String? contactNumber,
     required Function onClose, required final String? addFundUrl, required final String? subscriptionUrl,
     required final String orderID, int? storeId, required bool createAccount, required String guestId, bool isProSubscription, bool isRenew});
   Future<bool> submitParcelReturn({required int orderId, required String orderStatus, required int returnOtp});

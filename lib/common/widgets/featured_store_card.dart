@@ -5,6 +5,7 @@ import 'package:get/get_utils/src/extensions/internacionalization.dart';
 import 'package:sixam_mart/common/widgets/add_favourite_view.dart';
 import 'package:sixam_mart/common/widgets/custom_image.dart';
 import 'package:sixam_mart/common/widgets/custom_ink_well.dart';
+import 'package:sixam_mart/common/widgets/store_logo_badge.dart';
 import 'package:sixam_mart/common/widgets/not_available_widget.dart';
 import 'package:sixam_mart/features/category/controllers/category_controller.dart';
 import 'package:sixam_mart/common/widgets/offer_card_widget.dart';
@@ -24,7 +25,9 @@ class FeaturedStoreCard extends StatelessWidget {
   final bool isQuick;
   final GestureTapCallback? onTap;
   final bool? isFeatured;
-  const FeaturedStoreCard({super.key, required this.data, this.width, this.imageHeight = 150.0, required this.isQuick, this.onTap, this.isFeatured = false});
+  /// Overlapping restaurant mark on the cover. Used on the restaurants home.
+  final bool showLogo;
+  const FeaturedStoreCard({super.key, required this.data, this.width, this.imageHeight = 150.0, required this.isQuick, this.onTap, this.isFeatured = false, this.showLogo = false});
 
   @override
   Widget build(BuildContext context) {
@@ -37,6 +40,9 @@ class FeaturedStoreCard extends StatelessWidget {
     // so the chip below is only for when a discount took the photo.
     final bool showFreeDeliveryChip = (data.freeDelivery ?? false) && !(deal?.isFreeDelivery ?? false);
     final bool showOfferChips = showFreeDeliveryChip || data.offerLabel != null;
+    final double logoSize = showLogo ? (imageHeight * 0.32).clamp(42.0, 52.0) : 0;
+    // Drops onto the name line, and stops short of the rating row under it.
+    final double logoHang = (logoSize * 0.36).clamp(16.0, 20.0);
 
     return CustomInkWell(
       onTap: onTap,
@@ -48,16 +54,34 @@ class FeaturedStoreCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _TopPickImageHeader(
-              data: data,
-              deal: deal,
-              imageHeight: imageHeight,
-              favoriteButtonSize: 22,
-              favoriteIconSize: 13,
-              isQuick: isQuick,
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                _TopPickImageHeader(
+                  data: data,
+                  deal: deal,
+                  imageHeight: imageHeight,
+                  favoriteButtonSize: 22,
+                  favoriteIconSize: 13,
+                  isQuick: isQuick,
+                  logoReserve: showLogo ? _kStoreLogoInset + logoSize + _kStoreLogoGap : 0,
+                ),
+                if (showLogo)
+                  PositionedDirectional(
+                    start: _kStoreLogoInset,
+                    bottom: -logoHang,
+                    child: StoreLogoBadge(
+                      imageUrl: data.logoFullUrl,
+                      name: data.name,
+                      size: logoSize,
+                    ),
+                  ),
+              ],
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall, vertical: Dimensions.paddingSizeSmall),
+              padding: showLogo
+                  ? EdgeInsetsDirectional.only(start: _kStoreLogoInset + logoSize + _kStoreLogoGap, end: Dimensions.paddingSizeExtraSmall, top: 2, bottom: Dimensions.paddingSizeSmall)
+                  : const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall, vertical: Dimensions.paddingSizeSmall),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -65,7 +89,6 @@ class FeaturedStoreCard extends StatelessWidget {
                     children: [
                       data.verifiedSeller == 1 ? Image.asset(Images.verifiedBadge2, width: 16, height: 16) : const SizedBox.shrink(),
                       SizedBox(width: data.verifiedSeller == 1 ? 5 : 0),
-
                       Flexible(
                         child: Text(
                           data.name ?? '',
@@ -97,7 +120,8 @@ class FeaturedStoreCard extends StatelessWidget {
                         OfferCardWidget(label: data.offerLabel! ,iconData: Icons.discount),
                     ]),
                   ],
-              ]),
+                ],
+              ),
             ),
           ],
         ),
@@ -105,6 +129,9 @@ class FeaturedStoreCard extends StatelessWidget {
     );
   }
 }
+
+const double _kStoreLogoInset = 14;
+const double _kStoreLogoGap = 8;
 
 /// The headline deal printed on a store's photo: its discount, or free
 /// delivery when the store has no discount. Mirrors the conditions the card
@@ -142,9 +169,11 @@ class _TopPickImageHeader extends StatelessWidget {
   final double favoriteButtonSize;
   final double favoriteIconSize;
   final bool isQuick;
+  /// Start offset that keeps the deal headline clear of the logo. 0 hides nothing.
+  final double logoReserve;
 
   const _TopPickImageHeader({
-    required this.data, this.deal, required this.imageHeight, required this.favoriteButtonSize, required this.favoriteIconSize, required this.isQuick,
+    required this.data, this.deal, required this.imageHeight, required this.favoriteButtonSize, required this.favoriteIconSize, required this.isQuick, this.logoReserve = 0,
   });
 
   @override
@@ -183,19 +212,20 @@ class _TopPickImageHeader extends StatelessWidget {
                 ),
               ),
             ),
-            // Left in both directions, like the card's other badges, so it never
-            // meets the AD tag, which is pinned bottom-right.
-            Positioned(
-              left: Dimensions.paddingSizeSmall,
-              right: data.ad == 1 ? 44 : Dimensions.paddingSizeSmall,
-              bottom: Dimensions.paddingSizeSmall - 2,
-              child: Text(
-                deal!.headline.toUpperCase(),
-                key: const ValueKey('store-card-deal'),
-                maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.left,
-                style: robotoBlack.copyWith(fontSize: Dimensions.fontSizeExtraLarge, color: Colors.white, letterSpacing: -0.3, height: 1.1),
-              ),
-            ),
+            // Stays clear of the logo (start) and the AD tag (end).
+            logoReserve > 0
+                ? PositionedDirectional(
+                    start: logoReserve,
+                    end: data.ad == 1 ? 44 : Dimensions.paddingSizeSmall,
+                    bottom: Dimensions.paddingSizeSmall - 2,
+                    child: _dealHeadline(deal!, alignStart: true),
+                  )
+                : Positioned(
+                    left: Dimensions.paddingSizeSmall,
+                    right: data.ad == 1 ? 44 : Dimensions.paddingSizeSmall,
+                    bottom: Dimensions.paddingSizeSmall - 2,
+                    child: _dealHeadline(deal!, alignStart: false),
+                  ),
           ],
 
           isAvailable
@@ -253,23 +283,41 @@ class _TopPickImageHeader extends StatelessWidget {
             ),
           ),
 
-          if(data.ad == 1) Positioned(
-            right:  Dimensions.paddingSizeSmall,
+          if(data.ad == 1 && logoReserve > 0) PositionedDirectional(
+            end: Dimensions.paddingSizeSmall,
             bottom: Dimensions.paddingSizeSmall,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                color: Colors.black.withAlpha(100),
-              ),
-              child: Text("AD", style: robotoBold.copyWith(color: Colors.white, fontSize: Dimensions.fontSizeSmall)),
-            ),
+            child: _storeAdTag(),
+          ) else if(data.ad == 1) Positioned(
+            right: Dimensions.paddingSizeSmall,
+            bottom: Dimensions.paddingSizeSmall,
+            child: _storeAdTag(),
           ),
 
         ],
       ),
     );
   }
+}
+
+Widget _storeAdTag() {
+  return Container(
+    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+      color: Colors.black.withAlpha(100),
+    ),
+    child: Text("AD", style: robotoBold.copyWith(color: Colors.white, fontSize: Dimensions.fontSizeSmall)),
+  );
+}
+
+Widget _dealHeadline(StoreDeal deal, {required bool alignStart}) {
+  return Text(
+    deal.headline.toUpperCase(),
+    key: const ValueKey('store-card-deal'),
+    maxLines: 1, overflow: TextOverflow.ellipsis,
+    textAlign: alignStart ? TextAlign.start : TextAlign.left,
+    style: robotoBlack.copyWith(fontSize: Dimensions.fontSizeExtraLarge, color: Colors.white, letterSpacing: -0.3, height: 1.1),
+  );
 }
 
 class _TopPickRating extends StatelessWidget {

@@ -17,7 +17,8 @@ class ExploreRestaurantSection extends StatelessWidget {
   final String? title;
   final Key exploreRestaurantKey;
   final ScrollController scrollController;
-  const ExploreRestaurantSection({super.key, required this.exploreRestaurantKey, required this.scrollController, this.title});
+  final bool showLogo;
+  const ExploreRestaurantSection({super.key, required this.exploreRestaurantKey, required this.scrollController, this.title, this.showLogo = false});
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +29,7 @@ class ExploreRestaurantSection extends StatelessWidget {
           pinned: true,
           delegate: FoodModuleExploreRestaurantFilterHeaderDelegate(filterKey: exploreRestaurantKey),
         ),
-        sliverPadX(isSliver: true, child: FoodModuleExploreRestaurantsListWidget(scrollController: scrollController)),
+        sliverPadX(isSliver: true, child: FoodModuleExploreRestaurantsListWidget(scrollController: scrollController, showLogo: showLogo)),
         sliverGepY(value: Dimensions.paddingSizeExtraLarge),
       ],
     );
@@ -125,7 +126,8 @@ class FoodModuleExploreRestaurantsFilterWidget extends StatelessWidget {
 /// lazily ([PaginatedSliverList]) instead of as a shrink-wrapped Column.
 class FoodModuleExploreRestaurantsListWidget extends StatelessWidget {
   final ScrollController scrollController;
-  const FoodModuleExploreRestaurantsListWidget({super.key, required this.scrollController});
+  final bool showLogo;
+  const FoodModuleExploreRestaurantsListWidget({super.key, required this.scrollController, this.showLogo = false});
 
   @override
   Widget build(BuildContext context) {
@@ -170,6 +172,7 @@ class FoodModuleExploreRestaurantsListWidget extends StatelessWidget {
                 width: double.infinity,
                 imageHeight: 190,
                 isQuick: false,
+                showLogo: showLogo,
                 onTap: () => _openStore(store),
               ),
             );

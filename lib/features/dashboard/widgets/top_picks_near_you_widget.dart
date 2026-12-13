@@ -22,9 +22,10 @@ class TopPicksNearYouWidget extends StatelessWidget {
   final bool? isFeatured;
   final bool isVerifiedStore;
   final double? height;
+  final bool showLogo;
   const TopPicksNearYouWidget({super.key,
     required this.title, this.isQuick = false, this.subTitle, this.isNearYou = false, this.isRecommended = false,
-    this.isFeatured = false, this.isVerifiedStore = false, this.height,
+    this.isFeatured = false, this.isVerifiedStore = false, this.height, this.showLogo = false,
   });
 
 
@@ -85,6 +86,7 @@ class TopPicksNearYouWidget extends StatelessWidget {
                       imageHeight: imageHeight,
                       isQuick: isQuick,
                       isFeatured: isFeatured,
+                      showLogo: showLogo,
                       onTap: () {
                         if(Get.find<SplashController>().moduleList != null) {
                           for(ModuleModel module in Get.find<SplashController>().moduleList!) {
