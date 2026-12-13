@@ -18,6 +18,21 @@ import 'package:sixam_mart/common/widgets/web_page_title_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+/// Height of one saved-address card on a phone.
+///
+/// The card's own padding is fixed. The two lines grow with the text scale,
+/// and the edit/delete buttons need 48. Whichever is taller sets the row.
+double _addressCardExtent(BuildContext context) {
+  final double textScale = MediaQuery.textScalerOf(context).scale(1);
+  final double typeLine = 21 * textScale;
+  final double addressLine = 18 * textScale;
+  final double textRow = typeLine + Dimensions.paddingSizeExtraSmall + addressLine;
+  const double iconButtons = 48;
+  final double row = textRow > iconButtons ? textRow : iconButtons;
+  const double verticalChrome = Dimensions.paddingSizeSmall + (Dimensions.paddingSizeSmall * 2);
+  return row + verticalChrome + 4;
+}
+
 class AddressScreen extends StatefulWidget {
   final bool fromDashboard;
   const AddressScreen({super.key, this.fromDashboard = false});
@@ -97,7 +112,12 @@ class _AddressScreenState extends State<AddressScreen> {
                                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                                   crossAxisSpacing: Dimensions.paddingSizeLarge,
                                   mainAxisSpacing: ResponsiveHelper.isDesktop(context) ? Dimensions.paddingSizeLarge : 0.01,
-                                  childAspectRatio: ResponsiveHelper.isDesktop(context) ? 4 : 4.8,
+                                  // Phone cells used to be width / 4.8, which left the text
+                                  // column about 40.8px. The type line, gap, and address line
+                                  // need 42, so the card overflowed by 1.2px. A fixed extent
+                                  // follows the text scale instead of the screen width.
+                                  childAspectRatio: 4,
+                                  mainAxisExtent: ResponsiveHelper.isMobile(context) ? _addressCardExtent(context) : null,
                                   crossAxisCount: ResponsiveHelper.isMobile(context) ? 1 : 3,
                                 ),
                                 physics: const NeverScrollableScrollPhysics(),
