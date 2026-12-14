@@ -256,6 +256,8 @@ class ModuleTabs extends StatelessWidget {
 
   static const double textTabHeight = 34;
   static const double iconTabHeight = 66;
+  /// Same slot for every module, so a long name cannot widen its tab.
+  static const double iconTabWidth = 76;
 
   @override
   Widget build(BuildContext context) {
@@ -282,7 +284,7 @@ class ModuleTabs extends StatelessWidget {
               isScrollable: true,
               tabAlignment: TabAlignment.start,
               padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-              labelPadding: EdgeInsets.symmetric(horizontal: showIcons ? Dimensions.paddingSizeSmall : Dimensions.paddingSizeDefault),
+              labelPadding: EdgeInsets.symmetric(horizontal: showIcons ? 0 : Dimensions.paddingSizeDefault),
               indicatorSize: TabBarIndicatorSize.tab,
               dividerColor: Colors.transparent,
               splashFactory: NoSplash.splashFactory,
@@ -304,13 +306,22 @@ class ModuleTabs extends StatelessWidget {
               tabs: tabs.map((tab) {
                 if(!showIcons) return Tab(text: tab.label);
                 return SizedBox(
+                  width: ModuleTabs.iconTabWidth,
                   height: ModuleTabs.iconTabHeight,
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       _ModuleTabIcon(iconUrl: tab.iconUrl, isHome: tab.isHome),
                       const SizedBox(height: 4),
-                      Text(tab.label, maxLines: 1),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: Text(
+                          tab.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
                     ],
                   ),
                 );
@@ -409,21 +420,27 @@ class _ModuleTabIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool hasImage = !isHome && (iconUrl?.isNotEmpty ?? false);
+    final BorderRadius radius = BorderRadius.circular(Dimensions.radiusSmall);
     return Container(
-      height: size, width: size,
+      height: size,
+      width: size,
       alignment: Alignment.center,
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: Theme.of(context).primaryColor.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(Dimensions.radiusMedium),
+        borderRadius: radius,
       ),
       child: hasImage
-          ? ClipRRect(
-              borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-              child: CustomImage(image: iconUrl!, height: size - 6, width: size - 6, fit: BoxFit.contain),
+          ? CustomImage(
+              image: iconUrl!,
+              height: size,
+              width: size,
+              fit: BoxFit.cover,
             )
           : Icon(
               isHome ? Icons.home_rounded : Icons.storefront_rounded,
-              size: 18, color: Theme.of(context).primaryColor,
+              size: 20,
+              color: Theme.of(context).primaryColor,
             ),
     );
   }
@@ -434,7 +451,7 @@ class _ModuleTabIcon extends StatelessWidget {
 class _ModuleTabsShimmer extends StatelessWidget {
   const _ModuleTabsShimmer();
 
-  static const List<double> _tabLabelWidths = [40, 48, 36, 52];
+  static const int _placeholderCount = 4;
 
   @override
   Widget build(BuildContext context) {
@@ -450,7 +467,7 @@ class _ModuleTabsShimmer extends StatelessWidget {
             Shimmer(
               duration: const Duration(seconds: 2),
               child: Row(
-                children: _tabLabelWidths.map((width) => _ModuleTabPlaceholder(width: width)).toList(),
+                children: List<Widget>.generate(_placeholderCount, (_) => const _ModuleTabPlaceholder()),
               ),
             ),
           ],
@@ -469,8 +486,8 @@ class _HomeTabPlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      width: ModuleTabs.iconTabWidth,
       height: ModuleTabs.iconTabHeight,
-      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
@@ -481,11 +498,17 @@ class _HomeTabPlaceholder extends StatelessWidget {
         children: [
           const _ModuleTabIcon(isHome: true),
           const SizedBox(height: 4),
-          Text(
-            'home'.tr,
-            style: robotoBold.copyWith(
-              fontSize: Dimensions.fontSizeSmall,
-              color: Theme.of(context).textTheme.bodyLarge?.color,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Text(
+              'home'.tr,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: robotoBold.copyWith(
+                fontSize: Dimensions.fontSizeSmall,
+                color: Theme.of(context).textTheme.bodyLarge?.color,
+              ),
             ),
           ),
         ],
@@ -496,16 +519,13 @@ class _HomeTabPlaceholder extends StatelessWidget {
 
 /// Mirrors a single unselected icon tab inside the real [TabBar].
 class _ModuleTabPlaceholder extends StatelessWidget {
-  final double width;
-
-  const _ModuleTabPlaceholder({required this.width});
+  const _ModuleTabPlaceholder();
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return SizedBox(
+      width: ModuleTabs.iconTabWidth,
       height: ModuleTabs.iconTabHeight,
-      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-      alignment: Alignment.center,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -514,7 +534,7 @@ class _ModuleTabPlaceholder extends StatelessWidget {
             decoration: BoxDecoration(color: _shimmerColor(context), borderRadius: BorderRadius.circular(Dimensions.radiusMedium)),
           ),
           const SizedBox(height: 6),
-          _Bar(width: width, height: 10),
+          const _Bar(width: 40, height: 10),
         ],
       ),
     );
