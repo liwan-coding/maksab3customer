@@ -35,62 +35,47 @@ class _OrderDetailsInfoState extends State<_OrderDetailsInfo> {
 
   @override
   Widget build(BuildContext context) {
-    final dividerColor = Theme.of(context).dividerColor.withValues(alpha: 0.08);
+    final dividerColor = Theme.of(context).dividerColor;
     final hasItems = widget.orderDetails.isNotEmpty;
+    final String otp = widget.order.otp?.trim() ?? '';
+    final bool showVerification = widget.order.orderStatus != 'canceled'
+        && (Get.find<SplashController>().configModel?.orderDeliveryVerification ?? false)
+        && otp.isNotEmpty;
 
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: widget.isDragable! ? Dimensions.paddingSizeSmall : Dimensions.paddingSizeLarge),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(Dimensions.radiusExtraLarge),
-          topRight: Radius.circular(Dimensions.radiusExtraLarge),
-        ),
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        Dimensions.paddingSizeDefault,
+        widget.isDragable == true ? Dimensions.paddingSizeSmall : Dimensions.paddingSizeDefault,
+        Dimensions.paddingSizeDefault,
+        Dimensions.paddingSizeLarge,
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        if (widget.isDragable! && widget.order.deliveryMan != null) ...[
+        if (widget.isDragable == true && widget.order.deliveryMan != null) ...[
           DeliveryManSection(order: widget.order),
           const SizedBox(height: Dimensions.paddingSizeDefault),
         ],
 
         OrderItemStatusSection(order: widget.order, total: widget.total),
 
-        widget.order.orderStatus != 'canceled' && Get.find<SplashController>().configModel!.orderDeliveryVerification! ? Divider(height: Dimensions.paddingSizeLarge, color: Theme.of(context).disabledColor.withValues(alpha: 0.5)) : const SizedBox(),
-        widget.order.orderStatus != 'canceled' && Get.find<SplashController>().configModel!.orderDeliveryVerification! ? Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          Text('delivery_verification_code'.tr, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge)),
+        if (showVerification) ...[
+          const SizedBox(height: Dimensions.paddingSizeDefault),
+          _VerificationCode(code: otp),
+        ],
 
-          Text(widget.order.otp ?? '', style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge)),
-        ]) : const SizedBox(),
-        widget.order.orderStatus != 'canceled' && Get.find<SplashController>().configModel!.orderDeliveryVerification! ? Divider(height: Dimensions.paddingSizeLarge, color: Theme.of(context).disabledColor.withValues(alpha: 0.5)) : const SizedBox(),
-
-        GestureDetector(
-          onTap: _scrollToBilling,
-          child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-            Text(
-              PriceConverter.convertPrice(widget.total),
-              style: robotoBold.copyWith(fontSize: Dimensions.fontSizeExtraLarge),
-            ),
-            const SizedBox(width: Dimensions.paddingSizeSmall),
-
-            Container(width: 24, height: 24,
-              decoration: BoxDecoration(color: Theme.of(context).disabledColor.withValues(alpha: 0.12), shape: BoxShape.circle),
-              child: Icon(Icons.keyboard_arrow_down, size: 16, color: Theme.of(context).textTheme.bodyLarge?.color),
-            ),
-          ]),
-        ),
+        const SizedBox(height: Dimensions.paddingSizeDefault),
+        _TotalShortcut(total: widget.total, onTap: _scrollToBilling),
 
         Padding(
-          padding: const EdgeInsets.only(top: Dimensions.paddingSizeDefault),
+          padding: const EdgeInsets.only(top: Dimensions.paddingSizeSmall),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Divider(height: 20, thickness: 1, color: dividerColor),
+            _SectionBreak(color: dividerColor),
 
             if (widget.order.scheduled == 1) ...[
               ScheduledOrderBanner(order: widget.order),
-              Divider(height: 20, thickness: 1, color: dividerColor),
+              _SectionBreak(color: dividerColor),
             ],
 
-            if (!widget.isDragable! && widget.order.deliveryMan != null) ...[
-              const SizedBox(height: Dimensions.paddingSizeSmall),
+            if (widget.isDragable != true && widget.order.deliveryMan != null) ...[
               DeliveryManSection(order: widget.order),
               const SizedBox(height: Dimensions.paddingSizeDefault),
             ],
@@ -105,22 +90,22 @@ class _OrderDetailsInfoState extends State<_OrderDetailsInfo> {
         ),
 
         if (PrescriptionSection.hasPrescription(widget.order)) ...[
-          Divider(height: 40, thickness: 1, color: dividerColor),
+          _SectionBreak(color: dividerColor),
           PrescriptionSection(order: widget.order),
         ],
 
         if (hasItems) ...[
-          Divider(height: 40, thickness: 1, color: dividerColor),
+          _SectionBreak(color: dividerColor),
           ItemInfoSection(orderDetails: widget.orderDetails),
         ],
 
         if (widget.order.orderType == 'parcel' && widget.order.parcelCategory != null) ...[
-          Divider(height: 40, thickness: 1, color: dividerColor),
+          _SectionBreak(color: dividerColor),
           ParcelTypeSection(order: widget.order),
         ],
 
         if((widget.order.payments != null && widget.order.payments!.isNotEmpty) || (widget.order.paymentMethod != null && widget.order.paymentMethod!.isNotEmpty)) ...[
-          Divider(height: 40, thickness: 1, color: dividerColor),
+          _SectionBreak(color: dividerColor),
           if(widget.order.payments != null && widget.order.payments!.isNotEmpty)
             PaymentMethodSection(payments: widget.order.payments!)
           else
@@ -130,10 +115,92 @@ class _OrderDetailsInfoState extends State<_OrderDetailsInfo> {
           PaymentRetrySection(order: widget.order),
         ],
 
-        Divider(height: 40, thickness: 1, color: dividerColor),
+        _SectionBreak(color: dividerColor),
         BillingSummarySection(key: _billingKey, order: widget.order, billing: widget.billing),
 
       ]),
+    );
+  }
+}
+
+class _SectionBreak extends StatelessWidget {
+  final Color color;
+
+  const _SectionBreak({required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: Dimensions.paddingSizeLarge, bottom: Dimensions.paddingSizeDefault),
+      child: Divider(height: 1, thickness: 1, color: color),
+    );
+  }
+}
+
+class _VerificationCode extends StatelessWidget {
+  final String code;
+
+  const _VerificationCode({required this.code});
+
+  @override
+  Widget build(BuildContext context) {
+    final AppColors colors = context.appColors;
+    final Color quiet = Color.alphaBlend(colors.textPrimary.withValues(alpha: 0.62), colors.headerTint);
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: 14),
+      decoration: BoxDecoration(
+        color: colors.headerTint,
+        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+      ),
+      child: Row(children: [
+        Expanded(
+          child: Text(
+            'delivery_verification_code'.tr,
+            style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall, color: quiet),
+          ),
+        ),
+        const SizedBox(width: Dimensions.paddingSizeSmall),
+        Text(
+          code,
+          textDirection: TextDirection.ltr,
+          style: robotoBold.copyWith(fontSize: Dimensions.fontSizeOverLarge, letterSpacing: 2, color: colors.textPrimary),
+        ),
+      ]),
+    );
+  }
+}
+
+class _TotalShortcut extends StatelessWidget {
+  final double total;
+  final VoidCallback onTap;
+
+  const _TotalShortcut({required this.total, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final AppColors colors = context.appColors;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeExtraSmall),
+        child: Row(children: [
+          Expanded(
+            child: Text(
+              'total_amount'.tr,
+              style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: colors.textSecondary),
+            ),
+          ),
+          Text(
+            PriceConverter.convertPrice(total),
+            textDirection: TextDirection.ltr,
+            style: robotoBold.copyWith(fontSize: Dimensions.fontSizeExtraLarge, color: colors.textPrimary),
+          ),
+          Icon(Icons.keyboard_arrow_down, size: 20, color: colors.textPrimary),
+        ]),
+      ),
     );
   }
 }
@@ -326,7 +393,7 @@ class _StickyBottomBar extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
-        boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 5, spreadRadius: 1)],
+        boxShadow: [BoxShadow(color: Theme.of(context).shadowColor, blurRadius: 12, offset: const Offset(0, -2))],
       ),
       padding: const EdgeInsets.symmetric(
         horizontal: Dimensions.paddingSizeDefault,

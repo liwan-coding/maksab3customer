@@ -1,48 +1,50 @@
 part of '../screens/order_details_new_screen.dart';
 
 class _OrderDetailsAppBar extends StatelessWidget implements PreferredSizeWidget {
-  final bool deliveryManAssigned;
+  final bool blendWithStatus;
 
-  const _OrderDetailsAppBar({required this.deliveryManAssigned});
+  const _OrderDetailsAppBar({required this.blendWithStatus});
 
   @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight + 8);
+  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 
   @override
   Widget build(BuildContext context) {
+    final AppColors colors = context.appColors;
+    final Color bar = blendWithStatus ? colors.headerTint : colors.card;
+    final Color button = blendWithStatus ? colors.card : colors.surfaceMuted;
+
     return AppBar(
-      backgroundColor: Theme.of(context).cardColor,
-      surfaceTintColor: Theme.of(context).cardColor,
+      backgroundColor: bar,
+      surfaceTintColor: bar,
       elevation: 0,
+      scrolledUnderElevation: 0,
       automaticallyImplyLeading: false,
       titleSpacing: 0,
       title: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
         child: Row(children: [
           _CircleIconButton(
             icon: Icons.arrow_back,
+            buttonColor: button,
+            tooltip: MaterialLocalizations.of(context).backButtonTooltip,
             onTap: () => Get.back(),
-            isback: true,
           ),
-          const SizedBox(width: Dimensions.paddingSizeDefault),
+          const SizedBox(width: Dimensions.paddingSizeSmall),
 
           Expanded(
             child: Text(
               'order_details'.tr,
-              style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge),
+              style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: colors.textPrimary),
             ),
           ),
 
-          // Invoice icon commented out — POS receipt action not wired yet.
-          // if (deliveryManAssigned) ...[
-          //   _CircleIconButton(
-          //     image: Images.docsIcon,
-          //     onTap: () {},
-          //   ),
-          //   const SizedBox(width: Dimensions.paddingSizeSmall),
-          // ],
-
-          _CircleIconButton(image: Images.supprotIcon, onTap: () => Get.toNamed(RouteHelper.getSupportRoute())),
+          _CircleIconButton(
+            image: Images.supprotIcon,
+            buttonColor: button,
+            tooltip: 'help_and_support'.tr,
+            onTap: () => Get.toNamed(RouteHelper.getSupportRoute()),
+          ),
         ]),
       ),
     );
@@ -52,23 +54,45 @@ class _OrderDetailsAppBar extends StatelessWidget implements PreferredSizeWidget
 class _CircleIconButton extends StatelessWidget {
   final IconData? icon;
   final String? image;
+  final Color buttonColor;
+  final String tooltip;
   final VoidCallback onTap;
-  final bool isback;
 
-  const _CircleIconButton({this.icon, this.image, required this.onTap, this.isback = false});
+  const _CircleIconButton({this.icon, this.image, required this.buttonColor, required this.tooltip, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
+    return IconButton(
+      onPressed: onTap,
+      tooltip: tooltip,
+      style: IconButton.styleFrom(
+        backgroundColor: buttonColor,
+        fixedSize: const Size(40, 40),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        shape: const CircleBorder(),
+        foregroundColor: context.appColors.textPrimary,
+      ),
+      icon: image != null
+          ? Image.asset(image!, width: 20, height: 20)
+          : Icon(icon, size: 22),
+    );
+  }
+}
+
+class _SheetHandle extends StatelessWidget {
+  const _SheetHandle();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
       child: Container(
-        decoration: isback ? BoxDecoration(
-          shape: BoxShape.circle,
-          color: Theme.of(context).disabledColor.withAlpha(40),
-        ) : null,
-        width: 40, height: 40,alignment: Alignment.center,
-        child: image != null ? Image.asset(image!, width: 22, height: 22)
-            : Icon(icon, size: 22, color: Theme.of(context).textTheme.bodyLarge?.color),
+        margin: const EdgeInsets.only(top: 10, bottom: 6),
+        width: 36,
+        height: 4,
+        decoration: BoxDecoration(
+          color: context.appColors.textHint,
+          borderRadius: BorderRadius.circular(2),
+        ),
       ),
     );
   }

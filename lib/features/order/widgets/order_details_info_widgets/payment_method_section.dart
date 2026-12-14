@@ -3,6 +3,7 @@ import 'package:get/get_utils/src/extensions/internacionalization.dart';
 import 'package:sixam_mart/features/order/domain/models/order_model.dart';
 import 'package:sixam_mart/features/order/widgets/collapsible_header.dart';
 import 'package:sixam_mart/helper/price_converter.dart';
+import 'package:sixam_mart/theme/app_colors.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/styles.dart';
 
@@ -68,9 +69,16 @@ class _PaymentRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AppColors colors = context.appColors;
     return Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-      Icon(_icon, size: 24, color: Theme.of(context).textTheme.bodyLarge?.color),
-      const SizedBox(width: Dimensions.paddingSizeDefault),
+      Container(
+        width: 36,
+        height: 36,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(color: colors.surfaceMuted, shape: BoxShape.circle),
+        child: Icon(_icon, size: 18, color: colors.textPrimary),
+      ),
+      const SizedBox(width: Dimensions.paddingSizeSmall),
 
       Expanded(
         child: Text(

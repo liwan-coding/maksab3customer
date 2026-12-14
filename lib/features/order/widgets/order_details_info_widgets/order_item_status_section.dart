@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get_utils/get_utils.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 import 'package:sixam_mart/common/widgets/custom_snackbar.dart';
 import 'package:sixam_mart/features/order/domain/models/order_model.dart';
 import 'package:sixam_mart/theme/light_theme.dart';
@@ -19,17 +19,13 @@ class OrderItemStatusSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = StatusBadgeColors.resolve(context, order.orderStatus);
     final formatted = order.createdAt == null ? '' : DateFormat('d MMM, y h:mm a').format(DateTime.parse(order.createdAt!).toLocal());
-    final type = (order.orderType == 'delivery' ? 'home_delivery'.tr : order.orderType!.tr);
-    final payment = order.paymentMethod == 'cash_on_delivery' ? 'cash_on_delivery'.tr
-                  : order.paymentMethod == 'wallet' ? 'wallet_payment'.tr
-                  : order.paymentMethod == 'partial_payment' ? 'partial_payment'.tr
-                  : order.paymentMethod == 'offline_payment' ? 'offline_payment'.tr : 'digital_payment'.tr;
-    return Column( mainAxisAlignment: MainAxisAlignment.start, crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Header Row
+    final type = order.orderType == null
+        ? ''
+        : (order.orderType == 'delivery' ? 'home_delivery'.tr : order.orderType!.tr);
+    return Column(mainAxisAlignment: MainAxisAlignment.start, crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Text(
-            '#ID ${order.id}',
+            '#${order.id}',
             style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge),
           ),
 
@@ -40,42 +36,37 @@ class OrderItemStatusSection extends StatelessWidget {
             },
             borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
             child: Padding(
-              padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-              child: Image.asset(Images.copyIcon, width: 14, height: 14),
+              padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+              child: Image.asset(Images.copyIcon, width: 16, height: 16),
             ),
           ),
-          const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+          const Spacer(),
 
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: 3),
+            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: 4),
             decoration: BoxDecoration(
               color: colors.background,
-              borderRadius: BorderRadius.circular(Dimensions.radiusMedium),
+              borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
             ),
             child: Text(
               (order.orderStatus ?? '').tr.capitalizeFirst ?? '',
               style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall, color: colors.text),
             ),
-          )
+          ),
         ]),
-        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-        // Order Placed date time
-        Text(
-          '${'order_placed'.tr.capitalize}: $formatted',
-          style: robotoRegular.copyWith(
-            fontSize: Dimensions.fontSizeSmall,
-            color: Theme.of(context).disabledColor,
+        if (formatted.isNotEmpty) ...[
+          const SizedBox(height: 2),
+          Text(
+            formatted,
+            textDirection: TextDirection.ltr,
+            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).disabledColor),
           ),
-        ),
-        // Order type and payment method
-        Text(
-          '${'order_type_is'.tr.capitalize} $type & ${'paid_by'.tr} $payment.',
-          style: robotoRegular.copyWith(
-            fontSize: Dimensions.fontSizeSmall,
-            color: Theme.of(context).disabledColor,
+        ],
+        if (type.isNotEmpty)
+          Text(
+            type,
+            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).disabledColor),
           ),
-        ),
-        const SizedBox(height: Dimensions.paddingSizeSmall)
       ],
     );
   }

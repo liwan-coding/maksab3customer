@@ -7,6 +7,7 @@ import 'package:sixam_mart/features/order/domain/models/order_model.dart';
 import 'package:sixam_mart/features/splash/controllers/splash_controller.dart';
 import 'package:sixam_mart/helper/auth_helper.dart';
 import 'package:sixam_mart/helper/route_helper.dart';
+import 'package:sixam_mart/theme/app_colors.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/images.dart';
 import 'package:sixam_mart/util/styles.dart';
@@ -34,7 +35,11 @@ class StoreUserAddressBlock extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const AddressTimeline(lineHeight: 52),
+        AddressTimeline(
+          lineHeight: 52,
+          color: context.appColors.textSecondary,
+          bottomColor: Theme.of(context).primaryColor,
+        ),
         const SizedBox(width: Dimensions.paddingSizeSmall),
 
         Expanded(
@@ -145,28 +150,31 @@ class AddressTimeline extends StatelessWidget {
   final IconData topIcon;
   final IconData bottomIcon;
   final Color? color;
+  final Color? bottomColor;
 
   const AddressTimeline({
     super.key,
     required this.lineHeight,
     this.iconSize = 16,
     this.circleSize = 28,
-    this.topIcon = Icons.location_on_outlined,
-    this.bottomIcon = Icons.near_me_outlined,
+    this.topIcon = Icons.storefront_outlined,
+    this.bottomIcon = Icons.location_on_outlined,
     this.color,
+    this.bottomColor,
   });
 
   @override
   Widget build(BuildContext context) {
-    final tint = color ?? Theme.of(context).disabledColor;
+    final Color tint = color ?? Theme.of(context).disabledColor;
+    final Color endTint = bottomColor ?? tint;
     return Column(mainAxisSize: MainAxisSize.min, children: [
       _TimelineIcon(icon: topIcon, color: tint, circleSize: circleSize, iconSize: iconSize),
       SizedBox(
         width: 2,
         height: lineHeight,
-        child: CustomPaint(painter: _DashedLinePainter(color: tint)),
+        child: CustomPaint(painter: _DashedLinePainter(color: tint.withValues(alpha: 0.7))),
       ),
-      _TimelineIcon(icon: bottomIcon, color: tint, circleSize: circleSize, iconSize: iconSize),
+      _TimelineIcon(icon: bottomIcon, color: endTint, circleSize: circleSize, iconSize: iconSize),
     ]);
   }
 }
@@ -292,7 +300,11 @@ class _SoftCircleAction extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      child: Image.asset(icon, width: 18, height: 18),
+      borderRadius: BorderRadius.circular(20),
+      child: Padding(
+        padding: const EdgeInsets.all(10),
+        child: Image.asset(icon, width: 20, height: 20),
+      ),
     );
   }
 }
@@ -316,9 +328,6 @@ class _RefundOrderPill extends StatelessWidget {
         decoration: BoxDecoration(
           color: errorColor,
           borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-          boxShadow: [
-            BoxShadow(color: errorColor.withValues(alpha: 0.25), blurRadius: 8, offset: const Offset(0, 3)),
-          ],
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           const Icon(Icons.currency_exchange_rounded, size: 12, color: Colors.white),

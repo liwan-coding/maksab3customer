@@ -1,4 +1,3 @@
-import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:sixam_mart/common/widgets/custom_tool_tip_widget.dart';
@@ -9,6 +8,7 @@ import 'package:sixam_mart/features/pro/domain/models/pro_active_offer_model.dar
 import 'package:sixam_mart/features/splash/controllers/splash_controller.dart';
 import 'package:sixam_mart/helper/module_helper.dart';
 import 'package:sixam_mart/helper/price_converter.dart';
+import 'package:sixam_mart/theme/app_colors.dart';
 import 'package:sixam_mart/util/app_constants.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/styles.dart';
@@ -66,6 +66,7 @@ class _BillingSummarySectionState extends State<BillingSummarySection> {
                 _BillingRow(
                   label: 'delivery_fee_discount_pro'.tr,
                   value: '(-) ${PriceConverter.convertPrice(order.deliveryFeeReductionAmount)}',
+                  valueColor: context.appColors.success,
                   tooltipMessage: _deliveryDiscountTooltip(order, billing),
                 ),
               _BillingRow(label: 'delivery_man_tips'.tr, value: '(+) ${PriceConverter.convertPrice(billing.dmTips)}'),
@@ -82,16 +83,17 @@ class _BillingSummarySectionState extends State<BillingSummarySection> {
               _BillingRow(
                 label: 'discount'.tr,
                 value: '(-) ${PriceConverter.convertPrice(billing.discount)}',
+                valueColor: context.appColors.success,
                 tooltipMessage: _discountTooltip(order),
               ),
               if (isProDiscount)
-                _BillingRow(label: 'discount_pro'.tr, value: '(-) ${PriceConverter.convertPrice(order.proDiscount)}'),
+                _BillingRow(label: 'discount_pro'.tr, value: '(-) ${PriceConverter.convertPrice(order.proDiscount)}', valueColor: context.appColors.success),
               if (isProCoupon)
-                _BillingRow(label: 'coupon_discount_pro'.tr, value: '(-) ${PriceConverter.convertPrice((order.couponDiscountAmount ?? 0) > 0 ? order.couponDiscountAmount : billing.couponDiscount)}')
+                _BillingRow(label: 'coupon_discount_pro'.tr, value: '(-) ${PriceConverter.convertPrice((order.couponDiscountAmount ?? 0) > 0 ? order.couponDiscountAmount : billing.couponDiscount)}', valueColor: context.appColors.success)
               else if (hasCouponDiscount)
-                _BillingRow(label: 'coupon_discount'.tr, value: '(-) ${PriceConverter.convertPrice(billing.couponDiscount)}'),
+                _BillingRow(label: 'coupon_discount'.tr, value: '(-) ${PriceConverter.convertPrice(billing.couponDiscount)}', valueColor: context.appColors.success),
               if (hasReferrerBonus)
-                _BillingRow(label: 'referral_discount'.tr, value: '(-) ${PriceConverter.convertPrice(billing.referrerBonusAmount)}'),
+                _BillingRow(label: 'referral_discount'.tr, value: '(-) ${PriceConverter.convertPrice(billing.referrerBonusAmount)}', valueColor: context.appColors.success),
               if (hasAdditionalCharge)
                 _BillingRow(label: additionalChargeName, value: '(+) ${PriceConverter.convertPrice(billing.additionalCharge)}'),
               if (showVat) _BillingRow(label: 'vat_tax'.tr, value: '(+) ${PriceConverter.convertPrice(billing.tax)}'),
@@ -110,6 +112,7 @@ class _BillingSummarySectionState extends State<BillingSummarySection> {
                 _BillingRow(
                   label: 'delivery_fee_discount_pro'.tr,
                   value: '(-) ${PriceConverter.convertPrice(order.deliveryFeeReductionAmount)}',
+                  valueColor: context.appColors.success,
                   tooltipMessage: _deliveryDiscountTooltip(order, billing),
                 ),
               if (showDeliveryTypeCharge)
@@ -119,7 +122,7 @@ class _BillingSummarySectionState extends State<BillingSummarySection> {
                 ),
             ],
 
-            Divider(height: Dimensions.paddingSizeLarge, color: Theme.of(context).disabledColor.withValues(alpha: 0.5)),
+            const SizedBox(height: Dimensions.paddingSizeSmall),
 
             if (order.paymentMethod == 'partial_payment')
               _PartialPaymentTotal(order: order, total: billing.total, taxIncluded: billing.taxIncluded)
@@ -229,45 +232,46 @@ class _TotalAmountRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(children: [
-      Text('total_amount'.tr, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault)),
-      if (taxIncluded)
-        Text(
-          ' ${'vat_tax_inc'.tr}',
-          style: robotoMedium.copyWith(
-            fontSize: Dimensions.fontSizeExtraSmall,
-            color: Theme.of(context).disabledColor,
+    final AppColors colors = context.appColors;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeSmall),
+      decoration: BoxDecoration(
+        color: colors.surfaceMuted,
+        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+      ),
+      child: Row(children: [
+        Text('total_amount'.tr, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: colors.textPrimary)),
+        if (taxIncluded)
+          Text(
+            ' ${'vat_tax_inc'.tr}',
+            style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeExtraSmall, color: colors.textSecondary),
           ),
-        ),
-      const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+        const SizedBox(width: Dimensions.paddingSizeExtraSmall),
 
-      if (parcel)
-        Container(
-          decoration: BoxDecoration(
-            color: paymentStatus == 'paid'
-                ? Theme.of(context).primaryColor.withValues(alpha: 0.2)
-                : Theme.of(context).colorScheme.error.withValues(alpha: 0.2),
-            borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall, vertical: 2),
-          child: Text(
-            paymentStatus == 'paid' ? 'paid'.tr : 'due'.tr,
-            style: robotoRegular.copyWith(
-              fontSize: Dimensions.fontSizeSmall,
-              color: paymentStatus == 'paid'
-                  ? Theme.of(context).primaryColor
-                  : Theme.of(context).colorScheme.error,
+        if (parcel)
+          Container(
+            decoration: BoxDecoration(
+              color: paymentStatus == 'paid' ? colors.success.withValues(alpha: 0.14) : Theme.of(context).colorScheme.error.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall, vertical: 2),
+            child: Text(
+              paymentStatus == 'paid' ? 'paid'.tr : 'due'.tr,
+              style: robotoMedium.copyWith(
+                fontSize: Dimensions.fontSizeSmall,
+                color: paymentStatus == 'paid' ? colors.success : Theme.of(context).colorScheme.error,
+              ),
             ),
           ),
-        ),
-      const Expanded(child: SizedBox()),
+        const Expanded(child: SizedBox()),
 
-      Text(
-        PriceConverter.convertPrice(total),
-        style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault),
-        textDirection: TextDirection.ltr,
-      ),
-    ]);
+        Text(
+          PriceConverter.convertPrice(total),
+          style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: colors.textPrimary),
+          textDirection: TextDirection.ltr,
+        ),
+      ]),
+    );
   }
 }
 
@@ -280,55 +284,49 @@ class _PartialPaymentTotal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primary = Theme.of(context).primaryColor;
+    final AppColors colors = context.appColors;
     return Container(
+      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
       decoration: BoxDecoration(
-        color: primary.withValues(alpha: 0.05),
+        color: colors.headerTint,
         borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
       ),
-      child: DottedBorder(
-        options: RoundedRectDottedBorderOptions(
-          color: primary,
-          strokeWidth: 1,
-          strokeCap: StrokeCap.butt,
-          dashPattern: const [8, 5],
-          padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-          radius: const Radius.circular(Dimensions.radiusDefault),
-        ),
-        child: Column(children: [
-          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-            Text('total_amount'.tr,
-                style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: primary)),
-            Text(
-              PriceConverter.convertPrice(total),
-              style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: primary),
-              textDirection: TextDirection.ltr,
-            ),
-          ]),
-          const SizedBox(height: Dimensions.paddingSizeSmall),
-
-          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-            Text('paid_by_wallet'.tr,
-                style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall)),
-            Text(
-              PriceConverter.convertPrice(order.payments?[0].amount ?? 0),
-              style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall),
-            ),
-          ]),
-          const SizedBox(height: Dimensions.paddingSizeSmall),
-
-          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-            Text(
-              '${order.payments?[1].paymentStatus == 'paid' ? 'paid_by'.tr : 'due_amount'.tr} (${order.payments?[1].paymentMethod?.tr ?? ''})',
-              style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall),
-            ),
-            Text(
-              PriceConverter.convertPrice(order.payments?[1].amount ?? 0),
-              style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall),
-            ),
-          ]),
+      child: Column(children: [
+        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          Text('total_amount'.tr, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: colors.textPrimary)),
+          Text(
+            PriceConverter.convertPrice(total),
+            style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: colors.textPrimary),
+            textDirection: TextDirection.ltr,
+          ),
         ]),
-      ),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+
+        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          Text('paid_by_wallet'.tr, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: colors.textSecondary)),
+          Text(
+            PriceConverter.convertPrice(order.payments?[0].amount ?? 0),
+            style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall, color: colors.textPrimary),
+            textDirection: TextDirection.ltr,
+          ),
+        ]),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+
+        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          Flexible(
+            child: Text(
+              '${order.payments?[1].paymentStatus == 'paid' ? 'paid_by'.tr : 'due_amount'.tr} (${order.payments?[1].paymentMethod?.tr ?? ''})',
+              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: colors.textSecondary),
+            ),
+          ),
+          const SizedBox(width: Dimensions.paddingSizeSmall),
+          Text(
+            PriceConverter.convertPrice(order.payments?[1].amount ?? 0),
+            style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall, color: colors.textPrimary),
+            textDirection: TextDirection.ltr,
+          ),
+        ]),
+      ]),
     );
   }
 }

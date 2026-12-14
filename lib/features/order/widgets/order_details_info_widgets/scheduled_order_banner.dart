@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get_utils/get_utils.dart';
 import 'package:sixam_mart/features/order/domain/models/order_model.dart';
 import 'package:sixam_mart/helper/date_converter.dart';
+import 'package:sixam_mart/theme/app_colors.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/styles.dart';
 
@@ -12,44 +13,33 @@ class ScheduledOrderBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color primary = Theme.of(context).primaryColor;
+    final AppColors colors = context.appColors;
     final String scheduledTime = order.scheduleAt != null ? DateConverter.dateTimeStringToDateTime(order.scheduleAt!) : '';
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeSmall),
+      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [primary.withValues(alpha: 0.12), primary.withValues(alpha: 0.04)],
-        ),
-        borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-        border: Border.all(color: primary.withValues(alpha: 0.25)),
+        color: colors.surfaceMuted,
+        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
       ),
       child: Row(children: [
-        Container(
-          height: 30, width: 30,
-          decoration: BoxDecoration(color: primary.withValues(alpha: 0.15), shape: BoxShape.circle),
-          child: Icon(Icons.event_available_rounded, color: primary, size: 16),
-        ),
+        Icon(Icons.event_available_outlined, color: colors.textPrimary, size: 20),
         const SizedBox(width: Dimensions.paddingSizeSmall),
 
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
           Text(
             'scheduled_order'.tr,
-            style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall, color: primary),
+            style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: colors.textPrimary),
           ),
-          const SizedBox(height: 1),
-
-          Row(children: [
-            Icon(Icons.access_time_rounded, size: 12, color: Theme.of(context).disabledColor),
-            const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-            Flexible(child: Text(
+          if (scheduledTime.isNotEmpty) ...[
+            const SizedBox(height: 2),
+            Text(
               scheduledTime,
-              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).disabledColor),
-            )),
-          ]),
+              textDirection: TextDirection.ltr,
+              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: colors.textSecondary),
+            ),
+          ],
         ])),
       ]),
     );

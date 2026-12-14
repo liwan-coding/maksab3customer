@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:sixam_mart/common/widgets/custom_image.dart';
 import 'package:sixam_mart/common/widgets/custom_snackbar.dart';
 import 'package:sixam_mart/features/chat/domain/models/conversation_model.dart';
 import 'package:sixam_mart/features/notification/domain/models/notification_body_model.dart';
 import 'package:sixam_mart/features/order/domain/models/order_model.dart';
 import 'package:sixam_mart/helper/route_helper.dart';
+import 'package:sixam_mart/theme/app_colors.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/images.dart';
 import 'package:sixam_mart/util/styles.dart';
@@ -41,49 +43,50 @@ class DeliveryManSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final deliveryMan = order.deliveryMan!;
     final name = '${deliveryMan.fName ?? ''} ${deliveryMan.lName ?? ''}'.trim();
-    final disabled = Theme.of(context).disabledColor;
+    final AppColors colors = context.appColors;
+    final String imageUrl = deliveryMan.imageFullUrl ?? '';
     final bool showContactActions = order.deliveryMan != null;
 
-    return Container(
-      padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-      decoration: BoxDecoration(
-        color: Theme.of(context).disabledColor.withAlpha(30),
-        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+    return Row(children: [
+      ClipOval(
+        child: imageUrl.isEmpty
+            ? Container(
+                width: 44,
+                height: 44,
+                color: colors.surfaceMuted,
+                alignment: Alignment.center,
+                child: Icon(Icons.directions_bike_outlined, size: 22, color: colors.textPrimary),
+              )
+            : CustomImage(image: imageUrl, height: 44, width: 44, fit: BoxFit.cover),
       ),
-      child: Row(children: [
-        Icon(Icons.directions_bike, color: Theme.of(context).textTheme.bodyLarge?.color, size: 24),
+      const SizedBox(width: Dimensions.paddingSizeSmall),
 
-        const SizedBox(width: Dimensions.paddingSizeSmall),
-
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            Text(name.isEmpty ? '-' : name.capitalize!, style: robotoBold, maxLines: 2, overflow: TextOverflow.ellipsis),
-            const SizedBox(height: 2),
-
-            Row(children: [
-              const Icon(Icons.star, color: Colors.amber, size: 12),
-              const SizedBox(width: 2),
-              Text(
-                (deliveryMan.avgRating ?? 0).toStringAsFixed(1),
-                style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: disabled),
-              ),
-              const SizedBox(width: 6),
-              Text(
-                '(${deliveryMan.ratingCount ?? 0})',
-                style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: disabled),
-              ),
-            ]),
+      Expanded(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+          Text(name.isEmpty ? '-' : name.capitalize!, style: robotoBold.copyWith(color: colors.textPrimary), maxLines: 1, overflow: TextOverflow.ellipsis),
+          const SizedBox(height: 2),
+          Row(children: [
+            Icon(Icons.star_rounded, color: colors.rating, size: 16),
+            const SizedBox(width: 2),
+            Text(
+              (deliveryMan.avgRating ?? 0).toStringAsFixed(1),
+              style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall, color: colors.textPrimary),
+            ),
+            const SizedBox(width: 4),
+            Text(
+              '(${deliveryMan.ratingCount ?? 0})',
+              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: colors.textSecondary),
+            ),
           ]),
-        ),
+        ]),
+      ),
 
-        if (showContactActions) ...[
-          const SizedBox(width: Dimensions.paddingSizeSmall),
-          _ContactAction(icon: Images.newCallIcon, onTap: _call),
-          const SizedBox(width: Dimensions.paddingSizeDefault),
-          _ContactAction(icon: Images.chattingIcon, onTap: _chat),
-        ],
-      ]),
-    );
+      if (showContactActions) ...[
+        _ContactAction(icon: Images.newCallIcon, onTap: _call),
+        const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+        _ContactAction(icon: Images.chattingIcon, onTap: _chat),
+      ],
+    ]);
   }
 }
 
@@ -97,7 +100,11 @@ class _ContactAction extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      child: Image.asset(icon, width: 20, height: 20),
+      borderRadius: BorderRadius.circular(20),
+      child: Padding(
+        padding: const EdgeInsets.all(10),
+        child: Image.asset(icon, width: 20, height: 20),
+      ),
     );
   }
 }

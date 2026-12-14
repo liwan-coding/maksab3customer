@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get_utils/src/extensions/internacionalization.dart';
 import 'package:sixam_mart/features/order/domain/models/order_model.dart';
 import 'package:sixam_mart/helper/price_converter.dart';
+import 'package:sixam_mart/theme/app_colors.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/styles.dart';
 
@@ -32,7 +33,7 @@ class NotesCollapsibleState extends State<NotesCollapsible> {
   @override
   Widget build(BuildContext context) {
     final order = widget.order;
-    const primary = Colors.blueAccent;
+    final Color accent = Theme.of(context).primaryColor;
     final hasInstruction = NotesCollapsible._isNotBlank(order.deliveryInstruction);
     final hasUnavailable = NotesCollapsible._isNotBlank(order.unavailableItemNote);
     final hasOrderNote = NotesCollapsible._isNotBlank(order.orderNote);
@@ -80,14 +81,14 @@ class NotesCollapsibleState extends State<NotesCollapsible> {
                 child: Text(
                   _expanded ? 'see_less'.tr : 'see_more'.tr,
                   key: ValueKey(_expanded),
-                  style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: primary),
+                  style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: accent),
                 ),
               ),
               AnimatedRotation(
                 turns: _expanded ? 0.5 : 0,
                 duration: _animDuration,
                 curve: _animCurve,
-                child: const Icon(Icons.keyboard_arrow_down, size: 20, color: primary),
+                child: Icon(Icons.keyboard_arrow_down, size: 20, color: accent),
               ),
             ]),
           ),
@@ -111,7 +112,7 @@ class _BlueNotesPanel extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
       decoration: BoxDecoration(
-        color:  Colors.blue.shade100.withAlpha(60),
+        color: context.appColors.info.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -141,7 +142,7 @@ class _BringChangeAmountPanel extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
       decoration: BoxDecoration(
-        color: Colors.amber.shade100.withAlpha(60),
+        color: context.appColors.warning.withValues(alpha: 0.16),
         borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
       ),
       child: RichText(

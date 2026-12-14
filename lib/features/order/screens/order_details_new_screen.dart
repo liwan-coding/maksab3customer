@@ -45,6 +45,7 @@ import 'package:sixam_mart/helper/marker_helper.dart';
 import 'package:sixam_mart/helper/price_converter.dart';
 import 'package:sixam_mart/helper/responsive_helper.dart';
 import 'package:sixam_mart/helper/route_helper.dart';
+import 'package:sixam_mart/theme/app_colors.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/images.dart';
 import 'package:sixam_mart/util/styles.dart';
@@ -334,14 +335,16 @@ class OrderDetailsNewScreenState extends State<OrderDetailsNewScreen> {
 
         final bool hasDeliveryMan = order?.deliveryMan != null;
 
+        final bool showMap = hasDeliveryMan && ongoing;
+
         return Scaffold(
           backgroundColor: Theme.of(context).cardColor,
-          appBar: _OrderDetailsAppBar(deliveryManAssigned: hasDeliveryMan),
+          appBar: _OrderDetailsAppBar(blendWithStatus: isReady && !showMap),
 
           body: SafeArea(
             child: !isReady
               ? const Center(child: CircularProgressIndicator.adaptive())
-              : hasDeliveryMan && ongoing
+              : showMap
                 ? Stack(children: [
                     Positioned.fill(
                       child: GoogleMap(
@@ -357,7 +360,8 @@ class OrderDetailsNewScreenState extends State<OrderDetailsNewScreen> {
                           Polyline(
                             polylineId: const PolylineId('order_route'),
                             points: orderController.routePolyline,
-                            width: 2,
+                            color: Theme.of(context).primaryColor,
+                            width: 4,
                           ),
                         } : <Polyline>{},
                         zoomControlsEnabled: false,
@@ -380,32 +384,23 @@ class OrderDetailsNewScreenState extends State<OrderDetailsNewScreen> {
                       maxChildSize: 1,
                       snap: true,
                       snapSizes: const [0.45, _sheetExpandedSize],
-                      builder: (ctx, sheetScrollController) => CustomScrollView(
-                        controller: sheetScrollController,
-                        physics: const ClampingScrollPhysics(),
-                        slivers: [
-                          SliverToBoxAdapter(child: _OrderDetailsStatus(order: order, ongoing: ongoing)),
-                          SliverToBoxAdapter(
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: Theme.of(context).cardColor,
-                                borderRadius: const BorderRadius.only(
-                                  topLeft: Radius.circular(Dimensions.radiusExtraLarge),
-                                  topRight: Radius.circular(Dimensions.radiusExtraLarge),
-                                ),
-                              ),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Container(
-                                    margin: const EdgeInsets.only(top: Dimensions.paddingSizeSmall, bottom: Dimensions.paddingSizeExtraSmall),
-                                    width: 40, height: 4,
-                                    decoration: BoxDecoration(
-                                      color: Theme.of(context).disabledColor.withValues(alpha: 0.4),
-                                      borderRadius: BorderRadius.circular(2),
-                                    ),
-                                  ),
-                                  _OrderDetailsInfo(
+                      builder: (ctx, sheetScrollController) => DecoratedBox(
+                        decoration: BoxDecoration(
+                          borderRadius: const BorderRadius.vertical(top: Radius.circular(Dimensions.radiusExtraLarge)),
+                          boxShadow: [BoxShadow(color: Theme.of(context).shadowColor, blurRadius: 18, offset: const Offset(0, -6))],
+                        ),
+                        child: ClipRRect(
+                          borderRadius: const BorderRadius.vertical(top: Radius.circular(Dimensions.radiusExtraLarge)),
+                          child: ColoredBox(
+                            color: Theme.of(context).cardColor,
+                            child: CustomScrollView(
+                              controller: sheetScrollController,
+                              physics: const ClampingScrollPhysics(),
+                              slivers: [
+                                const SliverToBoxAdapter(child: _SheetHandle()),
+                                SliverToBoxAdapter(child: _OrderDetailsStatus(order: order, ongoing: ongoing, embedded: true)),
+                                SliverToBoxAdapter(
+                                  child: _OrderDetailsInfo(
                                     order: order,
                                     total: total,
                                     orderDetails: orderController.orderDetails ?? const [],
@@ -413,47 +408,42 @@ class OrderDetailsNewScreenState extends State<OrderDetailsNewScreen> {
                                     isDragable: true,
                                     onExpandSheet: _expandSheet,
                                   ),
-                                ],
-                              ),
+                                ),
+                                SliverToBoxAdapter(
+                                  child: _BottomView(
+                                    orderController: orderController, order: order, parcel: parcel, totalPrice: total, subtotal: subTotal,
+                                    billing: billing, isCashOnDeliveryActive: isCashOnDeliveryActive, maxCodOrderAmount: maxCodOrderAmount,
+                                    contactNumber: widget.contactNumber, onTrackOrder: () => _handleTrackOrder(order),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          SliverToBoxAdapter(
-                            child: _BottomView(
-                              orderController: orderController, order: order, parcel: parcel, totalPrice: total, subtotal: subTotal,
-                              billing: billing, isCashOnDeliveryActive: isCashOnDeliveryActive, maxCodOrderAmount: maxCodOrderAmount,
-                              contactNumber: widget.contactNumber, onTrackOrder: () => _handleTrackOrder(order),
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                     )),
                   ])
-                : Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [Theme.of(context).canvasColor.withValues(alpha: 3), Theme.of(context).cardColor],
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                      ),
-                    ),
-                    child: Column(mainAxisAlignment: MainAxisAlignment.start, children: [
+                : Column(mainAxisAlignment: MainAxisAlignment.start, children: [
                       Expanded(
                         child: LayoutBuilder(builder: (context, constraints) {
                           return SingleChildScrollView(
                             controller: scrollController,
                             child: ConstrainedBox(
                               constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                              child: SizedBox(
-                                width: Dimensions.webMaxWidth,
-                                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                                  _OrderDetailsStatus(order: order, ongoing: ongoing),
-                                  _OrderDetailsInfo(
-                                    order: order,
-                                    total: total,
-                                    orderDetails: orderController.orderDetails ?? const [],
-                                    billing: billing,
-                                  ),
-                                ]),
+                              child: Align(
+                                alignment: Alignment.topCenter,
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(maxWidth: Dimensions.webMaxWidth),
+                                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                                    _OrderDetailsStatus(order: order, ongoing: ongoing),
+                                    _OrderDetailsInfo(
+                                      order: order,
+                                      total: total,
+                                      orderDetails: orderController.orderDetails ?? const [],
+                                      billing: billing,
+                                    ),
+                                  ]),
+                                ),
                               ),
                             ),
                           );
@@ -465,7 +455,6 @@ class OrderDetailsNewScreenState extends State<OrderDetailsNewScreen> {
                         contactNumber: widget.contactNumber, onTrackOrder: () => _handleTrackOrder(order),
                       ),
                     ]),
-                  ),
           ),
         );
       }),

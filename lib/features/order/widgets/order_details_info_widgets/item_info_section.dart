@@ -42,7 +42,7 @@ class _ItemInfoSectionState extends State<ItemInfoSection> {
             for (int i = 0; i < widget.orderDetails.length; i++) ...[
               _OrderItemRow(orderDetails: widget.orderDetails[i]),
               if (i != widget.orderDetails.length - 1)
-                const SizedBox(height: Dimensions.paddingSizeExtraLarge),
+                Divider(height: 28, thickness: 1, color: Theme.of(context).dividerColor),
             ],
           ]),
         ),
@@ -244,17 +244,11 @@ class _OrderItemRowState extends State<_OrderItemRow> {
           ],
         ]),
       ),
-      const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-      Container(
-        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeExtraSmall),
-        decoration: BoxDecoration(
-          color: disabled.withValues(alpha: 0.15),
-          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-        ),
-        child: Text(
-          '${'qty'.tr} : ${od.quantity ?? 0}',
-          style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault),
-        ),
+      const SizedBox(width: Dimensions.paddingSizeSmall),
+      Text(
+        '× ${od.quantity ?? 0}',
+        textDirection: TextDirection.ltr,
+        style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color),
       ),
     ]);
   }
@@ -271,7 +265,6 @@ class _BogoBundleItemRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final OrderBogoDetailsModel bogo = orderDetails.bogoDetails!;
-    final Color disabled = Theme.of(context).disabledColor;
 
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
 
@@ -284,17 +277,10 @@ class _BogoBundleItemRow extends StatelessWidget {
           ]), 
         ),
         const SizedBox(width: Dimensions.paddingSizeSmall),
-
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeExtraSmall),
-          decoration: BoxDecoration(
-            color: disabled.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-          ),
-          child: Text(
-            '${'qty'.tr} : ${orderDetails.quantity ?? bogo.quantity ?? 0}',
-            style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault),
-          ),
+        Text(
+          '× ${orderDetails.quantity ?? bogo.quantity ?? 0}',
+          textDirection: TextDirection.ltr,
+          style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault),
         ),
       ]),
       const SizedBox(height: Dimensions.paddingSizeSmall),
@@ -344,22 +330,16 @@ class BundleOrderItemRow extends StatelessWidget {
 
         Expanded(child: Text(
           PriceConverter.convertPrice(totalPrice),
+          textDirection: TextDirection.ltr,
           style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault),
         )),
 
-        if(quantity != null) Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeExtraSmall,
-          ),
-          decoration: BoxDecoration(
-            color: Theme.of(context).disabledColor.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-          ),
-          child: Text(
-            '${'qty'.tr} : $quantity',
+        if (quantity != null)
+          Text(
+            '× $quantity',
+            textDirection: TextDirection.ltr,
             style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault),
           ),
-        ),
       ]),
     ]);
   }

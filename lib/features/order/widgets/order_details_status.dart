@@ -3,8 +3,9 @@ part of '../screens/order_details_new_screen.dart';
 class _OrderDetailsStatus extends StatelessWidget {
   final OrderModel order;
   final bool ongoing;
+  final bool embedded;
 
-  const _OrderDetailsStatus({required this.order, required this.ongoing});
+  const _OrderDetailsStatus({required this.order, required this.ongoing, this.embedded = false});
 
   void _showHistorySheet(BuildContext context) {
     showModalBottomSheet(
@@ -23,73 +24,73 @@ class _OrderDetailsStatus extends StatelessWidget {
     final showTimer = isFood  && ongoing  && !hasEta  && DateConverter.isBeforeTime(order.scheduleAt)
         && (Get.find<SplashController>().getModuleConfig(order.moduleType).newVariation ?? false);
 
-    final bool isParcel = order.orderType == 'parcel';
-    //     appears at precisely the moment it used to.
     final bool isScheduledAhead = order.scheduled == 1 && order.scheduleAt != null
         && ongoing && !DateConverter.isBeforeTime(order.scheduleAt);
     final _StatusContent content = _StatusContent.resolve(order.orderType, order.orderStatus);
+    final AppColors colors = context.appColors;
+    final Color quiet = Color.alphaBlend(colors.textPrimary.withValues(alpha: 0.62), colors.headerTint);
+    final bool largeArt = order.orderStatus == 'pending' || (order.orderStatus == 'processing' && order.moduleType == 'food');
+    final double artSize = largeArt ? 72 : 56;
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeLarge),
-      child: Material(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () => _showHistorySheet(context),
-          child: Padding(
-            padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-              SizedBox(
-                width: order.orderStatus == 'pending' || (order.orderStatus == 'processing' && order.moduleType == 'food') ? 80 : 60,
-                height: order.orderStatus == 'pending' || (order.orderStatus == 'processing' && order.moduleType == 'food') ? 80 : 60,
-                child: Image.asset(
-                  _StatusBannerImage.resolve(order.moduleType, order.orderStatus),
-                  fit: order.orderStatus == 'pending' ? BoxFit.cover : BoxFit.contain,
-                  cacheWidth: ImageCacheHelper.pixels(context, order.orderStatus == 'pending' || (order.orderStatus == 'processing' && order.moduleType == 'food') ? 80 : 60),
-                  cacheHeight: ImageCacheHelper.pixels(context, order.orderStatus == 'pending' || (order.orderStatus == 'processing' && order.moduleType == 'food') ? 80 : 60),
-                ),
-              ),
-              SizedBox(width: order.orderStatus == 'pending'  ? 0 : Dimensions.paddingSizeDefault),
-
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  if (hasEta)
-                    _OrderEtaHeadline(eta: order.eta!)
-                  else if (isScheduledAhead)
-                    _ScheduledHeadline(scheduleAt: order.scheduleAt!)
-                  else if (showTimer)
-                    _RestaurantTimer(order: order)
-                  else if (order.orderStatus == 'pending' && !isParcel)
-                    const SizedBox.shrink()
-                  else
-                    Text(
-                      content.title,
-                      style: robotoBold.copyWith(fontSize: Dimensions.fontSizeExtraLarge),
-                    ),
-
-                  const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
+    final Widget band = Material(
+      color: colors.headerTint,
+      borderRadius: embedded ? BorderRadius.circular(Dimensions.radiusDefault) : const BorderRadius.vertical(bottom: Radius.circular(Dimensions.radiusExtraLarge)),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => _showHistorySheet(context),
+        child: Padding(
+          padding: EdgeInsetsDirectional.fromSTEB(
+            Dimensions.paddingSizeDefault,
+            embedded ? Dimensions.paddingSizeSmall : Dimensions.paddingSizeExtraSmall,
+            Dimensions.paddingSizeSmall,
+            embedded ? Dimensions.paddingSizeSmall : Dimensions.paddingSizeLarge,
+          ),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                if (hasEta)
+                  _OrderEtaHeadline(eta: order.eta!)
+                else if (isScheduledAhead)
+                  _ScheduledHeadline(scheduleAt: order.scheduleAt!)
+                else if (showTimer)
+                  _RestaurantTimer(order: order)
+                else
                   Text(
-                    content.sentence,
-                    style: robotoRegular.copyWith(
-                      fontSize: Dimensions.fontSizeSmall,
-                      color: Theme.of(context).disabledColor,
-                    ),
+                    content.title,
+                    style: robotoBold.copyWith(fontSize: Dimensions.fontSizeExtraLarge, color: colors.textPrimary),
                   ),
 
-                ]),
-              ),
+                const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
-              Icon(
-                Icons.arrow_forward,
-                color: Theme.of(context).primaryColor,
-                size: 20,
-              ),
-            ]),
-          ),
+                Text(
+                  content.sentence,
+                  style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: quiet),
+                ),
+              ]),
+            ),
+
+            const SizedBox(width: Dimensions.paddingSizeSmall),
+
+            Image.asset(
+              _StatusBannerImage.resolve(order.moduleType, order.orderStatus),
+              width: artSize,
+              height: artSize,
+              fit: BoxFit.contain,
+              cacheWidth: ImageCacheHelper.pixels(context, artSize),
+              cacheHeight: ImageCacheHelper.pixels(context, artSize),
+            ),
+
+            Icon(Icons.chevron_right, size: 22, color: colors.textPrimary),
+          ]),
         ),
       ),
+    );
+
+    if (!embedded) return band;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault, Dimensions.paddingSizeExtraSmall, Dimensions.paddingSizeDefault, Dimensions.paddingSizeSmall),
+      child: band,
     );
   }
 }
@@ -130,7 +131,7 @@ class _OrderEtaHeadline extends StatelessWidget {
               : DateConverter.dateToTodayTomorrowLabel(date),
           style: robotoRegular.copyWith(
             fontSize: Dimensions.fontSizeSmall,
-            color: Theme.of(context).disabledColor,
+            color: Color.alphaBlend(context.appColors.textPrimary.withValues(alpha: 0.62), context.appColors.headerTint),
           ),
           maxLines: 1, overflow: TextOverflow.ellipsis,
         ),
@@ -156,7 +157,7 @@ class _ScheduledHeadline extends StatelessWidget {
         'scheduled_at'.tr,
         style: robotoRegular.copyWith(
           fontSize: Dimensions.fontSizeSmall,
-          color: Theme.of(context).disabledColor,
+          color: Color.alphaBlend(context.appColors.textPrimary.withValues(alpha: 0.62), context.appColors.headerTint),
         ),
       ),
 
