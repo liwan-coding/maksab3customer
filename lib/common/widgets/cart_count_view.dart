@@ -12,7 +12,9 @@ class CartCountView extends StatelessWidget {
   final int? index;
   final VoidCallback? onBeforeAdd;
   final int? availableStock;
-  const CartCountView({super.key, required this.item, this.child, this.index = -1, this.onBeforeAdd, this.availableStock});
+  /// Painted in the same slot as [child] once the item is in the cart.
+  final Widget Function(int quantity, bool loading)? countBuilder;
+  const CartCountView({super.key, required this.item, this.child, this.index = -1, this.onBeforeAdd, this.availableStock, this.countBuilder});
 
   @override
   Widget build(BuildContext context) {
@@ -31,6 +33,7 @@ class CartCountView extends StatelessWidget {
             const SizedBox(width: 18, height: 18, child: CircularProgressIndicator.adaptive(strokeWidth: 2)),
           ]);
         },
+        countBuilder: countBuilder == null ? null : (_, quantity, loading) => countBuilder!(quantity, loading),
         onAdd: () => Get.find<ItemController>().itemDirectlyAddToCart(item, context, availableStock: availableStock),
         onIncrement: cartIndex < 0 ? null : () async {
           cartController.setDirectlyAddToCartIndex(index);

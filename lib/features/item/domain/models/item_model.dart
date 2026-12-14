@@ -158,6 +158,9 @@ class Item {
   String? offerLabel;
   int? brandId;
   String? brandName;
+  /// How many variation groups the list payload reported (`has_variant`).
+  /// Null when that payload did not say, so add-to-cart still loads the item.
+  int? hasVariant;
 
   Item({
     this.id,
@@ -219,6 +222,7 @@ class Item {
     this.offerLabel,
     this.brandId,
     this.brandName,
+    this.hasVariant,
   });
 
   Item.fromJson(Map<String, dynamic> json) {
@@ -330,6 +334,14 @@ class Item {
     offerLabel = json['offer_label'];
     brandId = json['brand_id'];
     brandName = json['brand_name'];
+    hasVariant = readVariantCount(json['has_variant']);
+  }
+
+  static int? readVariantCount(dynamic value) {
+    if (value is bool) return value ? 1 : 0;
+    if (value is num) return value.toInt();
+    if (value is String) return int.tryParse(value);
+    return null;
   }
 
   Map<String, dynamic> toJson() {

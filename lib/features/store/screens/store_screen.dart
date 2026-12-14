@@ -143,6 +143,8 @@ class _StoreScreenState extends State<StoreScreen> {
   int? _pendingTabIndex;
   double _lastScrollPixels = 0;
   bool _initialCategorySet = false;
+  bool _sectionMeasureQueued = false;
+  double? _categoryBarScrollSpace;
   bool _catalogRequested = false;
 
   @override
@@ -190,7 +192,7 @@ class _StoreScreenState extends State<StoreScreen> {
   @override
   void dispose() {
     _searchController.dispose();
-    scrollController.removeListener(() {});
+    scrollController.removeListener(_onStoreScroll);
     scrollController.dispose();
     _backToTopTop.dispose();
     _showBackToTop.dispose();
@@ -248,32 +250,86 @@ class _StoreScreenState extends State<StoreScreen> {
       }
     }
 
-    scrollController.addListener(() {
-      _updateCategoryScrollIndex();
+    scrollController.addListener(_onStoreScroll);
+  }
 
-      // Show/hide back to top button
-      final bool showBackToTop = scrollController.position.pixels > _backToTopThreshold;
-      if (showBackToTop) {
-        _backToTopTop.value = _resolveBackToTopTop();
-      }
+  void _onStoreScroll() {
+    if (!scrollController.hasClients) return;
+    // Chip tracking uses cached section positions. Measuring layout on every
+    // scroll event walked every category header and made the menu feel sticky.
+    _applyCategoryFromOffsets();
+    _queueSectionMeasure();
+
+    final bool showBackToTop = scrollController.position.pixels > _backToTopThreshold;
+    if (showBackToTop != _showBackToTop.value) {
+      if (showBackToTop) _backToTopTop.value = _resolveBackToTopTop();
       _showBackToTop.value = showBackToTop;
-    });
+    }
   }
 
   void _handleTabTap(int index) {
     _userClickedTab = true;
     _pendingTabIndex = index;
-    final int target = _tabToRowIndex[index] ?? 0;
-    scrollController.scrollToIndex(
-      target,
-      preferPosition: AutoScrollPosition.begin,
-      duration: const Duration(milliseconds: 400),
-    );
-    Future.delayed(const Duration(milliseconds: 500), () {
-      if (!mounted) return;
-      _categoryScrollIndex.value = index;
+    _categoryScrollIndex.value = index;
+    _scrollToTab(index);
+  }
+
+  Future<void> _scrollToTab(int index) async {
+    if (!scrollController.hasClients) {
       _userClickedTab = false;
-    });
+      return;
+    }
+
+    Future<void> settle(double offset) async {
+      final ScrollPosition position = scrollController.position;
+      final double target = offset.clamp(position.minScrollExtent, position.maxScrollExtent);
+      if ((target - position.pixels).abs() < 2) return;
+      await scrollController.animateTo(target, duration: const Duration(milliseconds: 260), curve: Curves.easeOutCubic);
+    }
+
+    final double? known = _targetOffsetForTab(index);
+    if (known != null && known <= scrollController.position.maxScrollExtent + 1) {
+      await settle(known);
+    } else {
+      // The section is still unbuilt. Step the lazy list forward until its
+      // header has a real offset, instead of crawling there one short row at a time.
+      for (int attempt = 0; attempt < 16; attempt++) {
+        if (!mounted || !scrollController.hasClients) return;
+        _measureSections();
+        final double? offset = _targetOffsetForTab(index);
+        final double max = scrollController.position.maxScrollExtent;
+        if (offset != null && offset <= max + 24) {
+          await settle(offset);
+          break;
+        }
+        final double before = max;
+        scrollController.jumpTo(max);
+        await WidgetsBinding.instance.endOfFrame;
+        if (!scrollController.hasClients) return;
+        if ((scrollController.position.maxScrollExtent - before).abs() < 1) {
+          final int target = _tabToRowIndex[index] ?? 0;
+          await scrollController.scrollToIndex(target, preferPosition: AutoScrollPosition.begin, duration: const Duration(milliseconds: 180));
+          break;
+        }
+      }
+    }
+
+    if (!mounted) return;
+    _measureSections();
+    final double? corrected = _targetOffsetForTab(index);
+    if (corrected != null && scrollController.hasClients && (corrected - scrollController.offset).abs() > 36) {
+      await settle(corrected);
+    }
+    if (!mounted) return;
+    _userClickedTab = false;
+    _pendingTabIndex = null;
+    _applyCategoryFromOffsets();
+  }
+
+  double? _targetOffsetForTab(int tabIndex) {
+    final double? stored = _sectionOffsets[tabIndex];
+    if (stored == null) return null;
+    return stored - (_appBarBottom + _categoryBarHeight);
   }
 
   void _syncTabsChanged({required bool hasMostPopular, required bool hasBundles, required int categoryCount}) {
@@ -287,7 +343,54 @@ class _StoreScreenState extends State<StoreScreen> {
   }
 
   void _updateCategoryScrollIndex() {
-    if (_userClickedTab || !scrollController.hasClients) return;
+    _measureSections();
+    _applyCategoryFromOffsets();
+  }
+
+  void _queueSectionMeasure() {
+    if (_sectionMeasureQueued) return;
+    _sectionMeasureQueued = true;
+    Future<void>.delayed(const Duration(milliseconds: 140), () {
+      _sectionMeasureQueued = false;
+      if (!mounted || !scrollController.hasClients) return;
+      _measureSections();
+      if (!_userClickedTab) _applyCategoryFromOffsets();
+      if (_showBackToTop.value) _backToTopTop.value = _resolveBackToTopTop();
+    });
+  }
+
+  void _measureSections() {
+    if (!scrollController.hasClients) return;
+    final double pixels = scrollController.position.pixels;
+    final StoreController storeController = Get.find<StoreController>();
+    final List<StoreItemCategory> cats = storeController.storeCategoryItemsModel?.categories ?? [];
+    final bool hasMostPopular = storeController.recommendedItemModel?.items?.isNotEmpty == true;
+    final bool hasBundles = _hasBundlesFor(storeController.store?.id ?? widget.store?.id);
+
+    void measure(int tabIndex, GlobalKey? key) {
+      final RenderObject? box = key?.currentContext?.findRenderObject();
+      if (box is! RenderBox || !box.attached || !box.hasSize) return;
+      final double top = box.localToGlobal(Offset.zero).dy;
+      if (!top.isFinite) return;
+      // Held in scroll space, where it stays true after the section unmounts.
+      _sectionOffsets[tabIndex] = pixels + top;
+    }
+
+    if (hasMostPopular) measure(0, _popularSectionKey);
+    if (hasBundles) measure(1, _bundleSectionKey);
+    for (int i = 0; i < cats.length; i++) {
+      measure(i + 2, categoryKeys[i]);
+    }
+
+    final RenderObject? tabs = _categoryTabsKey.currentContext?.findRenderObject();
+    if (tabs is RenderBox && tabs.attached && tabs.hasSize) {
+      final double tabsTop = tabs.localToGlobal(Offset.zero).dy;
+      if (tabsTop.isFinite) _categoryBarScrollSpace = pixels + tabsTop;
+    }
+  }
+
+  void _applyCategoryFromOffsets() {
+    if (_userClickedTab || !scrollController.hasClients || _sectionOffsets.isEmpty) return;
 
     final StoreController storeController = Get.find<StoreController>();
     final List<StoreItemCategory> cats = storeController.storeCategoryItemsModel?.categories ?? [];
@@ -295,36 +398,20 @@ class _StoreScreenState extends State<StoreScreen> {
     final bool hasBundles = _hasBundlesFor(storeController.store?.id ?? widget.store?.id);
     final int firstTab = hasMostPopular ? 0 : (hasBundles ? 1 : (cats.isNotEmpty ? 2 : 0));
 
-    // A section becomes current once its header reaches the bottom of the pinned chips.
     final double anchor = _appBarBottom + _categoryBarHeight;
     final double pixels = scrollController.position.pixels;
     final bool movingTowardStart = pixels < _lastScrollPixels - 0.5;
     _lastScrollPixels = pixels;
 
-    final List<MapEntry<int, double>> realized = <MapEntry<int, double>>[];
-    void measure(int tabIndex, GlobalKey? key) {
-      final RenderObject? box = key?.currentContext?.findRenderObject();
-      if (box is RenderBox && box.attached && box.hasSize) {
-        final double top = box.localToGlobal(Offset.zero).dy;
-        if (!top.isFinite) return;
-        // Held in scroll space, where it stays true after the section unmounts.
-        _sectionOffsets[tabIndex] = pixels + top;
-        realized.add(MapEntry<int, double>(tabIndex, top));
-        return;
-      }
-      final double? lastKnown = _sectionOffsets[tabIndex];
-      if (lastKnown != null) {
-        realized.add(MapEntry<int, double>(tabIndex, lastKnown - pixels));
-      }
-    }
-    if (hasMostPopular) measure(0, _popularSectionKey);
-    if (hasBundles) measure(1, _bundleSectionKey);
-    for (int i = 0; i < cats.length; i++) {
-      measure(i + 2, categoryKeys[i]);
-    }
+    final List<MapEntry<int, double>> realized = <MapEntry<int, double>>[
+      for (final MapEntry<int, double> entry in _sectionOffsets.entries)
+        MapEntry<int, double>(entry.key, entry.value - pixels),
+    ];
 
     final bool atPageTop = pixels <= scrollController.position.minScrollExtent + 1;
-    final bool? barPinned = _categoryBarIsPinned();
+    final bool? barPinned = _categoryBarScrollSpace == null
+        ? null
+        : pixels >= _categoryBarScrollSpace! - _appBarBottom - 1;
     final int? resolved = activeStoreMenuTab(
       firstTab: firstTab,
       aboveMenu: atPageTop || barPinned == false,
@@ -354,6 +441,9 @@ class _StoreScreenState extends State<StoreScreen> {
   /// True while the category chips are stuck under the app bar.
   /// Null when the bar is not laid out yet.
   bool? _categoryBarIsPinned() {
+    if (_categoryBarScrollSpace != null && scrollController.hasClients) {
+      return scrollController.position.pixels >= _categoryBarScrollSpace! - _appBarBottom - 1;
+    }
     final RenderObject? renderObject = _categoryTabsKey.currentContext?.findRenderObject();
     if (renderObject is! RenderBox || !renderObject.attached || !renderObject.hasSize) {
       return null;
@@ -364,15 +454,9 @@ class _StoreScreenState extends State<StoreScreen> {
   }
 
   double _resolveBackToTopTop() {
-    double anchorBottom = _appBarBottom;
-    final BuildContext? tabsContext = _categoryTabsKey.currentContext;
-    final RenderObject? renderObject = tabsContext?.findRenderObject();
-    if (renderObject is RenderBox && renderObject.attached && renderObject.hasSize) {
-      final double tabsTop = renderObject.localToGlobal(Offset.zero).dy;
-      if (tabsTop <= _appBarBottom + 1) {
-        anchorBottom = tabsTop + renderObject.size.height;
-      }
-    }
+    final double anchorBottom = _categoryBarIsPinned() == true
+        ? _appBarBottom + _categoryBarHeight
+        : _appBarBottom;
     return anchorBottom + _backToTopGap;
   }
 
@@ -515,11 +599,14 @@ class _StoreScreenState extends State<StoreScreen> {
                           columns: columns,
                           start: rowIndex * columns,
                           itemCount: itemCount,
-                          buildItem: (int index, double slotWidth) => FoodItemCard(
-                            data: _storeMenuItem(row.items[index], store),
-                            width: slotWidth,
-                            index: index,
-                            inStore: true,
+                          slotWidth: (width - _menuGridHorizontal * 2 - _menuCrossSpacing * (columns - 1)) / columns,
+                          buildItem: (int index, double slotWidth) => RepaintBoundary(
+                            child: FoodItemCard(
+                              data: _storeMenuItem(row.items[index], store),
+                              width: slotWidth,
+                              index: index,
+                              inStore: true,
+                            ),
                           ),
                         ),
                       );
@@ -679,7 +766,9 @@ class _StoreScreenState extends State<StoreScreen> {
                 return storeReady
                   ? GetBuilder<BundleController>(builder: (bundleController) {
                     final Widget scrollView = CustomScrollView(
-                      physics: const AlwaysScrollableScrollPhysics(), controller: scrollController, slivers: [
+                      physics: const AlwaysScrollableScrollPhysics(), controller: scrollController,
+                      // Build a few rows ahead so a fling and a category jump don't lay the menu out one screen at a time.
+                      scrollCacheExtent: const ScrollCacheExtent.pixels(1200), slivers: [
                     ResponsiveHelper.isDesktop(context)
                       ? SliverToBoxAdapter(
                         child: Container(
@@ -1120,18 +1209,19 @@ class _StoreScreenState extends State<StoreScreen> {
                 return GetBuilder<HappyHourController>(builder: (happyHourController) {
             
                   final bool bannerVisible = happyHourController.showStoreBanner(isHappyHourRunning);
-                  if (existingCart == null && !bannerVisible) return const SizedBox();
+                final bool hasStoreCart = cartController.storeHasItems(currentStoreId);
+                if (!hasStoreCart && !bannerVisible) return const SizedBox();
 
-                
+              
                   return Column(mainAxisSize: MainAxisSize.min, children: [
                     HappyHourMilestoneBannerWidget(
                       subtotal: existingCart != null
                         ? cartController.calculateGCartSubTotal(cartController.localCartsOfGroup(existingCart)) : 0,
                       isHappyHourRunning: isHappyHourRunning, storeId: currentStoreId,
-                      bottomInset: existingCart == null ? MediaQuery.of(context).padding.bottom : 0,
+                      bottomInset: !hasStoreCart ? MediaQuery.of(context).padding.bottom : 0,
                       tappable: false,
                     ),
-                    if (existingCart != null) bannerVisible
+                    if (hasStoreCart) bannerVisible
                       ? Container(color: Theme.of(context).cardColor, child: BottomAddToCartWidget(storeId: currentStoreId))
                       : BottomAddToCartWidget(storeId: currentStoreId),
                   ]);
@@ -2166,7 +2256,9 @@ class _MostPopularItemsSection extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
                   itemCount: items.length,
                   separatorBuilder: (BuildContext context, int index) => Gaps.horizontalGapOf(Dimensions.paddingSizeSmall),
-                  itemBuilder: (BuildContext context, int index) => FoodItemCard(data: items[index], width: 158, index: index, inStore: true),
+                  itemBuilder: (BuildContext context, int index) => RepaintBoundary(
+                    child: FoodItemCard(data: items[index], width: 158, index: index, inStore: true),
+                  ),
                 ),
               );
             },
@@ -2197,6 +2289,7 @@ class _MenuFoodRow extends StatelessWidget {
   final int columns;
   final int start;
   final int itemCount;
+  final double? slotWidth;
   final Widget Function(int index, double width) buildItem;
 
   const _MenuFoodRow({
@@ -2204,6 +2297,7 @@ class _MenuFoodRow extends StatelessWidget {
     required this.start,
     required this.itemCount,
     required this.buildItem,
+    this.slotWidth,
   });
 
   @override
@@ -2215,11 +2309,13 @@ class _MenuFoodRow extends StatelessWidget {
           if (column > 0) const SizedBox(width: _menuCrossSpacing),
           Expanded(
             child: start + column < itemCount
-                ? LayoutBuilder(
-                    builder: (BuildContext context, BoxConstraints constraints) {
-                      return buildItem(start + column, constraints.maxWidth);
-                    },
-                  )
+                ? (slotWidth != null
+                    ? buildItem(start + column, slotWidth!)
+                    : LayoutBuilder(
+                        builder: (BuildContext context, BoxConstraints constraints) {
+                          return buildItem(start + column, constraints.maxWidth);
+                        },
+                      ))
                 : const SizedBox.shrink(),
           ),
         ],

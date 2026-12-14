@@ -3,7 +3,6 @@ import 'package:get/get.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/styles.dart';
 import 'package:sixam_mart/features/cart/controllers/cart_controller.dart';
-import 'package:sixam_mart/features/cart/domain/models/all_carts_model.dart';
 import 'package:sixam_mart/features/cart/screens/cart_screen.dart';
 import 'package:sixam_mart/features/cart/screens/global_cart_screen.dart';
 
@@ -15,12 +14,8 @@ class BottomAddToCartWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return GetBuilder<CartController>(builder: (cartController) {
       final bool isStoreSpecific = storeId != null;
-      final AllCartsModel? existingGroup = isStoreSpecific ? cartController.getCartsForStore(storeId!) : null;
-
-      // localCartsOfGroup folds a bundle into one row; group.carts and store.itemCount
-      // both come from get-all, which still counts every member separately.
-      final int itemCount = (isStoreSpecific && existingGroup != null)
-          ? cartController.localCartsOfGroup(existingGroup).length
+      final int itemCount = isStoreSpecific
+          ? cartController.storeItemCount(storeId!)
           : cartController.cartList.length;
 
       final Color onPrimary = Theme.of(context).colorScheme.onPrimary;

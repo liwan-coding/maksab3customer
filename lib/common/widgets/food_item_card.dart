@@ -230,16 +230,14 @@ class FoodItemCard extends StatelessWidget {
           type: MaterialType.transparency,
           child: CartCountView(
             item: data, index: index, onBeforeAdd: onBeforeTap, availableStock: availableStock,
-            child: Padding(
-              padding: const EdgeInsets.all(6),
-              child: Container(
-                width: 32, height: 32,
-                decoration: BoxDecoration(
-                  color: Theme.of(context).cardColor, borderRadius: BorderRadius.circular(8),
-                  boxShadow: [BoxShadow(color: Theme.of(context).disabledColor.withValues(alpha: 0.2), blurRadius: 6, offset: const Offset(0, 2))],
-                ),
-                child: const Icon(Icons.add, size: 22),
-              ),
+            child: _CartBadge(child: const Icon(Icons.add, size: 22)),
+            countBuilder: (int quantity, bool loading) => _CartBadge(
+              child: loading
+                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator.adaptive(strokeWidth: 2))
+                  : FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text('$quantity', style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge)),
+                    ),
             ),
           ),
         ),
@@ -249,6 +247,30 @@ class FoodItemCard extends StatelessWidget {
         item: data, storeId: null, size: 18,
       ),
       ],
+      ),
+    );
+  }
+}
+
+/// The add control and the in-cart count. One size, so the card does not shift.
+class _CartBadge extends StatelessWidget {
+  final Widget child;
+  const _CartBadge({required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(6),
+      child: Container(
+        width: 32,
+        height: 32,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: Theme.of(context).cardColor,
+          borderRadius: BorderRadius.circular(8),
+          boxShadow: [BoxShadow(color: Theme.of(context).disabledColor.withValues(alpha: 0.2), blurRadius: 6, offset: const Offset(0, 2))],
+        ),
+        child: child,
       ),
     );
   }

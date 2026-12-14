@@ -42,8 +42,8 @@ class ItemController extends GetxController implements GetxService {
   bool _isLoading = false;
   bool get isLoading => _isLoading;
 
-  bool _isDirectlyAdding = false;
-  bool get isDirectlyAdding => _isDirectlyAdding;
+  final Set<int> _directAddsInFlight = <int>{};
+  bool get isDirectlyAdding => _directAddsInFlight.isNotEmpty;
 
   // Popular / reviewed / discounted each paginate independently. They used to share
   // one _pageSize and one _offsetList, which was harmless only because the dashboard
@@ -1185,12 +1185,25 @@ class ItemController extends GetxController implements GetxService {
     bool isCampaign = false,
     int? availableStock,
   }) async {
-    if (_isDirectlyAdding) return;
-    _isDirectlyAdding = true;
-    update();
+    if (item?.id == null || !_directAddsInFlight.add(item!.id!)) return;
 
     try {
-      await getItemDetails(itemId: item!.id!, isCampaign: isCampaign);
+      final int? variants = item.hasVariant;
+      // The menu and list payloads already say whether the item has options.
+      // Opening the sheet (or adding) without a details round-trip is what
+      // makes the + respond immediately. Unknown payloads still load details.
+      if (variants != null && variants > 0) {
+        if (!context.mounted) return;
+        navigateToItemPage(item, context, inStore: inStore, isCampaign: isCampaign, availableStock: availableStock);
+        return;
+      }
+      if (variants == 0) {
+        _item = item;
+        await _doAddToCart(isCampaign, availableStock);
+        return;
+      }
+
+      await getItemDetails(itemId: item.id!, isCampaign: isCampaign);
       if (_item == null) return;
       if (((_item!.foodVariations != null && _item!.foodVariations!.isEmpty) &&
               _item?.moduleType == AppConstants.food) ||
@@ -1205,45 +1218,53 @@ class ItemController extends GetxController implements GetxService {
     } catch (_) {
       // intentionally swallowed — callers rely on snackbars for error feedback
     } finally {
-      _isDirectlyAdding = false;
-      update();
+      _directAddsInFlight.remove(item.id);
     }
   }
 
   Future<void> _doAddToCart(bool isCampaign, [int? availableStock]) async {
-    final double price = _item!.price!;
-    final int? storeId = _item?.storeId;
+    final Item item = _item!;
+    final double price = item.price ?? 0;
+    final int? storeId = item.storeId;
     final OnlineCart onlineCart = OnlineCart(
       null,
-      isCampaign ? null : _item?.id,
-      isCampaign ? _item?.id : null,
+      isCampaign ? null : item.id,
+      isCampaign ? item.id : null,
       price.toString(),
       '',
       null,
-      ModuleHelper.getModuleConfig(_item?.moduleType).newVariation! ? [] : null,
+      ModuleHelper.getModuleConfig(item.moduleType).newVariation! ? [] : null,
       1,
       [],
       [],
       [],
       'Item',
     );
-    final int stock = availableStock != null && availableStock < _item!.stock! ? availableStock : _item!.stock!;
+    final int? itemStock = item.stock;
+    final int stock = availableStock != null && itemStock != null && availableStock < itemStock ? availableStock : (itemStock ?? 0);
     final bool tracksStock = availableStock != null || Get.find<SplashController>().configModel!.moduleConfig!.module!.stock!;
-    if (tracksStock && stock <= 0) {
+    if (tracksStock && itemStock != null && stock <= 0) {
       showCustomSnackBar('out_of_stock'.tr);
-    } else {
-      bool success = await Get.find<CartController>().addToCartOnline(onlineCart, storeId: storeId);
-      if(success) {
-        showCustomSnackBar(
-          'item_added_to_cart'.tr,
-          isError: false,
-          actionLabel: 'view_cart'.tr,
-          // Pre-select the added item's module tab so the cart doesn't open on a
-          // stale module (e.g. after switching modules on the offer page).
-          onAction: ()=> Get.to(() => GlobalCartScreen(fromNav: false, initialModuleId: _item?.moduleId))
-          // onAction: () => Get.toNamed(RouteHelper.getCartRoute(storeId: storeId), arguments: CartScreen(fromNav: false, storeId: storeId)),
-        );
-      }
+      return;
+    }
+
+    final CartController cartController = Get.find<CartController>();
+    // Show quantity 1 before the request returns. The network call only confirms it.
+    final bool staged = cartController.stageDirectAdd(item, isCampaign: isCampaign, stock: stock);
+    final bool success = await cartController.addToCartOnline(onlineCart, storeId: storeId, immediate: true);
+    if (!success && staged && item.id != null) {
+      cartController.unstageDirectAdd(item.id!);
+      return;
+    }
+    if(success) {
+      showCustomSnackBar(
+        'item_added_to_cart'.tr,
+        isError: false,
+        actionLabel: 'view_cart'.tr,
+        // Pre-select the added item's module tab so the cart doesn't open on a
+        // stale module (e.g. after switching modules on the offer page).
+        onAction: ()=> Get.to(() => GlobalCartScreen(fromNav: false, initialModuleId: item.moduleId))
+      );
     }
   }
 }

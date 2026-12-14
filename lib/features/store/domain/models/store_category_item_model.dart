@@ -2,7 +2,7 @@ import 'package:sixam_mart/api/response_parser.dart';
 import 'package:sixam_mart/common/models/pagination_model.dart';
 import 'dart:convert';
 
-import 'package:sixam_mart/features/item/domain/models/item_model.dart' show Item;
+import 'package:sixam_mart/features/item/domain/models/item_model.dart' show FoodVariation, Item, Variation;
 
 /// Isolate entry point for `JsonParseHelper.parse`. Must stay top-level and pure
 /// — the whole parse chain below ([StoreCategoryItemModel], [StoreItemCategory],
@@ -98,7 +98,7 @@ class StoreItemCategory {
 }
 
 /// Slim per-item payload — only what the store item card shows plus the ids
-/// needed to open the item / add it to cart (both re-fetch full details by id).
+/// and variation count needed to open the item or add a simple one straight away.
 class StoreCardItem {
   final int? id;
   final String? name;
@@ -118,12 +118,15 @@ class StoreCardItem {
   final String? imageFullUrl;
   final int? isHalal;
   final int? halalTagStatus;
+  /// Variation-group count. Zero means the card can be added without opening options.
+  final int? hasVariant;
+  final int? maximumCartQuantity;
 
   StoreCardItem({
     this.id, this.name, this.slug, this.moduleType, this.storeId,
     this.price, this.discount, this.discountType, this.avgRating, this.ratingCount,
     this.veg, this.stock, this.status, this.availableTimeStarts, this.availableTimeEnds,
-    this.imageFullUrl, this.isHalal, this.halalTagStatus,
+    this.imageFullUrl, this.isHalal, this.halalTagStatus, this.hasVariant, this.maximumCartQuantity,
   });
 
   factory StoreCardItem.fromJson(Map<String, dynamic> json) => StoreCardItem(
@@ -145,6 +148,8 @@ class StoreCardItem {
         imageFullUrl: json['image_full_url'] as String?,
         isHalal: json['is_halal'] as int?,
         halalTagStatus: json['halal_tag_status'] as int?,
+        hasVariant: Item.readVariantCount(json['has_variant']),
+        maximumCartQuantity: Item.readVariantCount(json['maximum_cart_quantity']),
       );
 
   Map<String, dynamic> toJson() => {
@@ -166,6 +171,8 @@ class StoreCardItem {
         'image_full_url': imageFullUrl,
         'is_halal': isHalal,
         'halal_tag_status': halalTagStatus,
+        'has_variant': hasVariant,
+        'maximum_cart_quantity': maximumCartQuantity,
       };
 
   /// Builds a minimal [Item] carrying only the card fields. Used solely to
@@ -189,5 +196,11 @@ class StoreCardItem {
         availableTimeEnds: availableTimeEnds,
         isStoreHalalActive: halalTagStatus == 1,
         isHalalItem: isHalal == 1,
+        hasVariant: hasVariant,
+        quantityLimit: maximumCartQuantity,
+        // A known simple item must carry empty lists. Cart totals read them
+        // with `!`, and a null list is what used to force a details request.
+        variations: hasVariant == 0 ? <Variation>[] : null,
+        foodVariations: hasVariant == 0 ? <FoodVariation>[] : null,
       );
 }

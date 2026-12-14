@@ -27,10 +27,13 @@ class CartQuantityButton extends StatefulWidget {
   final bool isLoading;
   /// Custom look for the `+`; receives whether an add is in flight.
   final Widget Function(BuildContext context, bool isAdding)? addBuilder;
+  /// Same slot as [addBuilder], with the quantity in place of the `+`.
+  /// When set, adding does not grow the control into the stepper.
+  final Widget Function(BuildContext context, int quantity, bool loading)? countBuilder;
 
   const CartQuantityButton({
     super.key, required this.quantity, required this.onAdd, required this.onIncrement,
-    required this.onDecrement, this.onBeforeAdd, this.isLoading = false, this.addBuilder,
+    required this.onDecrement, this.onBeforeAdd, this.isLoading = false, this.addBuilder, this.countBuilder,
   });
 
   @override
@@ -82,16 +85,24 @@ class _CartQuantityButtonState extends State<CartQuantityButton> {
   @override
   Widget build(BuildContext context) {
     final int qty = widget.quantity;
+    final bool fixedSlot = widget.countBuilder != null && !_isExpanded;
 
     // Note: _isExpanded is only consulted when qty > 0, so the qty-0 ("+")
     // render ignores it — no need to reset it here (resetting during the brief
     // post-tap window before the async add lands would skip the expanded view).
     final String stateKey = qty == 0 ? 'add' : (_isExpanded ? 'expanded' : 'chip');
+    final Widget expanded = widget.countBuilder == null
+        ? _buildExpanded(context, qty)
+        : Padding(padding: const EdgeInsets.all(6), child: _buildExpanded(context, qty));
     final Widget content = qty == 0
         ? _buildAddButton(context)
         : _isExpanded
-            ? _buildExpanded(context, qty)
+            ? expanded
             : _buildCountChip(context, qty);
+
+    // The card's + and its count share one box. Animating the size there is
+    // what made the control jump as soon as a product was added.
+    if (fixedSlot) return content;
 
     return AnimatedSize(
       duration: const Duration(milliseconds: 300),
@@ -133,7 +144,7 @@ class _CartQuantityButtonState extends State<CartQuantityButton> {
           return;
         }
         widget.onBeforeAdd?.call();
-        _keepExpanded();
+        if (widget.countBuilder == null) _keepExpanded();
         setState(() => _isAdding = true);
         try {
           await widget.onAdd!();
@@ -161,6 +172,13 @@ class _CartQuantityButtonState extends State<CartQuantityButton> {
   // State C — compact chip showing just the count; tapping expands to [- count +].
   Widget _buildCountChip(BuildContext context, int qty) {
     final bool loading = widget.isLoading || _isBusy;
+    final Widget Function(BuildContext, int, bool)? countBuilder = widget.countBuilder;
+    if (countBuilder != null) {
+      return InkWell(
+        onTap: _keepExpanded,
+        child: countBuilder(context, qty, loading),
+      );
+    }
     return InkWell(
       borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
       onTap: _keepExpanded,

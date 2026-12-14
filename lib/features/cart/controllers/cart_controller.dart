@@ -5,7 +5,7 @@ import 'package:sixam_mart/features/item/domain/models/item_model.dart';
 import 'package:sixam_mart/common/models/module_model.dart';
 import 'package:sixam_mart/features/cart/domain/models/all_carts_model.dart';
 import 'package:sixam_mart/features/cart/domain/models/cart_model.dart';
-import 'package:sixam_mart/features/cart/domain/models/online_cart_model.dart';
+import 'package:sixam_mart/features/cart/domain/models/online_cart_model.dart' hide Variation;
 import 'package:sixam_mart/features/cart/domain/services/cart_service_interface.dart';
 import 'package:sixam_mart/features/checkout/domain/models/place_order_body_model.dart';
 import 'package:sixam_mart/features/home/screens/home_screen.dart';
@@ -13,7 +13,6 @@ import 'package:sixam_mart/features/item/controllers/item_controller.dart';
 import 'package:sixam_mart/features/splash/controllers/splash_controller.dart';
 import 'package:sixam_mart/api/api_checker.dart';
 import 'package:sixam_mart/api/api_client.dart';
-import 'package:sixam_mart/common/widgets/custom_snackbar.dart';
 import 'package:sixam_mart/helper/auth_helper.dart';
 import 'package:sixam_mart/helper/date_converter.dart';
 import 'package:sixam_mart/helper/bundle_amount_helper.dart';
@@ -408,6 +407,48 @@ class CartController extends GetxController implements GetxService {
   // items can be adjusted independently.
   static const Duration _quantitySyncDelay = Duration(seconds: 2);
   final Map<int, Timer> _quantitySyncTimers = {};
+  // Direct adds run one at a time so two responses cannot replace `_cartList` out of order.
+  Future<void> _onlineAddQueue = Future<void>.value();
+  // Item ids the user removed locally while the add request was still in flight.
+  final Set<int> _revertedDirectItemIds = <int>{};
+
+  /// Shows the item in the cart immediately, before the server confirms the add.
+  /// The row id is the negated item id so later +/- can tell it is not saved yet.
+  bool stageDirectAdd(Item item, {required bool isCampaign, required int stock}) {
+    if (item.id == null || item.price == null) return false;
+    if (_cartList.any((CartModel cart) => !cart.isAtomicBundle && cart.item?.id == item.id)) return false;
+
+    item.foodVariations ??= <FoodVariation>[];
+    item.variations ??= <Variation>[];
+    final double price = item.price!;
+    final double discounted = PriceConverter.convertWithDiscount(price, item.discount, item.discountType) ?? price;
+    _cartList.add(CartModel(
+      -item.id!,
+      price,
+      discounted,
+      <Variation>[],
+      <List<bool?>>[],
+      price - discounted,
+      1,
+      <AddOn>[],
+      <AddOns>[],
+      isCampaign,
+      stock,
+      item,
+      item.quantityLimit,
+    ));
+    calculationCart();
+    update();
+    return true;
+  }
+
+  void unstageDirectAdd(int itemId) {
+    final int before = _cartList.length;
+    _cartList.removeWhere((CartModel cart) => cart.id == -itemId);
+    if (_cartList.length == before) return;
+    calculationCart();
+    update();
+  }
 
   void changeQuantity(bool isIncrement, int cartIndex, int? stock, int? quantityLimit) {
     final int oldQuantity = _cartList[cartIndex].quantity!;
@@ -422,7 +463,10 @@ class CartController extends GetxController implements GetxService {
     calculationCart();
     update();
 
-    final int cartId = _cartList[cartIndex].id!;
+    // A row staged ahead of the add request has no server id yet. The quantity
+    // stays local and is copied onto the saved row when that request returns.
+    final int? cartId = _cartList[cartIndex].id;
+    if (cartId == null || cartId <= 0) return;
     _quantitySyncTimers[cartId]?.cancel();
     _quantitySyncTimers[cartId] = Timer(_quantitySyncDelay, () => _syncQuantityToServer(cartId));
   }
@@ -444,8 +488,16 @@ class CartController extends GetxController implements GetxService {
   Future<void> removeFromCart(int index, {Item? item}) async {
     int cartId = _cartList[index].id!;
     int? storeId = _cartList[index].item?.storeId;
+    final int? itemId = _cartList[index].item?.id;
     _cartList.removeAt(index);
+    calculationCart();
     update();
+    // Not on the server yet. Remember the item so the in-flight add is undone.
+    if (cartId <= 0) {
+      if (itemId != null) _revertedDirectItemIds.add(itemId);
+      Get.find<ItemController>().cartIndexSet();
+      return;
+    }
     Get.find<ItemController>().cartIndexSet();
     await removeCartItemOnline(cartId, item: item, storeId: storeId);
     if(Get.find<ItemController>().item != null) {
@@ -494,22 +546,94 @@ class CartController extends GetxController implements GetxService {
     }
   }
 
-  Future<bool> addToCartOnline(OnlineCart cart, {int? storeId}) async {
-    _isLoading = true;
+  Future<bool> addToCartOnline(OnlineCart cart, {int? storeId, bool immediate = false}) {
+    final Future<bool> scheduled = _onlineAddQueue.then((_) => _performAddToCartOnline(cart, storeId: storeId, immediate: immediate));
+    _onlineAddQueue = scheduled.then((_) {}, onError: (Object _) {});
+    return scheduled;
+  }
+
+  Future<bool> _performAddToCartOnline(OnlineCart cart, {int? storeId, bool immediate = false}) async {
+    if (!immediate) {
+      _isLoading = true;
+      update();
+    }
     bool success = false;
-    update();
     List<OnlineCartModel>? onlineCartList = await cartServiceInterface.addToCartOnline(cart, storeId: storeId);
     if(onlineCartList != null) {
-      _cartList = [];
-      _cartList.addAll(cartServiceInterface.formatOnlineCartToLocalCart(onlineCartModel: onlineCartList));
-      calculationCart();
-      success = true;
+      final int? addedItemId = cart.itemId ?? cart.itemCampaignId;
+      final bool reverted = addedItemId != null && _revertedDirectItemIds.remove(addedItemId);
+      final int? stagedQty = _stagedQuantity(addedItemId);
+      final List<CartModel> stillStaged = _cartList.where(
+        (CartModel row) => (row.id ?? 0) < 0 && row.item?.id != addedItemId,
+      ).toList();
+      final List<CartModel> formatted = cartServiceInterface.formatOnlineCartToLocalCart(onlineCartModel: onlineCartList);
+
+      if (reverted) {
+        _cartList = formatted.where((CartModel row) => row.item?.id != addedItemId).toList()..addAll(stillStaged);
+        calculationCart();
+        CartModel? added;
+        for (final CartModel row in formatted) {
+          if (row.item?.id == addedItemId) {
+            added = row;
+            break;
+          }
+        }
+        if (added?.id != null && added!.id! > 0) {
+          unawaited(removeCartItemOnline(added.id!, storeId: storeId));
+        }
+      } else {
+        if (stagedQty != null && stagedQty > 1 && addedItemId != null) {
+          final int index = formatted.indexWhere((CartModel row) => row.item?.id == addedItemId);
+          if (index != -1 && (formatted[index].quantity ?? 1) != stagedQty) {
+            formatted[index].quantity = stagedQty;
+            final int? savedId = formatted[index].id;
+            if (savedId != null && savedId > 0) {
+              _quantitySyncTimers[savedId]?.cancel();
+              _quantitySyncTimers[savedId] = Timer(_quantitySyncDelay, () => _syncQuantityToServer(savedId));
+            }
+          }
+        }
+        _cartList = <CartModel>[...formatted, ...stillStaged];
+        calculationCart();
+        success = true;
+      }
+
+      if (immediate) {
+        // The button already shows the new quantity. Refresh the store groups
+        // behind it instead of holding the tap until that second request ends.
+        update();
+        unawaited(getAllCarts(notify: false));
+        _isLoading = false;
+        update();
+        return success;
+      }
       await getAllCarts(notify: false);
     }
     _isLoading = false;
     update();
 
     return success;
+  }
+
+  List<CartModel> _keepingStaged(List<CartModel> next) {
+    final List<CartModel> staged = _cartList.where((CartModel row) => (row.id ?? 0) < 0).toList();
+    if (staged.isEmpty) return next;
+    final List<CartModel> kept = <CartModel>[];
+    for (final CartModel row in staged) {
+      final int? itemId = row.item?.id;
+      final bool landed = itemId != null && next.any((CartModel saved) => !saved.isAtomicBundle && saved.item?.id == itemId);
+      if (!landed) kept.add(row);
+    }
+    if (kept.isEmpty) return next;
+    return <CartModel>[...next, ...kept];
+  }
+
+  int? _stagedQuantity(int? itemId) {
+    if (itemId == null) return null;
+    for (final CartModel cart in _cartList) {
+      if ((cart.id ?? 0) < 0 && cart.item?.id == itemId) return cart.quantity;
+    }
+    return null;
   }
 
   Future<bool> updateCartOnline(OnlineCart cart, {int? storeId}) async {
@@ -556,10 +680,10 @@ class CartController extends GetxController implements GetxService {
       // Assign atomically after the await so no concurrent getAllCarts() call can
       // write into _cartList between the clear and the fill (race that caused duplicates).
       if(onlineCartList != null) {
-        _cartList = cartServiceInterface.formatOnlineCartToLocalCart(onlineCartModel: onlineCartList);
+        _cartList = _keepingStaged(cartServiceInterface.formatOnlineCartToLocalCart(onlineCartModel: onlineCartList));
         calculationCart();
       } else {
-        _cartList = [];
+        _cartList = _keepingStaged(<CartModel>[]);
       }
       _isLoading = false;
       update();
@@ -652,7 +776,12 @@ class CartController extends GetxController implements GetxService {
         // sync so this refresh doesn't snap their numbers back to the (older)
         // server value while the user is still tapping.
         final Map<int, int> pendingQuantities = {};
+        final List<CartModel> stagedRows = <CartModel>[];
         for (final CartModel c in _cartList) {
+          if ((c.id ?? 0) < 0) {
+            stagedRows.add(c);
+            continue;
+          }
           if (c.id != null && c.quantity != null && _quantitySyncTimers.containsKey(c.id)) {
             pendingQuantities[c.id!] = c.quantity!;
           }
@@ -681,6 +810,11 @@ class CartController extends GetxController implements GetxService {
             if (pendingQty != null) c.quantity = pendingQty;
           }
         }
+        for (final CartModel staged in stagedRows) {
+          final int? itemId = staged.item?.id;
+          final bool landed = itemId != null && _cartList.any((CartModel row) => !row.isAtomicBundle && row.item?.id == itemId);
+          if (!landed) _cartList.add(staged);
+        }
         calculationCart();
       }
     }
@@ -699,6 +833,30 @@ class CartController extends GetxController implements GetxService {
     } catch (_) {
       return null;
     }
+  }
+
+  bool storeHasItems(int storeId) {
+    if (getCartsForStore(storeId) != null) return true;
+    return _localStoreRowCount(storeId) > 0;
+  }
+
+  /// Row count for the store bar. Prefers whichever source is ahead, so a tap
+  /// that has not been confirmed by `get-all` yet still counts.
+  int storeItemCount(int storeId) {
+    final int local = _localStoreRowCount(storeId);
+    final AllCartsModel? group = getCartsForStore(storeId);
+    if (group == null) return local;
+    final int remote = localCartsOfGroup(group).length;
+    return local > remote ? local : remote;
+  }
+
+  int _localStoreRowCount(int storeId) {
+    int count = 0;
+    for (final CartModel cart in _cartList) {
+      if (cart.isAtomicBundle) continue;
+      if (cart.item?.storeId == storeId && (cart.quantity ?? 0) > 0) count++;
+    }
+    return count;
   }
 
   List<AllCartsModel> getCartsForModule(int? moduleId) {
