@@ -7,7 +7,7 @@ import 'package:sixam_mart/common/widgets/not_logged_in_screen.dart';
 import 'package:sixam_mart/features/favourite/controllers/favourite_controller.dart';
 import 'package:sixam_mart/features/item/domain/models/item_model.dart';
 import 'package:sixam_mart/common/widgets/featured_store_card.dart';
-import 'package:sixam_mart/common/widgets/exclusive_deal_card.dart';
+import 'package:sixam_mart/common/widgets/food_item_card.dart';
 import 'package:sixam_mart/features/service_module/common/models/service_provider_model.dart';
 import 'package:sixam_mart/features/service_module/provider_details/widgets/provider_service_item_widget.dart';
 import 'package:sixam_mart/features/service_module/service_home/domain/models/service_model.dart';
@@ -22,6 +22,19 @@ import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/styles.dart';
 
 enum _FavFilter { items, restaurants }
+
+int _favItemColumns(BuildContext context) {
+  final double contentWidth = MediaQuery.sizeOf(context).width.clamp(0, Dimensions.webMaxWidth).toDouble()
+      - (Dimensions.paddingSizeDefault * 2);
+  if (contentWidth >= 900) return 4;
+  if (contentWidth >= 560) return 3;
+  return 2;
+}
+
+double _favStoreCoverHeight(BuildContext context) {
+  final double cardWidth = MediaQuery.sizeOf(context).width - (Dimensions.paddingSizeDefault * 2);
+  return (cardWidth * 9 / 16).clamp(190.0, 280.0);
+}
 
 class FavouriteScreen extends StatefulWidget {
   final Function()? onBackPressed;
@@ -134,35 +147,41 @@ class FavouriteScreenState extends State<FavouriteScreen> {
 
   Widget _buildItemsBody({required BuildContext context, required FavouriteController controller, required List<Item> items}) {
     if (controller.wishItemList == null) {
-      return const _LoadingPlaceholder();
+      return const _LoadingPlaceholder(asProductGrid: true);
     }
     if (items.isEmpty) {
       return _EmptyView(message: 'no_wish_data_found'.tr);
     }
+    final int columns = _favItemColumns(context);
+    final int rowCount = (items.length / columns).ceil();
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: Dimensions.paddingSizeDefault,
         vertical: Dimensions.paddingSizeDefault,
       ),
       child: Column(
-        children: items.map((Item item) {
-          final bool isLast = identical(item, items.last);
-          final int index = items.indexOf(item);
-          return Container(
-            margin: EdgeInsets.only(bottom: isLast ? 0 : Dimensions.paddingSizeDefault),
-            padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault),
-            decoration: BoxDecoration(
-              border: isLast ? null : Border(
-                bottom: BorderSide(color: Theme.of(context).disabledColor.withValues(alpha: 0.18)),
-              ),
-            ),
-            child: ExclusiveDealCard(
-              item: item,
-              width: double.infinity,
-              index: index,
+        children: List<Widget>.generate(rowCount, (int row) {
+          return Padding(
+            padding: EdgeInsets.only(bottom: row == rowCount - 1 ? 0 : Dimensions.paddingSizeSmall),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (int column = 0; column < columns; column++) ...<Widget>[
+                  if (column > 0) const SizedBox(width: Dimensions.paddingSizeDefault),
+                  Expanded(
+                    child: LayoutBuilder(
+                      builder: (BuildContext context, BoxConstraints constraints) {
+                        final int index = row * columns + column;
+                        if (index >= items.length) return const SizedBox.shrink();
+                        return FoodItemCard(data: items[index], width: constraints.maxWidth, index: index);
+                      },
+                    ),
+                  ),
+                ],
+              ],
             ),
           );
-        }).toList(),
+        }),
       ),
     );
   }
@@ -175,6 +194,7 @@ class FavouriteScreenState extends State<FavouriteScreen> {
       return _EmptyView(message: 'no_wish_data_found'.tr);
     }
 
+    final double imageHeight = _favStoreCoverHeight(context);
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: Dimensions.paddingSizeDefault,
@@ -184,11 +204,13 @@ class FavouriteScreenState extends State<FavouriteScreen> {
         children: stores.map((Store store) {
           final bool isLast = identical(store, stores.last);
           return Padding(
-            padding: EdgeInsets.only(bottom: isLast ? 0 : Dimensions.paddingSizeDefault),
+            padding: EdgeInsets.only(bottom: isLast ? 0 : Dimensions.paddingSizeLarge),
             child: FeaturedStoreCard(
               data: store,
               width: double.infinity,
+              imageHeight: imageHeight,
               isQuick: false,
+              showLogo: true,
               onTap: () => Get.toNamed(RouteHelper.getStoreRoute(
                 id: store.id, page: 'item', slug: store.slug ?? '',
               )),
@@ -237,7 +259,7 @@ class _FavTypeFilterBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color divider = Theme.of(context).disabledColor.withAlpha(60);
+    final Color divider = context.appColors.border;
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final Color bar = isDark ? context.appColors.background : context.appColors.card;
     final List<(_FavFilter, String)> tabs = <(_FavFilter, String)>[
@@ -276,25 +298,23 @@ class _FavTypeFilterBar extends StatelessWidget {
                           ),
                         ),
                 ),
-                const Spacer(),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: Dimensions.paddingSizeDefault,
-                    vertical: Dimensions.paddingSizeSmall,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: List<Widget>.generate(tabs.length, (index) {
-                      final (_FavFilter filter, String label) = tabs[index];
-                      return Padding(
-                        padding: EdgeInsets.only(left: index == 0 ? 0 : Dimensions.paddingSizeSmall),
-                        child: _FavFilterChip(
-                          label: label,
-                          isSelected: filter == selected,
-                          onTap: () => onSelected(filter),
-                        ),
-                      );
-                    }),
+                Expanded(
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsetsDirectional.only(end: Dimensions.paddingSizeDefault),
+                    child: Row(
+                      children: List<Widget>.generate(tabs.length, (index) {
+                        final (_FavFilter filter, String label) = tabs[index];
+                        return Padding(
+                          padding: EdgeInsetsDirectional.only(start: index == 0 ? 0 : Dimensions.paddingSizeSmall),
+                          child: _FavFilterChip(
+                            label: label,
+                            isSelected: filter == selected,
+                            onTap: () => onSelected(filter),
+                          ),
+                        );
+                      }),
+                    ),
                   ),
                 ),
               ],
@@ -320,24 +340,25 @@ class _FavFilterChip extends StatelessWidget {
     final Color textColor = isSelected
         ? Colors.white
         : Theme.of(context).textTheme.bodyLarge?.color ?? Colors.black;
+    final BorderRadius radius = BorderRadius.circular(50);
 
-    return InkWell(
-      borderRadius: BorderRadius.circular(50),
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Dimensions.paddingSizeDefault,
-          vertical: Dimensions.paddingSizeSmall,
-        ),
-        decoration: BoxDecoration(
-          color: isSelected ? primary : Theme.of(context).disabledColor.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(50),
-        ),
-        child: Text(
-          label,
-          style: robotoSemiBold.copyWith(
-            fontSize: Dimensions.fontSizeSmall,
-            color: textColor,
+    return Material(
+      color: isSelected ? primary : context.appColors.surfaceMuted,
+      borderRadius: radius,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: radius,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 36),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: 8),
+            child: Text(
+              label,
+              style: robotoSemiBold.copyWith(
+                fontSize: Dimensions.fontSizeSmall,
+                color: textColor,
+              ),
+            ),
           ),
         ),
       ),
@@ -414,25 +435,43 @@ class _ProvidersFavouriteView extends StatelessWidget {
 }
 
 class _LoadingPlaceholder extends StatelessWidget {
-  // Banner-style card placeholders (stores/providers) vs full-width row
-  // placeholders (items/services).
+  // Banner-style card placeholders (stores/providers), product-card grid
+  // (favourite foods), or full-width rows (services).
   final bool isStore;
-  const _LoadingPlaceholder({this.isStore = false});
+  final bool asProductGrid;
+  const _LoadingPlaceholder({this.isStore = false, this.asProductGrid = false});
 
   @override
   Widget build(BuildContext context) {
-    final int count = isStore ? 4 : 6;
     return Shimmer(
       duration: const Duration(seconds: 2),
       color: Theme.of(context).cardColor,
       child: Padding(
         padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-        child: Column(
-          children: List<Widget>.generate(count, (int index) => Padding(
-            padding: EdgeInsets.only(bottom: index == count - 1 ? 0 : Dimensions.paddingSizeLarge),
-            child: isStore ? const _StoreShimmerBlock() : const _ItemShimmerRow(),
-          )),
-        ),
+        child: isStore
+            ? Column(
+                children: List<Widget>.generate(3, (int index) => Padding(
+                  padding: EdgeInsets.only(bottom: index == 2 ? 0 : Dimensions.paddingSizeLarge),
+                  child: const _StoreShimmerBlock(),
+                )),
+              )
+            : asProductGrid
+                ? Column(
+                    children: List<Widget>.generate(3, (int index) => Padding(
+                      padding: EdgeInsets.only(bottom: index == 2 ? 0 : Dimensions.paddingSizeSmall),
+                      child: const Row(children: <Widget>[
+                        Expanded(child: _ItemShimmerCard()),
+                        SizedBox(width: Dimensions.paddingSizeDefault),
+                        Expanded(child: _ItemShimmerCard()),
+                      ]),
+                    )),
+                  )
+                : Column(
+                    children: List<Widget>.generate(6, (int index) => Padding(
+                      padding: EdgeInsets.only(bottom: index == 5 ? 0 : Dimensions.paddingSizeLarge),
+                      child: const _ItemShimmerRow(),
+                    )),
+                  ),
       ),
     );
   }
@@ -441,9 +480,9 @@ class _LoadingPlaceholder extends StatelessWidget {
 /// Grey placeholder box used as the base for the shimmer sweep.
 class _ShimmerBox extends StatelessWidget {
   final double? width;
-  final double height;
+  final double? height;
   final double radius;
-  const _ShimmerBox({this.width, required this.height, this.radius = Dimensions.radiusSmall});
+  const _ShimmerBox({this.width, this.height, this.radius = Dimensions.radiusSmall});
 
   @override
   Widget build(BuildContext context) {
@@ -458,7 +497,25 @@ class _ShimmerBox extends StatelessWidget {
   }
 }
 
-/// Mimics a full-width favourite item/service row (image + text lines).
+/// Square product placeholder, matching [FoodItemCard].
+class _ItemShimmerCard extends StatelessWidget {
+  const _ItemShimmerCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+      AspectRatio(aspectRatio: 1, child: _ShimmerBox(radius: Dimensions.radiusLarge)),
+      SizedBox(height: Dimensions.paddingSizeDefault),
+      _ShimmerBox(width: 90, height: 12),
+      SizedBox(height: Dimensions.paddingSizeSmall),
+      _ShimmerBox(width: 70, height: 12),
+      SizedBox(height: Dimensions.paddingSizeSmall),
+      _ShimmerBox(width: 48, height: 14),
+    ]);
+  }
+}
+
+/// Mimics a full-width favourite service row (image + text lines).
 class _ItemShimmerRow extends StatelessWidget {
   const _ItemShimmerRow();
 
@@ -489,7 +546,7 @@ class _StoreShimmerBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-      _ShimmerBox(height: 150, radius: Dimensions.radiusDefault),
+      _ShimmerBox(height: 190, radius: Dimensions.radiusLarge),
       SizedBox(height: Dimensions.paddingSizeDefault),
       _ShimmerBox(width: 180, height: 14),
       SizedBox(height: Dimensions.paddingSizeSmall),
