@@ -407,16 +407,16 @@ class _DeliveryNoteField extends StatelessWidget {
                   onTap: () => controller.setInstruction(-1),
                   behavior: HitTestBehavior.opaque,
                   child: Padding(
-                    padding: const EdgeInsets.only(left: Dimensions.paddingSizeSmall),
+                    padding: const EdgeInsetsDirectional.only(start: Dimensions.paddingSizeSmall),
                     child: Icon(Icons.clear, size: 18, color: Theme.of(context).disabledColor),
                   ),
                 )
               else
                 Padding(
-                  padding: const EdgeInsets.only(left: Dimensions.paddingSizeSmall),
+                  padding: const EdgeInsetsDirectional.only(start: Dimensions.paddingSizeSmall),
                   child: Icon(
-                    Icons.keyboard_arrow_right,
-                    size: 20,
+                    Icons.chevron_right_rounded,
+                    size: 22,
                     color: Theme.of(context).disabledColor,
                   ),
                 ),

@@ -41,6 +41,7 @@ import 'package:sixam_mart/helper/price_converter.dart';
 import 'package:sixam_mart/helper/responsive_helper.dart';
 import 'package:sixam_mart/helper/route_helper.dart';
 import 'package:sixam_mart/helper/zone_free_delivery_helper.dart';
+import 'package:sixam_mart/theme/app_colors.dart';
 import 'package:sixam_mart/util/app_constants.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/images.dart';
@@ -224,87 +225,23 @@ class _CartScreenState extends State<CartScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final double topInset = MediaQuery.paddingOf(context).top;
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(70),
+        preferredSize: Size.fromHeight(64 + topInset),
         child: GetBuilder<CartController>(
           builder: (cartController) {
             return GetBuilder<StoreController>(
               builder: (storeController) {
                 final String? storeName = _resolvedStoreName();
                 final bool isNamePending = storeName == null && (_initializing || cartController.cartList.isNotEmpty);
-
-                return Container(
-                  color: Theme.of(context).cardColor,
-                  padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top),
-                  child: Row(
-                    children: [
-                      // Close button
-                      InkWell(
-                        customBorder: const CircleBorder(),
-                        onTap: () => Get.back(),
-                        child: Container(
-                          height: 36, width: 36,
-                          margin: const EdgeInsets.only(left: Dimensions.paddingSizeDefault-1, bottom: Dimensions.paddingSizeSmall),
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).disabledColor.withValues(alpha: 0.1),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(Icons.close, size: 16, color: Theme.of(context).textTheme.bodyLarge?.color),
-                        ),
-                      ),
-                      const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                      // Title and subtitle
-                      Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(children: [
-                              Text(
-                                'cart'.tr,
-                                style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color),
-                              ),
-                              if(storeName != null)
-                                Flexible(child: Text(
-                                  ' - $storeName', maxLines: 1, overflow: TextOverflow.ellipsis,
-                                  style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color),
-                                ))
-                              else if(isNamePending) ...[
-                                const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                                const _ShimmerBar(width: 90, height: 14),
-                              ],
-                            ]),
-                            const SizedBox(height: 2),
-                            _initializing
-                                ? const _ShimmerBar(width: 60, height: 12)
-                                : Text(
-                                    '${cartController.cartList.length} ${'items_added'.tr}',
-                                    style: robotoRegular.copyWith(
-                                      fontSize: Dimensions.fontSizeSmall,
-                                      color: Theme.of(context).disabledColor,
-                                    ),
-                                  ),
-                          ],
-                        ),
-                      ),
-
-                      // Clear button — hidden when cart is empty
-                      if (cartController.cartList.isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsets.only(right: Dimensions.paddingSizeSmall, bottom: Dimensions.paddingSizeSmall),
-                          child: InkWell(
-                            onTap: () => _confirmClearCart(cartController),
-                            child: Padding(
-                              padding: const EdgeInsets.all(8.0),
-                              child: Image.asset(Images.delete, height: 24, width: 24),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
+                return _CartHeader(
+                  storeName: storeName,
+                  namePending: isNamePending,
+                  countPending: _initializing,
+                  itemCount: cartController.cartList.length,
+                  onClear: cartController.cartList.isEmpty ? null : () => _confirmClearCart(cartController),
                 );
               },
             );
@@ -319,7 +256,7 @@ class _CartScreenState extends State<CartScreen> {
           }
 
           if (_initializing || (cartController.isLoading && cartController.cartList.isEmpty)) {
-            return const Center(child: CircularProgressIndicator.adaptive());
+            return const _CartLoadingView();
           }
 
           if (cartController.cartList.isEmpty) {
@@ -340,26 +277,28 @@ class _CartScreenState extends State<CartScreen> {
           controller: scrollController,
           child: Column(children: [
 
-            // Cart items card
             Container(
-              margin: const EdgeInsets.symmetric(
-                horizontal: Dimensions.paddingSizeDefault,
-                vertical: Dimensions.paddingSizeDefault,
+              margin: const EdgeInsets.fromLTRB(
+                Dimensions.paddingSizeDefault,
+                Dimensions.paddingSizeDefault,
+                Dimensions.paddingSizeDefault,
+                0,
               ),
               decoration: BoxDecoration(
-                color: Theme.of(context).cardColor,
-                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                // boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 10, spreadRadius: 0)],
+                borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
+                border: Border.all(color: context.appColors.border),
               ),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(Dimensions.radiusLarge - 1),
+                child: ColoredBox(
+                  color: Theme.of(context).cardColor,
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 ListView.separated(
                   physics: const NeverScrollableScrollPhysics(),
                   shrinkWrap: true,
                   itemCount: cartController.cartList.length,
-                  padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-                  separatorBuilder: (context, index) {
-                    return Divider(height: 20, thickness: 1, color: Theme.of(context).disabledColor.withValues(alpha: 0.3));
-                  },
+                  padding: EdgeInsets.zero,
+                  separatorBuilder: (context, index) => Divider(height: 1, thickness: 1, color: context.appColors.border),
                   itemBuilder: (context, index) {
                     return CartItemWidget(
                       cart: cartController.cartList[index],
@@ -369,30 +308,42 @@ class _CartScreenState extends State<CartScreen> {
                     );
                   },
                 ),
-
-                // Add more items
-                Divider(height: 2, thickness: 0.5, color: Theme.of(context).disabledColor.withValues(alpha: 0.3)),
-                Padding(
-                  padding: const EdgeInsets.only(left: Dimensions.paddingSizeDefault, right: Dimensions.paddingSizeDefault),
-                  child: TextButton.icon(
-                    onPressed: () {
-                      cartController.forcefullySetModule(cartController.cartModuleId!);
-                      Get.toNamed(
-                        RouteHelper.getStoreRoute(id: cartController.cartStoreId, page: 'item', slug: Get.find<StoreController>().store?.slug ?? ''),
-                        arguments: StoreScreen(store: Store(id: cartController.cartStoreId), fromModule: false),
-                      );
-                      Get.offNamed(RouteHelper.getStoreRoute(id: cartController.cartStoreId, page: 'item', slug: Get.find<StoreController>().store?.slug ?? ''));
-                    },
-                    icon: Icon(Icons.add_circle_outline_sharp, color: Theme.of(context).textTheme.bodyLarge!.color),
-                    label: Text('add_more_items'.tr, style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge!.color, fontSize: Dimensions.fontSizeDefault)),
+                Divider(height: 1, thickness: 1, color: context.appColors.border),
+                InkWell(
+                  onTap: () {
+                    cartController.forcefullySetModule(cartController.cartModuleId!);
+                    Get.toNamed(
+                      RouteHelper.getStoreRoute(id: cartController.cartStoreId, page: 'item', slug: Get.find<StoreController>().store?.slug ?? ''),
+                      arguments: StoreScreen(store: Store(id: cartController.cartStoreId), fromModule: false),
+                    );
+                    Get.offNamed(RouteHelper.getStoreRoute(id: cartController.cartStoreId, page: 'item', slug: Get.find<StoreController>().store?.slug ?? ''));
+                  },
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+                      child: Row(children: [
+                        Icon(Icons.add_rounded, size: 20, color: Theme.of(context).primaryColor),
+                        const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+                        Expanded(
+                          child: Text(
+                            'add_more_items'.tr,
+                            style: robotoMedium.copyWith(color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeDefault),
+                          ),
+                        ),
+                      ]),
+                    ),
                   ),
                 ),
               ]),
-            ),
+                  ),
+                ),
+              ),
 
             if (_isGroceryOrPharmacy(cartController) && !_hasCampaignOrFlashSaleItem(cartController) && !_hasBogoBundle(cartController) && (AuthHelper.isLoggedIn() && Get.find<SplashController>().configModel?.monthlyOrderRemainder == 1)) ...[
+              const SizedBox(height: Dimensions.paddingSizeDefault),
               const MonthlyReorderSection(),
-              const SizedBox(height: Dimensions.paddingSizeLarge),
+              const SizedBox(height: Dimensions.paddingSizeSmall),
             ],
 
             // Extra packaging + Cutlery + Not available — single grouped card
@@ -403,15 +354,16 @@ class _CartScreenState extends State<CartScreen> {
                   ).newVariation! && (sc.store?.cutlery ?? false);
 
               return Container(
-                margin: const EdgeInsets.only(
-                  left: Dimensions.paddingSizeDefault,
-                  right: Dimensions.paddingSizeDefault,
-                  bottom: Dimensions.paddingSizeLarge,
+                margin: const EdgeInsets.fromLTRB(
+                  Dimensions.paddingSizeDefault,
+                  Dimensions.paddingSizeDefault,
+                  Dimensions.paddingSizeDefault,
+                  Dimensions.paddingSizeLarge,
                 ),
                 decoration: BoxDecoration(
                   color: Theme.of(context).cardColor,
-                  borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                  // boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 10, spreadRadius: 0)],
+                  borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
+                  border: Border.all(color: context.appColors.border),
                 ),
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
 
@@ -456,13 +408,12 @@ class _CartScreenState extends State<CartScreen> {
                         ),
                         Checkbox(
                           activeColor: Theme.of(context).primaryColor,
-                          visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
                           value: cartController.needExtraPackage,
                           onChanged: (_) => cartController.toggleExtraPackage(),
                         ),
                       ]),
                     ),
-                    Divider(height: 1, thickness: 0.5, color: Theme.of(context).disabledColor.withValues(alpha: 0.3)),
+                    Divider(height: 1, thickness: 1, color: context.appColors.border),
                   ],
 
                   // Cutlery row
@@ -497,7 +448,7 @@ class _CartScreenState extends State<CartScreen> {
                         ),
                       ]),
                     ),
-                    Divider(height: 1, thickness: 0.5, color: Theme.of(context).disabledColor.withValues(alpha: 0.3)),
+                    Divider(height: 1, thickness: 1, color: context.appColors.border),
                   ],
 
                   // Not available row
@@ -508,10 +459,10 @@ class _CartScreenState extends State<CartScreen> {
                     ),
                     borderRadius: (showPackaging || showCutlery)
                         ? const BorderRadius.only(
-                            bottomLeft: Radius.circular(Dimensions.radiusDefault),
-                            bottomRight: Radius.circular(Dimensions.radiusDefault),
+                            bottomLeft: Radius.circular(Dimensions.radiusLarge),
+                            bottomRight: Radius.circular(Dimensions.radiusLarge),
                           )
-                        : BorderRadius.circular(Dimensions.radiusDefault),
+                        : BorderRadius.circular(Dimensions.radiusLarge),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: Dimensions.paddingSizeDefault,
@@ -522,7 +473,11 @@ class _CartScreenState extends State<CartScreen> {
                           Expanded(
                             child: Text('if_any_product_is_not_available'.tr, style: robotoBold, maxLines: 2, overflow: TextOverflow.ellipsis),
                           ),
-                          const Icon(Icons.arrow_forward_ios_rounded, size: 14),
+                          Icon(
+                            Icons.chevron_right_rounded,
+                            size: 22,
+                            color: context.appColors.textSecondary,
+                          ),
                         ]),
                         if (cartController.notAvailableIndex != -1) ...[
                           const SizedBox(height: Dimensions.paddingSizeSmall),
@@ -849,6 +804,112 @@ class _ProCartBanner extends StatelessWidget {
   }
 }
 
+class _CartHeader extends StatelessWidget {
+  final String? storeName;
+  final bool namePending;
+  final bool countPending;
+  final int itemCount;
+  final VoidCallback? onClear;
+
+  const _CartHeader({
+    required this.storeName,
+    required this.namePending,
+    required this.countPending,
+    required this.itemCount,
+    required this.onClear,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final Color foreground = context.appColors.textPrimary;
+    return Material(
+      color: Theme.of(context).cardColor,
+      child: Padding(
+        padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
+        child: SizedBox(
+            height: 64,
+            child: Row(children: [
+              IconButton(
+                tooltip: 'close'.tr,
+                onPressed: () => Get.back(),
+                icon: Icon(Icons.close_rounded, color: foreground),
+              ),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(children: [
+                      Text(
+                        'cart'.tr,
+                        style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: foreground),
+                      ),
+                      if(storeName != null)
+                        Flexible(child: Text(
+                          ' - $storeName',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: foreground),
+                        ))
+                      else if(namePending) ...[
+                        const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+                        const _ShimmerBar(width: 90, height: 14),
+                      ],
+                    ]),
+                    const SizedBox(height: 2),
+                    countPending
+                        ? const _ShimmerBar(width: 72, height: 12)
+                        : Text(
+                            '$itemCount ${'items_added'.tr}',
+                            style: robotoRegular.copyWith(
+                              fontSize: Dimensions.fontSizeSmall,
+                              color: context.appColors.textSecondary,
+                            ),
+                          ),
+                  ],
+                ),
+              ),
+              if(onClear != null)
+                IconButton(
+                  tooltip: 'clear_cart'.tr,
+                  onPressed: onClear,
+                  icon: Image.asset(Images.delete, height: 22, width: 22),
+                )
+              else
+                const SizedBox(width: Dimensions.paddingSizeSmall),
+            ]),
+        ),
+      ),
+    );
+  }
+}
+
+class _CartLoadingView extends StatelessWidget {
+  const _CartLoadingView();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.separated(
+      physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.symmetric(
+        horizontal: Dimensions.paddingSizeDefault,
+        vertical: Dimensions.paddingSizeDefault,
+      ),
+      itemCount: 5,
+      separatorBuilder: (context, index) => const SizedBox(height: Dimensions.paddingSizeLarge),
+      itemBuilder: (context, index) => const Row(children: [
+        _ShimmerBar(width: CartItemWidget.thumbExtent, height: CartItemWidget.thumbExtent),
+        SizedBox(width: Dimensions.paddingSizeSmall),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          _ShimmerBar(width: 168, height: 14),
+          SizedBox(height: Dimensions.paddingSizeSmall),
+          _ShimmerBar(width: 84, height: 14),
+        ])),
+      ]),
+    );
+  }
+}
+
 class _ShimmerBar extends StatelessWidget {
   final double width;
   final double height;
@@ -888,11 +949,17 @@ class _CheckoutButtonState extends State<CheckoutButton> {
     final bool isDesktop = ResponsiveHelper.isDesktop(context);
 
     return Container(
-      width: Dimensions.webMaxWidth,
-      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(
+        Dimensions.paddingSizeDefault,
+        Dimensions.paddingSizeSmall,
+        Dimensions.paddingSizeDefault,
+        Dimensions.paddingSizeSmall,
+      ),
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(isDesktop ? Dimensions.radiusDefault : 0),
+        border: Border(top: BorderSide(color: context.appColors.border)),
       ),
       child: GetBuilder<StoreController>(
         builder: (storeController) {
@@ -946,12 +1013,7 @@ class _CheckoutButtonState extends State<CheckoutButton> {
                 crossFadeState: _isPriceBreakdownExpanded ? CrossFadeState.showFirst : CrossFadeState.showSecond,
                 firstChild: Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.fromLTRB(
-                    Dimensions.paddingSizeSmall,
-                    Dimensions.paddingSizeSmall,
-                    Dimensions.paddingSizeSmall,
-                    0,
-                  ),
+                  padding: const EdgeInsets.only(top: Dimensions.paddingSizeSmall),
                   child: Column(children: [
                     Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                       Text('item_price'.tr, style: robotoRegular),
@@ -995,7 +1057,7 @@ class _CheckoutButtonState extends State<CheckoutButton> {
                     ],
 
                     const SizedBox(height: Dimensions.paddingSizeSmall),
-                    Divider(color: Theme.of(context).disabledColor.withValues(alpha: 0.3), height: 1),
+                    Divider(color: context.appColors.border, height: 1),
                   ]),
                 ),
                 secondChild: const SizedBox(width: double.infinity),
@@ -1005,21 +1067,21 @@ class _CheckoutButtonState extends State<CheckoutButton> {
               InkWell(
                 onTap: () => setState(() => _isPriceBreakdownExpanded = !_isPriceBreakdownExpanded),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: Dimensions.paddingSizeSmall,
-                    vertical: Dimensions.paddingSizeExtraSmall,
-                  ),
+                  padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
                   child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                     Row(children: [
-                      Text('subtotal'.tr, style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge!.color)),
+                      Text('subtotal'.tr, style: robotoMedium.copyWith(color: context.appColors.textPrimary)),
                       const SizedBox(width: Dimensions.paddingSizeExtraSmall),
                       AnimatedRotation(
                         turns: _isPriceBreakdownExpanded ? 0.0 : 0.5,
                         duration: const Duration(milliseconds: 250),
-                        child: Icon(Icons.keyboard_arrow_up_rounded, size: 20, color: Theme.of(context).textTheme.bodyLarge!.color),
+                        child: Icon(Icons.keyboard_arrow_up_rounded, size: 22, color: context.appColors.textSecondary),
                       ),
                     ]),
-                    PriceConverter.convertAnimationPrice(subTotal, textStyle: robotoBold),
+                    PriceConverter.convertAnimationPrice(
+                      subTotal,
+                      textStyle: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: context.appColors.textPrimary),
+                    ),
                   ]),
                 ),
               ),
@@ -1174,30 +1236,39 @@ class _FreeDeliveryBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(mainAxisSize: MainAxisSize.min, children: [
+    final Color accent = status.isFree ? context.appColors.success : context.appColors.offer;
+    return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [
-        Image.asset(Images.percentTag, height: 20, width: 20, color: Colors.orange),
+        Image.asset(Images.percentTag, height: 20, width: 20, color: accent),
         const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-
         if(status.isFree)
-          Text('free_delivery'.tr, style: robotoMedium.copyWith(color: Colors.orange))
+          Text('free_delivery'.tr, style: robotoMedium.copyWith(color: accent))
         else ...[
           Text(
             PriceConverter.convertPrice(status.remaining),
-            style: robotoMedium.copyWith(color: Colors.orange), textDirection: TextDirection.ltr,
+            style: robotoMedium.copyWith(color: accent), textDirection: TextDirection.ltr,
           ),
           const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-          Text('more_for_free_delivery'.tr, style: robotoMedium.copyWith(color: Theme.of(context).disabledColor)),
+          Flexible(
+            child: Text(
+              'more_for_free_delivery'.tr,
+              style: robotoMedium.copyWith(color: context.appColors.textSecondary),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
         ],
       ]),
-
-      // Nothing left to fill once it is free, so the bar goes with the amount.
       if(!status.isFree) ...[
-        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-        LinearProgressIndicator(
-          backgroundColor: Theme.of(context).disabledColor.withValues(alpha: 0.2),
-          value: status.percentage,
-          valueColor: const AlwaysStoppedAnimation<Color>(Colors.orange),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+          child: LinearProgressIndicator(
+            minHeight: 4,
+            backgroundColor: accent.withValues(alpha: 0.16),
+            value: status.percentage,
+            valueColor: AlwaysStoppedAnimation<Color>(accent),
+          ),
         ),
       ],
     ]);
