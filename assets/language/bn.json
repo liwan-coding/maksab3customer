@@ -3060,5 +3060,8 @@
   "use_your_registered_phone_number_to_get_otp": "ওটিপি পেতে আপনার নিবন্ধিত ফোন নম্বর ব্যবহার করুন",
   "restaurant_discount_applied": "রেস্টুরেন্ট ডিসকাউন্ট প্রয়োগ করা হয়েছে",
   "bundle_discount_applied": "বান্ডেল ডিসকাউন্ট প্রয়োগ করা হয়েছে",
-  "facebook_login_could_not_be_completed": "ফেসবুক দিয়ে আপনাকে সাইন ইন করানো যায়নি। অনুগ্রহ করে অন্য কোনো সাইন ইন পদ্ধতি ব্যবহার করুন।"
+  "facebook_login_could_not_be_completed": "ফেসবুক দিয়ে আপনাকে সাইন ইন করানো যায়নি। অনুগ্রহ করে অন্য কোনো সাইন ইন পদ্ধতি ব্যবহার করুন।",
+  "order_filter_all": "সব",
+  "order_filter_running": "চলমান",
+  "order_filter_history": "পূর্ববর্তী"
 }

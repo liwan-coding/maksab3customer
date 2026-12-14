@@ -38,6 +38,7 @@ import 'package:sixam_mart/helper/responsive_helper.dart';
 import 'package:sixam_mart/helper/route_helper.dart';
 import 'package:sixam_mart/helper/string_extension.dart';
 import 'package:sixam_mart/helper/validate_check.dart';
+import 'package:sixam_mart/theme/app_colors.dart';
 import 'package:sixam_mart/util/app_constants.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/images.dart';
@@ -747,15 +748,13 @@ class _OrderTypeFilterBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color divider = Theme.of(context).disabledColor.withAlpha(60);
-    final Color tinted = Color.alphaBlend(
-      Theme.of(context).disabledColor.withAlpha(30),
-      Theme.of(context).cardColor,
-    );
+    final AppColors colors = context.appColors;
+    final Color divider = colors.border;
+    final Color bar = Color.alphaBlend(colors.textSecondary.withValues(alpha: 0.10), colors.background);
     final List<(_OrderFilter, String)> tabs = <(_OrderFilter, String)>[
-      if(showAllChip) (_OrderFilter.all, 'all'.tr),
-      (_OrderFilter.running, 'running'.tr),
-      (_OrderFilter.history, 'history'.tr),
+      if(showAllChip) (_OrderFilter.all, 'order_filter_all'.tr),
+      (_OrderFilter.running, 'order_filter_running'.tr),
+      (_OrderFilter.history, 'order_filter_history'.tr),
     ];
     final String unit = switch(kind) {
       _ModuleKind.taxi => 'trips'.tr,
@@ -765,7 +764,7 @@ class _OrderTypeFilterBar extends StatelessWidget {
     };
 
     return _SolidBar(
-      color: tinted,
+      color: bar,
       child: Column(
         children: [
           Expanded(
@@ -807,11 +806,13 @@ class _FilterSegments extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AppColors colors = context.appColors;
     final Color primary = Theme.of(context).primaryColor;
+    final Color track = Color.alphaBlend(colors.textSecondary.withValues(alpha: 0.22), colors.background);
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: Theme.of(context).disabledColor.withAlpha(28),
+        color: track,
         borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
       ),
       child: Padding(

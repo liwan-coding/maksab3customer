@@ -90,7 +90,7 @@
   "new_password": "كلمة المرور الجديدة",
   "reset_password": "إعادة تعيين كلمة المرور",
   "cancel": "يلغي",
-  "history": "تاريخ",
+  "history": "السابقة",
   "clear_all": "مسح الكل",
   "suggestions": "اقتراحات",
   "item_name": "اسم العنصر",
@@ -138,7 +138,7 @@
   "place_order": "وضع النظام",
   "favorite": "مفضل",
   "my_orders": "طلباتي",
-  "running": "جري",
+  "running": "الجارية",
   "order_id": "معرف الطلب",
   "details": "تفاصيل",
   "track_order": "تتبع الطلب",
@@ -3061,5 +3061,8 @@
   "use_your_registered_phone_number_to_get_otp": "استخدم رقم هاتفك المسجل للحصول على رمز التحقق",
   "restaurant_discount_applied": "تم تطبيق خصم المطعم",
   "bundle_discount_applied": "تم تطبيق خصم الباقة",
-  "facebook_login_could_not_be_completed": "تعذر تسجيل دخولك باستخدام فيسبوك. يرجى تجربة طريقة تسجيل دخول أخرى."
+  "facebook_login_could_not_be_completed": "تعذر تسجيل دخولك باستخدام فيسبوك. يرجى تجربة طريقة تسجيل دخول أخرى.",
+  "order_filter_all": "الكل",
+  "order_filter_running": "الجارية",
+  "order_filter_history": "السابقة"
 }

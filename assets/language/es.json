@@ -3058,5 +3058,8 @@
   "use_your_registered_phone_number_to_get_otp": "Usa tu número de teléfono registrado para recibir el OTP",
   "restaurant_discount_applied": "Descuento del restaurante aplicado",
   "bundle_discount_applied": "Descuento del paquete aplicado",
-  "facebook_login_could_not_be_completed": "No pudimos iniciar tu sesión con Facebook. Por favor, prueba otro método de inicio de sesión."
+  "facebook_login_could_not_be_completed": "No pudimos iniciar tu sesión con Facebook. Por favor, prueba otro método de inicio de sesión.",
+  "order_filter_all": "Todos",
+  "order_filter_running": "En curso",
+  "order_filter_history": "Anteriores"
 }

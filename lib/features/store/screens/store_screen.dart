@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -67,6 +69,35 @@ import 'package:sixam_mart/util/gaps.dart';
 import 'package:sixam_mart/util/images.dart';
 import 'package:sixam_mart/util/styles.dart';
 import 'package:sliver_tools/sliver_tools.dart';
+
+/// How far the cover continues behind the info card.
+const double _storeCardOverlap = 72;
+
+double _storeExpandedHeight(BuildContext context) {
+  final double topPadding = MediaQuery.of(context).padding.top;
+  final double bannerHeight = (MediaQuery.sizeOf(context).width / 2).clamp(160.0, 320.0);
+  return bannerHeight - topPadding;
+}
+
+/// On-screen height of the cover, including the strip that sits behind the card.
+/// SliverAppBar's max extent is the status-bar inset plus [expandedHeight].
+double _storeCoverFullHeight(BuildContext context) {
+  return MediaQuery.of(context).padding.top + _storeExpandedHeight(context) + _storeCardOverlap;
+}
+
+/// Matches the collapse fraction inside [_buildStoreSliverHeader].
+/// SliverAppBar's max extent is the status-bar inset plus [expandedHeight].
+double _storeHeaderCollapseT(BuildContext context, double scrollOffset) {
+  final double topPadding = MediaQuery.of(context).padding.top;
+  final double maxH = _storeExpandedHeight(context);
+  final double minH = 52 + topPadding;
+  final double maxExtent = topPadding + maxH;
+  final double shrink = scrollOffset.clamp(0.0, math.max(0.0, maxExtent - minH));
+  final double currentHeight = maxExtent - shrink;
+  final double range = maxH - minH;
+  if (range <= 0) return 1;
+  return ((maxH - currentHeight) / range).clamp(0.0, 1.0);
+}
 
 class StoreScreen extends StatefulWidget {
   final Store? store;
@@ -530,9 +561,7 @@ class _StoreScreenState extends State<StoreScreen> {
 
   Widget _buildStoreSliverHeader(BuildContext context, Store store, StoreController storeController) {
     final double topPadding = MediaQuery.of(context).padding.top;
-    final double screenWidth = MediaQuery.of(context).size.width;
-    final double bannerHeight = (screenWidth / 2).clamp(160.0, 320.0).toDouble();
-    final double maxH = bannerHeight - topPadding;
+    final double maxH = _storeExpandedHeight(context);
     final double minH = 52 + topPadding;
 
     return SliverAppBar(
@@ -547,10 +576,8 @@ class _StoreScreenState extends State<StoreScreen> {
       actions: const [SizedBox()],
       flexibleSpace: LayoutBuilder(builder: (BuildContext context, BoxConstraints constraints) {
         final double t = ((maxH - constraints.maxHeight) / (maxH - minH)).clamp(0.0, 1.0);
-        final double coverOpacity = (1 - t * 1.6).clamp(0.0, 1.0);    
-        final double barOpacity = ((t - 0.55) / 0.45).clamp(0.0, 1.0); 
-        final double verifiedOpacity = (1 - t * 2).clamp(0.0, 1.0);   
-        final double titleT = ((t - 0.8) / 0.2).clamp(0.0, 1.0);      
+        final double coverOpacity = (1 - t * 1.6).clamp(0.0, 1.0);
+        final double verifiedOpacity = (1 - t * 2).clamp(0.0, 1.0);
         return Stack(fit: StackFit.expand, children: <Widget>[
           Container(color: Theme.of(context).cardColor),
 
@@ -563,12 +590,14 @@ class _StoreScreenState extends State<StoreScreen> {
               ignoring: t > 0.5,
               child: Stack(children: <Widget>[
                 Positioned.fill(
-                  child: (storeController.storeBanners != null && storeController.storeBanners!.isNotEmpty)
-                      ? StoreHeaderBanner(banners: storeController.storeBanners!, height: constraints.maxHeight)
-                      : _StoreCoverImage(
-                          url: store.coverPhotoFullUrl,
-                          height: constraints.maxHeight,
-                        ),
+                  child: ClipRect(
+                    child: OverflowBox(
+                      alignment: Alignment.topCenter,
+                      minHeight: _storeCoverFullHeight(context),
+                      maxHeight: _storeCoverFullHeight(context),
+                      child: _StoreCoverBackdrop(store: store, storeController: storeController, interactive: true),
+                    ),
+                  ),
                 ),
 
                 PositionedDirectional(
@@ -600,43 +629,6 @@ class _StoreScreenState extends State<StoreScreen> {
 
           if (coverOpacity < 1)
             IgnorePointer(child: ColoredBox(color: Theme.of(context).cardColor.withValues(alpha: 1 - coverOpacity))),
-
-          Align(
-            alignment: Alignment.topCenter,
-            child: Opacity(
-              opacity: barOpacity,
-              child: IgnorePointer(
-                ignoring: t < 0.5,
-                child: Padding(
-                  padding: EdgeInsets.only(top: topPadding, left: Dimensions.paddingSizeDefault, right: Dimensions.paddingSizeDefault),
-                  child: Container(
-                    height: 52,
-                    alignment: Alignment.bottomCenter,
-                    padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-                    child: Row(children: <Widget>[
-                      _StoreSoftIconButton(icon: Icons.arrow_back, onTap: _handleBack),
-                      const SizedBox(width: Dimensions.paddingSizeSmall),
-                      Expanded(
-                        child: ClipRect(
-                          child: Transform.translate(
-                            offset: Offset(0, (1 - titleT) * 14),
-                            child: Opacity(
-                              opacity: titleT,
-                              child: Text(store.name ?? '', maxLines: 1, overflow: TextOverflow.ellipsis,
-                                style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: Dimensions.paddingSizeSmall),
-                      _StoreSoftIconButton(icon: CupertinoIcons.search, onTap: () => _openStoreSearch(store)),
-                    ]),
-                  ),
-                ),
-              ),
-            ),
-          ),
         ]);
       }),
     );
@@ -685,7 +677,9 @@ class _StoreScreenState extends State<StoreScreen> {
                 }
 
                 return storeReady
-                  ? GetBuilder<BundleController>(builder: (bundleController) => CustomScrollView(physics: const AlwaysScrollableScrollPhysics(), controller: scrollController, slivers: [
+                  ? GetBuilder<BundleController>(builder: (bundleController) {
+                    final Widget scrollView = CustomScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(), controller: scrollController, slivers: [
                     ResponsiveHelper.isDesktop(context)
                       ? SliverToBoxAdapter(
                         child: Container(
@@ -1065,7 +1059,29 @@ class _StoreScreenState extends State<StoreScreen> {
 
                       ResponsiveHelper.isDesktop(context) ? const SliverToBoxAdapter(child: SizedBox())
                           : _buildMobileItemsSliver(store!, storeController),
-                    ])) : const StoreScreenShimmerWidget();
+                    ],
+                    );
+                    if (ResponsiveHelper.isDesktop(context)) return scrollView;
+                    return Stack(fit: StackFit.expand, children: [
+                      Positioned(
+                        top: 0, left: 0, right: 0,
+                        height: _storeCoverFullHeight(context),
+                        child: IgnorePointer(
+                          child: _StoreCoverBackdrop(store: store!, storeController: storeController, interactive: false),
+                        ),
+                      ),
+                      scrollView,
+                      Positioned(
+                        top: 0, left: 0, right: 0,
+                        child: _StoreCollapsedBar(
+                          scrollController: scrollController,
+                          store: store,
+                          onBack: _handleBack,
+                          onSearch: () => _openStoreSearch(store!),
+                        ),
+                      ),
+                    ]);
+                  }) : const StoreScreenShimmerWidget();
               },
             );
           },
@@ -1192,6 +1208,99 @@ class _StoreScreenState extends State<StoreScreen> {
   }
 }
 
+/// Cover painted at [_storeCoverFullHeight] and aligned to the top, so the
+/// piece inside the app bar and the piece behind the info card are one photo.
+class _StoreCoverBackdrop extends StatelessWidget {
+  final Store store;
+  final StoreController storeController;
+  final bool interactive;
+
+  const _StoreCoverBackdrop({required this.store, required this.storeController, required this.interactive});
+
+  @override
+  Widget build(BuildContext context) {
+    final double height = _storeCoverFullHeight(context);
+    final banners = storeController.storeBanners;
+    if (interactive && banners != null && banners.isNotEmpty) {
+      return StoreHeaderBanner(banners: banners, height: height);
+    }
+    final String url = (banners != null && banners.isNotEmpty)
+        ? (banners.first.imageFullUrl ?? store.coverPhotoFullUrl ?? '')
+        : (store.coverPhotoFullUrl ?? '');
+    if (banners != null && banners.isNotEmpty) {
+      return CustomImage(image: url, width: double.infinity, height: height, fit: BoxFit.fill);
+    }
+    return _StoreCoverImage(url: url, height: height);
+  }
+}
+
+class _StoreCollapsedBar extends StatelessWidget {
+  final ScrollController scrollController;
+  final Store store;
+  final VoidCallback onBack;
+  final VoidCallback onSearch;
+
+  const _StoreCollapsedBar({
+    required this.scrollController,
+    required this.store,
+    required this.onBack,
+    required this.onSearch,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: scrollController,
+      builder: (BuildContext context, Widget? child) {
+        final double pixels = scrollController.hasClients ? scrollController.position.pixels : 0;
+        final double t = _storeHeaderCollapseT(context, pixels);
+        final double barOpacity = ((t - 0.55) / 0.45).clamp(0.0, 1.0);
+        final double titleT = ((t - 0.8) / 0.2).clamp(0.0, 1.0);
+        final double topPadding = MediaQuery.of(context).padding.top;
+        return IgnorePointer(
+          ignoring: t < 0.5,
+          child: Opacity(
+            opacity: barOpacity,
+            child: ColoredBox(
+              color: Theme.of(context).cardColor,
+              child: Padding(
+                padding: EdgeInsets.only(top: topPadding, left: Dimensions.paddingSizeDefault, right: Dimensions.paddingSizeDefault),
+                child: Container(
+                  height: 52,
+                  alignment: Alignment.bottomCenter,
+                  padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
+                  child: Row(children: [
+                    _StoreSoftIconButton(icon: Icons.arrow_back, onTap: onBack),
+                    const SizedBox(width: Dimensions.paddingSizeSmall),
+                    Expanded(
+                      child: ClipRect(
+                        child: Transform.translate(
+                          offset: Offset(0, (1 - titleT) * 14),
+                          child: Opacity(
+                            opacity: titleT,
+                            child: Text(
+                              store.name ?? '',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: Dimensions.paddingSizeSmall),
+                    _StoreSoftIconButton(icon: CupertinoIcons.search, onTap: onSearch),
+                  ]),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
 class _MobileStoreOverview extends StatelessWidget {
   final Store store;
 
@@ -1199,9 +1308,22 @@ class _MobileStoreOverview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
+    final Color card = Theme.of(context).cardColor;
+    return Stack(children: [
+      Positioned(
+        top: _storeCardOverlap, left: 0, right: 0, bottom: 0,
+        child: ColoredBox(color: card),
+      ),
+      Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Center(
       child: Container(
-        width: Dimensions.webMaxWidth, color: Theme.of(context).cardColor,
+        width: Dimensions.webMaxWidth,
+        decoration: BoxDecoration(
+          color: card,
+          borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
+          boxShadow: const [BoxShadow(color: Color(0x1A000000), blurRadius: 18, offset: Offset(0, 6))],
+        ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Padding(
             padding: const EdgeInsets.only(top: Dimensions.paddingSizeDefault, left: Dimensions.paddingSizeDefault, right: Dimensions.paddingSizeDefault),
@@ -1242,7 +1364,9 @@ class _MobileStoreOverview extends StatelessWidget {
           _StoreAnnouncementScroller(store: store),
         ]),
       ),
-    );
+      ),
+      ),
+    ]);
   }
 }
 
