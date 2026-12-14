@@ -411,7 +411,7 @@ class DashboardScreenState extends State<DashboardScreen> {
                                             onTap: () => _setPage(3),
                                           ),
                                           _FoodModuleBottomNavigationItem(
-                                            label: 'profile'.tr,
+                                            label: 'my_account'.tr,
                                             icon: '',
                                             selectedIcon: '',
                                             isProfile: true,

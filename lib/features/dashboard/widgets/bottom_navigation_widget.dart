@@ -57,7 +57,7 @@ class BottomNavigationWidget extends StatelessWidget {
                 onTap: () => Get.to(() => const FavouriteScreen()),
               ),
               _FoodModuleBottomNavigationItem(
-                label: 'profile'.tr,
+                label: 'my_account'.tr,
                 icon: const _FoodModuleBottomNavigationProfileIcon(),
                 onTap: () => Get.toNamed(RouteHelper.getRedesignProfileRoute()),
               ),
