@@ -24,7 +24,7 @@ class ProfileMenuSectionWidget extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         Dimensions.paddingSizeDefault,
-        Dimensions.paddingSizeLarge,
+        Dimensions.paddingSizeExtraLarge,
         Dimensions.paddingSizeDefault,
         0,
       ),
@@ -32,12 +32,12 @@ class ProfileMenuSectionWidget extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsetsDirectional.only(start: 4, bottom: 8),
+            padding: const EdgeInsets.only(bottom: 8),
             child: Text(
               titleKey.tr,
               style: robotoSemiBold.copyWith(
                 fontSize: Dimensions.fontSizeSmall,
-                color: colors.textPrimary,
+                color: colors.textSecondary,
               ),
             ),
           ),

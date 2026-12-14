@@ -5,6 +5,7 @@ import 'package:sixam_mart/features/bogo_offer/domain/models/bogo_offer_model.da
 import 'package:sixam_mart/features/bogo_offer/helper/bogo_helper.dart';
 import 'package:sixam_mart/features/bogo_offer/widgets/bogo_offer_details_bottom_sheet.dart';
 import 'package:sixam_mart/helper/image_cache_helper.dart';
+import 'package:sixam_mart/theme/app_colors.dart';
 import 'package:sixam_mart/helper/price_converter.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/images.dart';
@@ -43,6 +44,7 @@ class BogoStoreOfferCard extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
         color: Theme.of(context).cardColor,
+        border: Border.all(color: context.appColors.border),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -54,7 +56,7 @@ class BogoStoreOfferCard extends StatelessWidget {
               width: double.infinity,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
-                color: Theme.of(context).colorScheme.surface,
+                color: Theme.of(context).colorScheme.surfaceBright,
               ),
               padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
               child: Center(child: _PairedImages(buyCount: buyCount, buyItems: bundle.buyItems, getCount: getCount, getItems: bundle.freeItems))
@@ -223,7 +225,7 @@ class _OverlappingImageCluster extends StatelessWidget {
         if(overflowCount > 0) Positioned(
           left: visibleCount * _step,
           child: _ClusterCircle(
-            background: Theme.of(context).colorScheme.surface,
+            background: Theme.of(context).colorScheme.surfaceBright,
             child: Center(child: Text('+$overflowCount', style: robotoBold.copyWith(
               fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).textTheme.bodyLarge!.color))),
           ),

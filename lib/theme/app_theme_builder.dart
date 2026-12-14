@@ -16,6 +16,9 @@ ThemeData buildAppTheme({
 }) {
   final bool isDark = brightness == Brightness.dark;
   final Color primary = primaryOverride ?? palette.primary;
+  // Light pages use the white card. The old gray lived on palette.background
+  // and stayed on screen until the theme was built again.
+  final Color page = isDark ? palette.background : palette.card;
 
   final ColorScheme base = isDark ? const ColorScheme.dark() : const ColorScheme.light();
   final ColorScheme colorScheme = base.copyWith(
@@ -24,7 +27,7 @@ ThemeData buildAppTheme({
     secondary: palette.secondary,
     onSecondary: palette.onPrimary,
     tertiary: primary,
-    surface: palette.background,
+    surface: page,
     onSurface: palette.textPrimary,
     surfaceBright: palette.surfaceMuted,
     error: palette.error,
@@ -45,6 +48,7 @@ ThemeData buildAppTheme({
     // first frame on every touch-down (each scroll gesture starts on a card)
     // costs a ~20 ms raster frame. InkRipple looks native and is cheap.
     splashFactory: InkRipple.splashFactory,
+    scaffoldBackgroundColor: page,
     cardColor: palette.card,
     shadowColor: palette.shadow,
     dividerColor: palette.divider,
@@ -63,6 +67,6 @@ ThemeData buildAppTheme({
     ),
     dividerTheme: DividerThemeData(thickness: isDark ? 0.5 : 0.4, color: palette.divider),
     tabBarTheme: const TabBarThemeData(dividerColor: Colors.transparent),
-    extensions: [AppColors.fromPalette(palette)],
+    extensions: [AppColors.fromPalette(palette).copyWith(background: page)],
   );
 }

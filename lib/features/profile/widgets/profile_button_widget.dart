@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:sixam_mart/theme/app_colors.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/styles.dart';
 import 'package:flutter/material.dart';
@@ -22,7 +23,7 @@ class ProfileButtonWidget extends StatelessWidget {
         decoration: BoxDecoration(
           color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-          border: Border.all(color: Theme.of(context).disabledColor, width: 0.1),
+          border: Border.all(color: context.appColors.border),
           boxShadow: [BoxShadow(color: Theme.of(context).disabledColor.withValues(alpha: 0.2), spreadRadius: 1, blurRadius: 5)],
         ),
         child: Row(children: [

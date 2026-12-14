@@ -145,7 +145,7 @@ class BogoSheetCloseButton extends StatelessWidget {
       child: Container(
         width: 32, height: 32,
         alignment: Alignment.center,
-        decoration: BoxDecoration(shape: BoxShape.circle, color: Theme.of(context).colorScheme.surface),
+        decoration: BoxDecoration(shape: BoxShape.circle, color: Theme.of(context).colorScheme.surfaceBright),
         child: Icon(Icons.close, size: 18, color: Theme.of(context).textTheme.bodyLarge!.color),
       ),
     );

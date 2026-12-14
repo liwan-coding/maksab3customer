@@ -8,6 +8,7 @@ import 'package:sixam_mart/features/order/screens/my_items_detail_screen.dart';
 import 'package:sixam_mart/features/order/widgets/monthly_item_tile.dart';
 import 'package:sixam_mart/features/order/widgets/monthly_order_menu_button.dart';
 import 'package:sixam_mart/features/order/widgets/monthly_order_actions.dart';
+import 'package:sixam_mart/theme/app_colors.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/styles.dart';
 
@@ -61,7 +62,7 @@ class MonthlyStoreCard extends StatelessWidget {
           decoration: BoxDecoration(
             color: Theme.of(context).cardColor,
             borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
-            border: Border.all(color: Theme.of(context).disabledColor.withAlpha(50)),
+            border: Border.all(color: context.appColors.border),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

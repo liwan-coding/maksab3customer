@@ -4,6 +4,7 @@ import 'package:sixam_mart/features/notification/controllers/notification_contro
 import 'package:sixam_mart/features/notification/widgets/notification_bottom_sheet.dart';
 import 'package:sixam_mart/features/splash/controllers/splash_controller.dart';
 import 'package:sixam_mart/helper/auth_helper.dart';
+import 'package:sixam_mart/theme/app_colors.dart';
 import 'package:sixam_mart/helper/date_converter.dart';
 import 'package:sixam_mart/helper/responsive_helper.dart';
 import 'package:sixam_mart/helper/route_helper.dart';
@@ -136,6 +137,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                                 decoration: BoxDecoration(
                                   color: Theme.of(context).cardColor,
                                   borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                                  border: Border.all(color: context.appColors.border),
                                   boxShadow: isSeen ? [] : [const BoxShadow(color: Colors.black12, blurRadius: 5, spreadRadius: 1)],
                                 ),
                                 padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),

@@ -30,7 +30,7 @@ abstract final class MaksabBrand {
     // stay readable against the saturated red.
     onPrimary: Colors.white,
     secondary: secondary,
-    background: Color(0xFFF3F4F6),
+    background: Color(0xFFFFFFFF),
     card: Color(0xFFFFFFFF),
     surfaceMuted: Color(0xFFECEEF1),
     // primary @ alpha 30 over white — the same wash as the old #E4F0EC.

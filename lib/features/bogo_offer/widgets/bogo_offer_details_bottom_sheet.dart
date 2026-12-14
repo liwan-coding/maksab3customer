@@ -164,7 +164,7 @@ class _BogoOfferDetailsBottomSheetState extends State<BogoOfferDetailsBottomShee
                   width: double.infinity,
                   padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
                   decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surface,
+                    color: Theme.of(context).colorScheme.surfaceBright,
                     borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
                   ),
                   child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
@@ -224,7 +224,7 @@ class _BogoOfferDetailsBottomSheetState extends State<BogoOfferDetailsBottomShee
                   InkWell(
                     onTap: _openStore,
                     borderRadius: BorderRadius.circular(30),
-                    child: CircleAvatar(radius: 20, backgroundColor: Theme.of(context).colorScheme.surface,
+                    child: CircleAvatar(radius: 20, backgroundColor: Theme.of(context).colorScheme.surfaceBright,
                       child: Icon(Icons.arrow_forward_ios_outlined, size: 16, color: Theme.of(context).textTheme.bodyLarge!.color),
                     ),
                   ),

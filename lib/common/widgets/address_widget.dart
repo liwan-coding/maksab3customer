@@ -1,4 +1,5 @@
 import 'package:sixam_mart/common/widgets/custom_ink_well.dart';
+import 'package:sixam_mart/theme/app_colors.dart';
 import 'package:sixam_mart/features/address/domain/models/address_model.dart';
 import 'package:sixam_mart/helper/responsive_helper.dart';
 import 'package:sixam_mart/util/dimensions.dart';
@@ -33,7 +34,7 @@ class AddressWidget extends StatelessWidget {
           ) : fromCheckout ? const BoxDecoration() : BoxDecoration(
             color: Theme.of(context).cardColor,
             borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
-            border: Border.all(color: isSelected ? Theme.of(context).primaryColor : Theme.of(context).cardColor, width: isSelected ? 0.5 : 0),
+            border: Border.all(color: isSelected ? Theme.of(context).primaryColor : context.appColors.border),
             boxShadow: [BoxShadow(color: Theme.of(context).primaryColor.withValues(alpha: 0.1), blurRadius: 5, spreadRadius: 1)],
           ),
           child: Padding(

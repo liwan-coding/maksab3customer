@@ -40,8 +40,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final bool embeddedInDashboard = widget.onBackPressed != null && !ResponsiveHelper.isDesktop(context);
     final double bottomPadding = embeddedInDashboard ? 108 : Dimensions.paddingSizeExtraLarge;
 
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: context.appColors.background,
+      backgroundColor: isDark ? context.appColors.background : context.appColors.card,
       appBar: CustomAppBar(
         title: 'my_profile'.tr,
         backButton: widget.onBackPressed != null,

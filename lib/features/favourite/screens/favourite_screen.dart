@@ -15,6 +15,7 @@ import 'package:sixam_mart/features/service_module/service_home/widgets/service_
 import 'package:sixam_mart/features/splash/controllers/splash_controller.dart';
 import 'package:sixam_mart/features/store/domain/models/store_model.dart';
 import 'package:sixam_mart/helper/auth_helper.dart';
+import 'package:sixam_mart/theme/app_colors.dart';
 import 'package:sixam_mart/helper/route_helper.dart';
 import 'package:sixam_mart/util/app_constants.dart';
 import 'package:sixam_mart/util/dimensions.dart';
@@ -59,13 +60,10 @@ class FavouriteScreenState extends State<FavouriteScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final Color tinted = Color.alphaBlend(
-      Theme.of(context).disabledColor.withAlpha(30),
-      Theme.of(context).cardColor,
-    );
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: tinted,
+      backgroundColor: isDark ? context.appColors.background : context.appColors.card,
       appBar: CustomAppBar(title: 'favourite'.tr, backButton: true, onBackPressed: widget.onBackPressed),
       endDrawer: const MenuDrawer(),
       endDrawerEnableOpenDragGesture: false,
@@ -240,17 +238,15 @@ class _FavTypeFilterBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Color divider = Theme.of(context).disabledColor.withAlpha(60);
-    final Color tinted = Color.alphaBlend(
-      Theme.of(context).disabledColor.withAlpha(30),
-      Theme.of(context).cardColor,
-    );
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final Color bar = isDark ? context.appColors.background : context.appColors.card;
     final List<(_FavFilter, String)> tabs = <(_FavFilter, String)>[
       (_FavFilter.items, itemsLabel),
       (_FavFilter.restaurants, storesLabel),
     ];
 
     return Material(
-      color: tinted,
+      color: bar,
       child: Column(
         children: [
           Expanded(

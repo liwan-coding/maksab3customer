@@ -213,6 +213,7 @@ class _MyAppState extends State<MyApp> {
             transitionDuration: const Duration(milliseconds: 300),
             builder: (BuildContext context, widget) {
               return MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1)), child: Material(
+                color: Theme.of(context).scaffoldBackgroundColor,
                 child: SafeArea(
                   top: false, bottom: GetPlatform.isAndroid,
                   child: Stack(children: [

@@ -220,7 +220,7 @@ class _AiChatInputBar extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surface,
+                color: Theme.of(context).colorScheme.surfaceBright,
                 borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
                 border: Border.all(
                   color: Theme.of(context).disabledColor.withValues(alpha: 0.3),

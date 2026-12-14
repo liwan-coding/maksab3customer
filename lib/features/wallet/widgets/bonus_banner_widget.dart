@@ -79,7 +79,7 @@ class BonusBannerWidget extends StatelessWidget {
                 return TabPageSelectorIndicator(
                   backgroundColor: index == walletController.currentIndex ? Theme.of(context).primaryColor
                       : Theme.of(context).primaryColor.withValues(alpha: 0.5),
-                  borderColor: Theme.of(context).colorScheme.surface,
+                  borderColor: Theme.of(context).colorScheme.outline,
                   size: index == walletController.currentIndex ? 10 : 7,
                 );
               }).toList(),

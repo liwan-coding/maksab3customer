@@ -17,7 +17,7 @@ class StoreFilterButtonWidget extends StatelessWidget {
         height: 35,
         padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
+          color: Theme.of(context).colorScheme.surfaceBright,
           borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
           border: Border.all(color: isSelected == true ? Theme.of(context).primaryColor.withValues(alpha: 0.3) : Theme.of(context).disabledColor.withValues(alpha: 0.3)),
         ),

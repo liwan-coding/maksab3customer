@@ -119,7 +119,7 @@ class _BogoOfferDetailsScreenState extends State<BogoOfferDetailsScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
                   decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surface,
+                    color: Theme.of(context).colorScheme.surfaceBright,
                     borderRadius: BorderRadius.circular(Dimensions.radiusMedium),
                   ),
                   child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [

@@ -277,14 +277,12 @@ class _MyOrderScreenState extends State<MyOrderScreen> {
   @override
   Widget build(BuildContext context) {
     _isLoggedIn = AuthHelper.isLoggedIn();
-    final Color tinted = Color.alphaBlend(
-      Theme.of(context).disabledColor.withAlpha(30),
-      Theme.of(context).cardColor,
-    );
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final Color page = isDark ? context.appColors.background : context.appColors.card;
 
     if(!_isLoggedIn) {
       return Scaffold(
-        backgroundColor: tinted,
+        backgroundColor: page,
         appBar: CustomAppBar(title: 'my_orders'.tr, onBackPressed: widget.onBackPressed),
         body: const SafeArea(
           bottom: false,
@@ -298,7 +296,7 @@ class _MyOrderScreenState extends State<MyOrderScreen> {
     final double bottomNavClearance = 62 + Dimensions.paddingSizeDefault + MediaQuery.of(context).padding.bottom + Dimensions.paddingSizeDefault;
 
     return Scaffold(
-      backgroundColor: tinted,
+      backgroundColor: page,
       appBar: CustomAppBar(title: 'my_orders'.tr, onBackPressed: widget.onBackPressed),
       body: SafeArea(
         bottom: false,
@@ -750,7 +748,9 @@ class _OrderTypeFilterBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppColors colors = context.appColors;
     final Color divider = colors.border;
-    final Color bar = Color.alphaBlend(colors.textSecondary.withValues(alpha: 0.10), colors.background);
+    final Color bar = Theme.of(context).brightness == Brightness.dark
+        ? Color.alphaBlend(colors.textSecondary.withValues(alpha: 0.10), colors.background)
+        : colors.card;
     final List<(_OrderFilter, String)> tabs = <(_OrderFilter, String)>[
       if(showAllChip) (_OrderFilter.all, 'order_filter_all'.tr),
       (_OrderFilter.running, 'order_filter_running'.tr),
@@ -971,7 +971,7 @@ class _OrderListCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color border = Theme.of(context).disabledColor.withAlpha(40);
+    final Color border = context.appColors.border;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -1903,7 +1903,7 @@ class _OrderShimmerCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
-          border: Border.all(color: Theme.of(context).disabledColor.withAlpha(40)),
+          border: Border.all(color: context.appColors.border),
         ),
         child: const Padding(
           padding: EdgeInsets.all(Dimensions.paddingSizeSmall),

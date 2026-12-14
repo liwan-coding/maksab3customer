@@ -529,7 +529,7 @@ class _CartScreenState extends State<CartScreen> {
                           Container(
                             padding: const EdgeInsets.only(left: Dimensions.paddingSizeDefault),
                             decoration: BoxDecoration(
-                              color: Theme.of(context).colorScheme.surface, 
+                              color: Theme.of(context).colorScheme.surfaceBright, 
                               borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
                             ),
                             child: Row( mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [

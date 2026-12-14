@@ -18,7 +18,7 @@ abstract final class ClassicBrand {
   static const BrandPalette light = BrandPalette(
     primary: Color(0xFF039D55),
     secondary: Color(0xFF1ED7AA),
-    background: Color(0xFFF5F5F5),
+    background: Color(0xFFFFFFFF),
     card: Color(0xFFFFFFFF),
     surfaceMuted: Color(0xFFEFEFEF),
     textPrimary: Color(0xFF000000),

@@ -30,7 +30,7 @@ class ProfileLogoutButtonWidget extends StatelessWidget {
       return Padding(
         padding: const EdgeInsets.fromLTRB(
           Dimensions.paddingSizeDefault,
-          Dimensions.paddingSizeLarge,
+          Dimensions.paddingSizeExtraLarge,
           Dimensions.paddingSizeDefault,
           0,
         ),

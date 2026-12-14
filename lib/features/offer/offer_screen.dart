@@ -22,6 +22,7 @@ import 'package:sixam_mart/features/service_module/service_home/widgets/service_
 import 'package:sixam_mart/features/splash/controllers/splash_controller.dart';
 import 'package:sixam_mart/features/store/domain/models/store_model.dart';
 import 'package:sixam_mart/helper/route_helper.dart';
+import 'package:sixam_mart/theme/app_colors.dart';
 import 'package:sixam_mart/util/app_constants.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/gaps.dart';
@@ -229,13 +230,10 @@ class _OfferScreenState extends State<OfferScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final Color tinted = Color.alphaBlend(
-      Theme.of(context).disabledColor.withAlpha(30),
-      Theme.of(context).cardColor,
-    );
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: tinted,
+      backgroundColor: isDark ? context.appColors.background : context.appColors.card,
       appBar: CustomAppBar(title: 'offers'.tr, backButton: true, onBackPressed: widget.onBackPressed),
       body: SafeArea(
         bottom: false,
@@ -800,7 +798,7 @@ class _OfferSearchBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color borderColor = Theme.of(context).disabledColor.withValues(alpha: 0.18);
+    final Color borderColor = context.appColors.border;
     final Color hintColor = Theme.of(context).disabledColor;
 
     return Padding(
@@ -972,10 +970,8 @@ class _OfferTypeFilterBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Color divider = Theme.of(context).disabledColor.withAlpha(60);
-    final Color tinted = Color.alphaBlend(
-      Theme.of(context).disabledColor.withAlpha(30),
-      Theme.of(context).cardColor,
-    );
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final Color bar = isDark ? context.appColors.background : context.appColors.card;
 
     final String itemLabel = isService ? 'services'.tr : (isFood ? 'food'.tr : 'items'.tr);
     final String storeLabel = isService ? 'providers'.tr : (isFood ? 'restaurants'.tr : 'stores'.tr);
@@ -987,7 +983,7 @@ class _OfferTypeFilterBar extends StatelessWidget {
     ];
 
     return _SolidBar(
-      color: tinted,
+      color: bar,
       child: Column(
         children: [
           Expanded(

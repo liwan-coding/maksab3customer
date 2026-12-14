@@ -2277,7 +2277,7 @@ class _StoreInfoSectionState extends State<_StoreInfoSection> {
               Container(
                 padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault),
                 decoration: BoxDecoration(
-                  color: Theme.of(context).scaffoldBackgroundColor,
+                  color: Theme.of(context).colorScheme.surfaceBright,
                   borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
                 ),
                 child: Row(
@@ -2623,7 +2623,7 @@ class _AlsoLoveLoadingSection extends StatelessWidget {
               child: Container(
                 width: 182,
                 decoration: BoxDecoration(
-                  color: Theme.of(context).scaffoldBackgroundColor,
+                  color: Theme.of(context).colorScheme.surfaceBright,
                   borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
                 ),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

@@ -254,7 +254,7 @@ class SearchScreenState extends State<SearchScreen> {
                               : 'search_item_or_store'.tr,
                           suffixIcon: searchController.searchHomeText!.isNotEmpty ? Icons.cancel : Icons.keyboard_voice_sharp,
                           iconColor: Theme.of(context).disabledColor,
-                          filledColor: Theme.of(context).colorScheme.surface,
+                          filledColor: Theme.of(context).colorScheme.surfaceBright,
                           onChanged: (text) {
                             _searchSuggestions(text);
                             searchController.setSearchText(text);

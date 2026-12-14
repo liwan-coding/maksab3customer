@@ -48,7 +48,7 @@ class ProfileStatCardsWidget extends StatelessWidget {
       return Padding(
         padding: const EdgeInsets.fromLTRB(
           Dimensions.paddingSizeDefault,
-          Dimensions.paddingSizeDefault,
+          Dimensions.paddingSizeLarge,
           Dimensions.paddingSizeDefault,
           0,
         ),

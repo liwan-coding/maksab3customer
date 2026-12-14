@@ -11,6 +11,7 @@ import 'package:sixam_mart/features/cart/widgets/bogo_bundle_cart_tile.dart';
 import 'package:sixam_mart/features/cart/widgets/bundle_cart_tile.dart';
 import 'package:sixam_mart/features/cart/domain/models/cart_model.dart';
 import 'package:sixam_mart/features/item/domain/models/item_model.dart';
+import 'package:sixam_mart/theme/app_colors.dart';
 import 'package:sixam_mart/features/language/controllers/language_controller.dart';
 import 'package:sixam_mart/common/widgets/item_new_bottom_sheet.dart';
 import 'package:sixam_mart/features/splash/controllers/splash_controller.dart';
@@ -103,6 +104,7 @@ class _CartItemWidgetState extends State<CartItemWidget> {
                 ? Theme.of(context).disabledColor.withValues(alpha: 0.05)
                 : Theme.of(context).cardColor,
             borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+            border: Border.all(color: context.appColors.border),
           ),
           child: CustomInkWell(
             onTap: () {

@@ -124,7 +124,7 @@ class _WebConversationListViewWidgetState extends State<WebConversationListViewW
                         }
 
                       },
-                      highlightColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.1),
+                      highlightColor: Theme.of(context).disabledColor.withValues(alpha: 0.12),
                       radius: Dimensions.radiusSmall,
                       child: Stack(children: [
                         Padding(

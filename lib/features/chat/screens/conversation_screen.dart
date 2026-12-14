@@ -17,6 +17,7 @@ import 'package:sixam_mart/features/notification/domain/models/notification_body
 import 'package:sixam_mart/features/profile/controllers/profile_controller.dart';
 import 'package:sixam_mart/features/splash/controllers/splash_controller.dart';
 import 'package:sixam_mart/helper/auth_helper.dart';
+import 'package:sixam_mart/theme/app_colors.dart';
 import 'package:sixam_mart/helper/date_converter.dart';
 import 'package:sixam_mart/helper/responsive_helper.dart';
 import 'package:sixam_mart/helper/route_helper.dart';
@@ -259,6 +260,7 @@ class _ConversationTile extends StatelessWidget {
         decoration: BoxDecoration(
           color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+          border: Border.all(color: context.appColors.border),
           // Shadow carries the unread state, the same way the notification list does.
           boxShadow: isUnread ? [const BoxShadow(color: Colors.black12, spreadRadius: 1, blurRadius: 5)] : [],
         ),
@@ -280,7 +282,7 @@ class _ConversationTile extends StatelessWidget {
               showCustomSnackBar('${type!.tr} ${'not_found'.tr}');
             }
           },
-          highlightColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.1),
+          highlightColor: Theme.of(context).disabledColor.withValues(alpha: 0.12),
           radius: Dimensions.radiusDefault,
           child: Padding(
             padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),

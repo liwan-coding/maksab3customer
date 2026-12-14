@@ -17,6 +17,7 @@ import 'package:sixam_mart/features/splash/controllers/splash_controller.dart';
 import 'package:sixam_mart/features/store/domain/models/store_model.dart';
 import 'package:sixam_mart/features/store/screens/store_screen.dart';
 import 'package:sixam_mart/helper/image_cache_helper.dart';
+import 'package:sixam_mart/theme/app_colors.dart';
 import 'package:sixam_mart/helper/price_converter.dart';
 import 'package:sixam_mart/helper/route_helper.dart';
 import 'package:sixam_mart/util/app_constants.dart';
@@ -151,13 +152,10 @@ class _GlobalCartScreenState extends State<GlobalCartScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final Color tinted = Color.alphaBlend(
-      Theme.of(context).disabledColor.withAlpha(30),
-      Theme.of(context).cardColor,
-    );
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: tinted,
+      backgroundColor: isDark ? context.appColors.background : context.appColors.card,
       appBar: CustomAppBar(title: 'all_carts'.tr, backButton: !widget.fromNav),
       body: SafeArea(
         bottom: false,
@@ -361,8 +359,9 @@ class _StoreCartCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
-        border: hasBogo ? Border.all(color: Theme.of(context).primaryColor.withValues(alpha: 0.4)) : null,
-        boxShadow: <BoxShadow>[BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 10)],
+        border: Border.all(
+          color: hasBogo ? Theme.of(context).primaryColor.withValues(alpha: 0.4) : context.appColors.border,
+        ),
       ),
       padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[

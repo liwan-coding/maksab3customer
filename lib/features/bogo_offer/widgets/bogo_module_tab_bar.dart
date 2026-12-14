@@ -44,7 +44,7 @@ class _ModuleTab extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge, vertical: Dimensions.paddingSizeSmall),
         decoration: BoxDecoration(
-          color: isSelected ? Theme.of(context).colorScheme.surface : Colors.transparent,
+          color: isSelected ? Theme.of(context).colorScheme.surfaceBright : Colors.transparent,
           borderRadius: const BorderRadius.only(
             topLeft: Radius.circular(Dimensions.radiusDefault),
             topRight: Radius.circular(Dimensions.radiusDefault),

@@ -132,7 +132,7 @@ class _BogoOfferRowCard extends StatelessWidget {
             height: 100, width: 100,
             clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
+              color: Theme.of(context).colorScheme.surfaceBright,
               borderRadius: BorderRadius.circular(Dimensions.radiusMedium),
               border: Border.all(color: Theme.of(context).disabledColor.withValues(alpha: 0.3)),
             ),
