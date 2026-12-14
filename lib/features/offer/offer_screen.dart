@@ -6,13 +6,10 @@ import 'package:get/get.dart';
 import 'package:sixam_mart/common/models/module_model.dart';
 import 'package:sixam_mart/common/widgets/custom_app_bar.dart';
 import 'package:sixam_mart/common/widgets/paginated_list_view.dart';
-import 'package:sixam_mart/features/item/domain/models/item_model.dart';
 import 'package:sixam_mart/features/offer/domain/models/new_item_model.dart';
 import 'package:sixam_mart/common/widgets/featured_store_card.dart';
 import 'package:sixam_mart/common/widgets/food_item_card.dart';
-import 'package:sixam_mart/common/widgets/exclusive_deal_card.dart';
 import 'package:sixam_mart/common/widgets/store_offer_group.dart';
-import 'package:sixam_mart/features/item/controllers/item_controller.dart';
 import 'package:sixam_mart/features/offer/controllers/offer_controller.dart';
 import 'package:sixam_mart/features/service_module/common/models/service_provider_model.dart';
 import 'package:sixam_mart/features/service_module/service_home/domain/models/service_model.dart';
@@ -30,6 +27,19 @@ import 'package:sixam_mart/util/styles.dart';
 import 'package:shimmer_animation/shimmer_animation.dart';
 
 enum _OfferFilter { all, food, restaurants }
+
+double _offerStoreCoverHeight(BuildContext context) {
+  final double cardWidth = MediaQuery.sizeOf(context).width - (Dimensions.paddingSizeDefault * 2);
+  return (cardWidth * 9 / 16).clamp(190.0, 280.0);
+}
+
+int _offerItemColumns(BuildContext context) {
+  final double contentWidth = MediaQuery.sizeOf(context).width - (Dimensions.paddingSizeDefault * 2);
+  if (contentWidth >= 1200) return 5;
+  if (contentWidth >= 900) return 4;
+  if (contentWidth >= 560) return 3;
+  return 2;
+}
 
 const Set<String> _excludedModuleTypes = <String>{
   AppConstants.parcel,
@@ -205,13 +215,6 @@ class _OfferScreenState extends State<OfferScreen> {
     ));
   }
 
-  void _openItem(StoreOfferGroupData data, TopItem item) {
-    _applySelectedModule();
-    Get.find<ItemController>().navigateToItemPage(
-      Item(id: item.id, name: item.name, slug: item.name?.replaceAll(' ', '_')), context, inStore: false, isCampaign: false,
-    );
-  }
-
   // --- Service module navigation ---
 
   void _openServiceItem(Service service) {
@@ -360,6 +363,7 @@ class _OfferScreenState extends State<OfferScreen> {
     final double cardWidth = math.max(100, viewportWidth * 0.35);
     final double textScale = MediaQuery.textScalerOf(context).scale(1.0);
     final double cardHeight = cardWidth + Dimensions.paddingSizeDefault + 130 * textScale;
+    final double storeImageHeight = _offerStoreCoverHeight(context);
 
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
       if (items.isNotEmpty) ...<Widget>[
@@ -379,13 +383,20 @@ class _OfferScreenState extends State<OfferScreen> {
           padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
           child: Text(isFood ? 'restaurants'.tr : 'stores'.tr, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeExtraLarge)),
         ),
-        Gaps.verticalGapOf(Dimensions.paddingSizeLarge),
+        Gaps.verticalGapOf(Dimensions.paddingSizeDefault),
         ...restaurants.map((StoreOfferGroupData restaurant) {
-          return StoreOfferGroup(
-            data: restaurant,
-            showBottomDivider: restaurant != restaurants.last,
-            onStoreTap: () => _openStore(restaurant),
-            onItemTap: (TopItem item) => _openItem(restaurant, item),
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(
+              Dimensions.paddingSizeDefault, 0, Dimensions.paddingSizeDefault, Dimensions.paddingSizeLarge,
+            ),
+            child: FeaturedStoreCard(
+              data: restaurant.store,
+              width: double.infinity,
+              imageHeight: storeImageHeight,
+              isQuick: false,
+              showLogo: true,
+              onTap: () => _openStore(restaurant),
+            ),
           );
         }),
       ],
@@ -401,6 +412,8 @@ class _OfferScreenState extends State<OfferScreen> {
     if (deals.isEmpty) {
       return _buildNoResultsView(context: context);
     }
+    final int columns = _offerItemColumns(context);
+    final int rowCount = (deals.length / columns).ceil();
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
       Gaps.verticalGapOf(Dimensions.paddingSizeDefault),
       Padding(
@@ -411,19 +424,33 @@ class _OfferScreenState extends State<OfferScreen> {
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
         child: Column(
-          children: deals.map((NewItem deal) {
-            final bool isLast = identical(deal, deals.last);
-            return Container(
-              margin: EdgeInsets.only(bottom: isLast ? 0 : Dimensions.paddingSizeDefault),
-              padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault),
-              decoration: BoxDecoration(
-                border: isLast ? null : Border(
-                  bottom: BorderSide(color: Theme.of(context).disabledColor.withValues(alpha: 0.18)),
-                ),
+          children: List<Widget>.generate(rowCount, (int row) {
+            return Padding(
+              padding: EdgeInsets.only(bottom: row == rowCount - 1 ? 0 : Dimensions.paddingSizeSmall),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (int column = 0; column < columns; column++) ...<Widget>[
+                    if (column > 0) const SizedBox(width: Dimensions.paddingSizeDefault),
+                    Expanded(
+                      child: LayoutBuilder(
+                        builder: (BuildContext context, BoxConstraints constraints) {
+                          final int index = row * columns + column;
+                          if (index >= deals.length) return const SizedBox.shrink();
+                          return FoodItemCard(
+                            data: deals[index].toItem(),
+                            width: constraints.maxWidth,
+                            index: index,
+                            onBeforeTap: _applySelectedModule,
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ],
               ),
-              child: ExclusiveDealCard(item: deal.toItem(), width: double.infinity, onBeforeTap: _applySelectedModule),
             );
-          }).toList(),
+          }),
         ),
       ),
       Gaps.verticalGapOf(Dimensions.paddingSizeSmall),
@@ -452,9 +479,10 @@ class _OfferScreenState extends State<OfferScreen> {
         child: Column(
           children: restaurants.map((StoreOfferGroupData restaurant) {
             return Padding(
-              padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
+              padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeLarge),
               child: FeaturedStoreCard(
                 data: restaurant.store, width: double.infinity, imageHeight: storeImageHeight, isQuick: false,
+                showLogo: true,
                 onTap: () => _openStore(restaurant),
               ),
             );
@@ -990,21 +1018,23 @@ class _OfferTypeFilterBar extends StatelessWidget {
             child: Row(
               children: [
                 _ResultCountBar(count: count, isLoading: isLoading),
-                const Spacer(),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: Dimensions.paddingSizeDefault,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: List<Widget>.generate(tabs.length, (index) {
-                      final (_OfferFilter filter, String label) = tabs[index];
-                      return _FilterChipItem(
-                        label: label,
-                        isSelected: filter == selected,
-                        onTap: () => onSelected(filter),
-                      );
-                    }),
+                Expanded(
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsetsDirectional.only(end: Dimensions.paddingSizeDefault),
+                    child: Row(
+                      children: List<Widget>.generate(tabs.length, (index) {
+                        final (_OfferFilter filter, String label) = tabs[index];
+                        return Padding(
+                          padding: EdgeInsetsDirectional.only(start: index == 0 ? 0 : Dimensions.paddingSizeSmall),
+                          child: _FilterChipItem(
+                            label: label,
+                            isSelected: filter == selected,
+                            onTap: () => onSelected(filter),
+                          ),
+                        );
+                      }),
+                    ),
                   ),
                 ),
               ],
@@ -1030,24 +1060,25 @@ class _FilterChipItem extends StatelessWidget {
     final Color textColor = isSelected
         ? Colors.white
         : Theme.of(context).textTheme.bodyLarge?.color ?? Colors.black;
+    final BorderRadius radius = BorderRadius.circular(50);
 
-    return InkWell(
-      borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Dimensions.paddingSizeDefault,
-          vertical: Dimensions.paddingSizeSmall,
-        ),
-        decoration: BoxDecoration(
-          color: isSelected ? primary : null,
-          borderRadius: BorderRadius.circular(50),
-        ),
-        child: Text(
-          label,
-          style: robotoSemiBold.copyWith(
-            fontSize: Dimensions.fontSizeSmall,
-            color: textColor,
+    return Material(
+      color: isSelected ? primary : context.appColors.surfaceMuted,
+      borderRadius: radius,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: radius,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 36),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: 8),
+            child: Text(
+              label,
+              style: robotoSemiBold.copyWith(
+                fontSize: Dimensions.fontSizeSmall,
+                color: textColor,
+              ),
+            ),
           ),
         ),
       ),
@@ -1097,7 +1128,7 @@ class _OfferExclusiveDealsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final double cardWidth = MediaQuery.sizeOf(context).width * 0.80;
     final double imageHeight = cardWidth * 0.45;
-    final double sectionHeight = imageHeight + 107;
+    final double sectionHeight = imageHeight + 124;
 
     return Container(
       color: Theme.of(context).cardColor,
@@ -1125,6 +1156,7 @@ class _OfferExclusiveDealsSection extends StatelessWidget {
                 width: cardWidth,
                 imageHeight: imageHeight,
                 isQuick: false,
+                showLogo: true,
                 onTap: () => onStoreTap(store),
               );
             },

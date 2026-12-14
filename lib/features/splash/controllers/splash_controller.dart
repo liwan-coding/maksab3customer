@@ -34,6 +34,7 @@ import 'package:sixam_mart/features/order/controllers/order_controller.dart';
 import 'package:sixam_mart/features/home/controllers/advertisement_controller.dart';
 import 'package:sixam_mart/features/brands/controllers/brands_controller.dart';
 import 'package:sixam_mart/helper/auth_helper.dart';
+import 'package:sixam_mart/helper/launch_cover.dart';
 import 'package:sixam_mart/helper/maintance_helper.dart';
 import 'package:sixam_mart/helper/notification_topic_helper.dart';
 import 'package:sixam_mart/helper/responsive_helper.dart';
@@ -170,17 +171,17 @@ class SplashController extends GetxController implements GetxService {
     Response response;
     if(source == DataSourceEnum.local && !fromDemoReset) {
       response = await splashServiceInterface.getConfigData(source: DataSourceEnum.local);
-      _handleConfigResponse(response, handleMaintenanceMode, loadModuleData, loadLandingData, fromMainFunction, fromDemoReset, notificationBody, canRoute, fromSplash);
+      _handleConfigResponse(response, handleMaintenanceMode, loadModuleData, loadLandingData, fromMainFunction, fromDemoReset, notificationBody, canRoute, fromSplash, DataSourceEnum.local);
       getConfigData(handleMaintenanceMode: handleMaintenanceMode, loadModuleData: loadModuleData, loadLandingData: loadLandingData, source: DataSourceEnum.client, notificationBody: notificationBody, canRoute: canRoute, fromSplash: fromSplash);
 
     } else {
       response = await splashServiceInterface.getConfigData(source: DataSourceEnum.client);
-      _handleConfigResponse(response, handleMaintenanceMode, loadModuleData, loadLandingData, fromMainFunction, fromDemoReset, notificationBody, canRoute, fromSplash);
+      _handleConfigResponse(response, handleMaintenanceMode, loadModuleData, loadLandingData, fromMainFunction, fromDemoReset, notificationBody, canRoute, fromSplash, DataSourceEnum.client);
     }
 
   }
 
-  Future<void> _handleConfigResponse(Response response, bool handleMaintenanceMode, bool loadModuleData, bool loadLandingData, bool fromMainFunction, bool fromDemoReset, NotificationBodyModel? notificationBody, bool canRoute, bool fromSplash) async {
+  Future<void> _handleConfigResponse(Response response, bool handleMaintenanceMode, bool loadModuleData, bool loadLandingData, bool fromMainFunction, bool fromDemoReset, NotificationBodyModel? notificationBody, bool canRoute, bool fromSplash, DataSourceEnum source) async {
     if(response.statusCode == 200) {
       _data = response.body;
       _configModel = ConfigModel.fromJson(response.body);
@@ -191,6 +192,7 @@ class SplashController extends GetxController implements GetxService {
       }
       print('=====deeplink url: $_deeplinkRoute and canRoute: $canRoute');
       if(!canRoute || _deeplinkRoute != null) {
+        if(fromSplash) LaunchCover.release();
         return;
       }
 
@@ -202,6 +204,7 @@ class SplashController extends GetxController implements GetxService {
         Get.offNamed(RouteHelper.getUpdateRoute(false));
         _onRemoveLoader();
         update();
+        if(fromSplash) LaunchCover.release();
         return;
       } else if (handleMaintenanceMode && ((Get.currentRoute.contains(RouteHelper.update) && !isMaintenanceMode) || !isInMaintenance)) {
           Get.offNamed(RouteHelper.getInitialRoute());
@@ -225,6 +228,12 @@ class SplashController extends GetxController implements GetxService {
       }
     }
     update();
+    // A local miss is followed by the network fetch. Keep the system splash up
+    // until that finishes, so Flutter does not paint a second logo in between.
+    final bool waitingForNetwork = source == DataSourceEnum.local
+        && response.statusCode != 200
+        && response.statusText != ApiClient.noInternetMessage;
+    if(fromSplash && !waitingForNetwork) LaunchCover.release();
   }
 
   Future<void> _mainConfigRouting() async {

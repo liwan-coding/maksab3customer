@@ -5,8 +5,8 @@ import 'package:sixam_mart/features/cart/controllers/cart_controller.dart';
 import 'package:sixam_mart/features/splash/controllers/splash_controller.dart';
 import 'package:sixam_mart/features/notification/domain/models/notification_body_model.dart';
 import 'package:sixam_mart/helper/address_helper.dart';
+import 'package:sixam_mart/helper/launch_cover.dart';
 import 'package:sixam_mart/helper/auth_helper.dart';
-import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/images.dart';
 import 'package:sixam_mart/common/widgets/no_internet_screen.dart';
 import 'package:flutter/material.dart';
@@ -22,6 +22,10 @@ class SplashScreen extends StatefulWidget {
 }
 
 class SplashScreenState extends State<SplashScreen> {
+  static const double _logoWidth = 200;
+  static const Color _lightBackground = Color(0xFFF3F4F6);
+  static const Color _darkBackground = Color(0xFF0F1115);
+
   final GlobalKey<ScaffoldState> _globalKey = GlobalKey();
   StreamSubscription<List<ConnectivityResult>>? _onConnectivityChanged;
 
@@ -62,11 +66,13 @@ class SplashScreenState extends State<SplashScreen> {
     // One config load (cache, then network). A second identical call here
     // used to double the config fetch, parse and DB write on every launch.
     _route();
+    // If routing never finishes, uncover the app instead of staying frozen
+    // on the system splash.
+    Future<void>.delayed(const Duration(seconds: 12), LaunchCover.release);
   }
 
   @override
   void dispose() {
-
     _onConnectivityChanged?.cancel();
     super.dispose();
   }
@@ -77,16 +83,16 @@ class SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       key: _globalKey,
+      backgroundColor: isDark ? _darkBackground : _lightBackground,
       body: GetBuilder<SplashController>(builder: (splashController) {
         return Center(
-          child: splashController.hasConnection ? Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Image.asset(Images.logo, width: 200),
-              const SizedBox(height: Dimensions.paddingSizeSmall),
-            ],
+          child: splashController.hasConnection ? Image.asset(
+            Images.logo,
+            width: _logoWidth,
+            filterQuality: FilterQuality.high,
           ) : NoInternetScreen(child: SplashScreen(body: widget.body, deeplinkUrl: widget.deeplinkUrl)),
         );
       }),

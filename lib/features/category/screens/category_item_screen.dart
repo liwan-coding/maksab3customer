@@ -8,11 +8,12 @@ import 'package:sixam_mart/common/widgets/menu_drawer.dart';
 import 'package:sixam_mart/features/category/controllers/category_controller.dart';
 import 'package:sixam_mart/features/item/domain/models/item_model.dart';
 import 'package:sixam_mart/common/widgets/featured_store_card.dart';
-import 'package:sixam_mart/common/widgets/exclusive_deal_card.dart';
+import 'package:sixam_mart/common/widgets/food_item_card.dart';
 import 'package:sixam_mart/features/splash/controllers/splash_controller.dart';
 import 'package:sixam_mart/features/store/domain/models/store_model.dart';
 import 'package:sixam_mart/helper/responsive_helper.dart';
 import 'package:sixam_mart/helper/route_helper.dart';
+import 'package:sixam_mart/theme/app_colors.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/styles.dart';
 
@@ -129,12 +130,14 @@ class CategoryItemScreenState extends State<CategoryItemScreen> {
   String get _itemsLabel => _showRestaurantText ? 'foods'.tr : 'items'.tr;
   String get _storesLabel => _showRestaurantText ? 'restaurants'.tr : 'stores'.tr;
 
+  Color _pageColor(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    return isDark ? context.appColors.background : context.appColors.card;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final Color tinted = Color.alphaBlend(
-      Theme.of(context).disabledColor.withAlpha(30),
-      Theme.of(context).cardColor,
-    );
+    final Color pageColor = _pageColor(context);
 
     return GetBuilder<CategoryController>(builder: (catController) {
       // Read-only here, so no defensive copy: List.from allocated a fresh list of
@@ -160,7 +163,7 @@ class CategoryItemScreenState extends State<CategoryItemScreen> {
           }
         },
         child: Scaffold(
-          backgroundColor: tinted,
+          backgroundColor: pageColor,
           appBar: CustomAppBar(
             title: widget.categoryName,
             backButton: true,
@@ -199,7 +202,7 @@ class CategoryItemScreenState extends State<CategoryItemScreen> {
                       controller: catController,
                       items: items, stores: stores,
                       itemsReady: itemsReady, storesReady: storesReady,
-                      tinted: tinted,
+                      pageColor: pageColor,
                       asSlivers: false,
                     ))),
                   ))
@@ -208,7 +211,7 @@ class CategoryItemScreenState extends State<CategoryItemScreen> {
                     controller: catController,
                     items: items, stores: stores,
                     itemsReady: itemsReady, storesReady: storesReady,
-                    tinted: tinted,
+                    pageColor: pageColor,
                     asSlivers: true,
                   ),
           ),
@@ -224,7 +227,7 @@ class CategoryItemScreenState extends State<CategoryItemScreen> {
     required List<Store> stores,
     required bool itemsReady,
     required bool storesReady,
-    required Color tinted,
+    required Color pageColor,
     required bool asSlivers,
   }) {
     final Widget filterBar = _CatTypeFilterBar(
@@ -267,7 +270,7 @@ class CategoryItemScreenState extends State<CategoryItemScreen> {
       // sliver path, so only the virtualization differs.
       return Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
         if (controller.isSearching) searchBar else if (showSubCategoryBar) subCategoryBar,
-        Container(color: tinted, height: 56, child: filterBar),
+        Container(color: pageColor, height: 56, child: filterBar),
         showingItems
             ? _buildItemsBox(context: context, items: items, itemsReady: itemsReady)
             : _buildStoresBox(context: context, stores: stores, storesReady: storesReady),
@@ -303,11 +306,42 @@ class CategoryItemScreenState extends State<CategoryItemScreen> {
     horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeDefault,
   );
 
-  // Banner ratio ~0.4 of the available content width.
+  // Banner ratio 16:9 of the card, matching the restaurant covers on the home filters.
   double _storeImageHeight(BuildContext context) {
-    final double contentWidth = MediaQuery.sizeOf(context).width.clamp(0, Dimensions.webMaxWidth).toDouble()
+    final double cardWidth = _contentWidth(context);
+    return (cardWidth * 9 / 16).clamp(190.0, 280.0);
+  }
+
+  double _contentWidth(BuildContext context) {
+    return MediaQuery.sizeOf(context).width.clamp(0, Dimensions.webMaxWidth).toDouble()
         - (Dimensions.paddingSizeDefault * 2);
-    return contentWidth * 0.4;
+  }
+
+  int _itemColumns(BuildContext context) {
+    final double contentWidth = _contentWidth(context);
+    if (contentWidth >= 900) return 4;
+    if (contentWidth >= 560) return 3;
+    return 2;
+  }
+
+  Widget _productRow({required List<Item> items, required int row, required int columns}) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (int column = 0; column < columns; column++) ...<Widget>[
+          if (column > 0) const SizedBox(width: Dimensions.paddingSizeDefault),
+          Expanded(
+            child: LayoutBuilder(
+              builder: (BuildContext context, BoxConstraints constraints) {
+                final int index = row * columns + column;
+                if (index >= items.length) return const SizedBox.shrink();
+                return FoodItemCard(data: items[index], width: constraints.maxWidth, index: index);
+              },
+            ),
+          ),
+        ],
+      ],
+    );
   }
 
   Widget _buildItemsSliver({required BuildContext context, required List<Item> items, required bool itemsReady}) {
@@ -317,12 +351,15 @@ class CategoryItemScreenState extends State<CategoryItemScreen> {
     if (items.isEmpty) {
       return SliverToBoxAdapter(child: _EmptyView(message: 'no_category_item_found'.tr));
     }
+    final int columns = _itemColumns(context);
+    final int rowCount = (items.length / columns).ceil();
     return SliverPadding(
       padding: _listPadding,
       sliver: SliverList.builder(
-        itemCount: items.length,
-        itemBuilder: (BuildContext context, int index) => _ItemTile(
-          item: items[index], index: index, isLast: index == items.length - 1,
+        itemCount: rowCount,
+        itemBuilder: (BuildContext context, int row) => Padding(
+          padding: EdgeInsets.only(bottom: row == rowCount - 1 ? 0 : Dimensions.paddingSizeSmall),
+          child: _productRow(items: items, row: row, columns: columns),
         ),
       ),
     );
@@ -356,12 +393,16 @@ class CategoryItemScreenState extends State<CategoryItemScreen> {
     if (items.isEmpty) {
       return _EmptyView(message: 'no_category_item_found'.tr);
     }
+    final int columns = _itemColumns(context);
+    final int rowCount = (items.length / columns).ceil();
     return Padding(
       padding: _listPadding,
-      child: Column(children: List<Widget>.generate(
-        items.length,
-        (int index) => _ItemTile(item: items[index], index: index, isLast: index == items.length - 1),
-      )),
+      child: Column(
+        children: List<Widget>.generate(rowCount, (int row) => Padding(
+          padding: EdgeInsets.only(bottom: row == rowCount - 1 ? 0 : Dimensions.paddingSizeSmall),
+          child: _productRow(items: items, row: row, columns: columns),
+        )),
+      ),
     );
   }
 
@@ -383,28 +424,6 @@ class CategoryItemScreenState extends State<CategoryItemScreen> {
   }
 }
 
-class _ItemTile extends StatelessWidget {
-  final Item item;
-  final int index;
-  final bool isLast;
-
-  const _ItemTile({required this.item, required this.index, required this.isLast});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: EdgeInsets.only(bottom: isLast ? 0 : Dimensions.paddingSizeDefault),
-      padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault),
-      decoration: BoxDecoration(
-        border: isLast ? null : Border(
-          bottom: BorderSide(color: Theme.of(context).disabledColor.withValues(alpha: 0.18)),
-        ),
-      ),
-      child: ExclusiveDealCard(item: item, width: double.infinity, index: index),
-    );
-  }
-}
-
 class _StoreTile extends StatelessWidget {
   final Store store;
   final double imageHeight;
@@ -422,6 +441,7 @@ class _StoreTile extends StatelessWidget {
         imageHeight: imageHeight,
         isQuick: false,
         isFeatured: false,
+        showLogo: true,
         onTap: () => Get.toNamed(RouteHelper.getStoreRoute(
           id: store.id, page: 'item', slug: store.slug ?? '',
         )),
@@ -439,7 +459,7 @@ class _SubCategoryStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 48,
+      height: 52,
       color: Theme.of(context).cardColor,
       padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeExtraSmall),
       child: ListView.builder(
@@ -449,27 +469,28 @@ class _SubCategoryStrip extends StatelessWidget {
         itemBuilder: (BuildContext context, int index) {
           final bool isSelected = index == controller.subCategoryIndex;
           final Color primary = Theme.of(context).primaryColor;
+          final BorderRadius radius = BorderRadius.circular(50);
           return Padding(
-            padding: EdgeInsets.only(right: index == controller.subCategoryList!.length - 1 ? 0 : Dimensions.paddingSizeSmall),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
-              onTap: () => controller.setSubCategoryIndex(index, parentCategoryID),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: Dimensions.paddingSizeDefault,
-                  vertical: Dimensions.paddingSizeSmall,
-                ),
-                decoration: BoxDecoration(
-                  color: isSelected ? primary : Theme.of(context).disabledColor.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
-                ),
-                child: Center(child: Text(
-                  controller.subCategoryList![index].name ?? '',
-                  style: robotoMedium.copyWith(
-                    fontSize: Dimensions.fontSizeSmall,
-                    color: isSelected ? Colors.white : Theme.of(context).textTheme.bodyLarge?.color,
+            padding: EdgeInsetsDirectional.only(end: index == controller.subCategoryList!.length - 1 ? 0 : Dimensions.paddingSizeSmall),
+            child: Material(
+              color: isSelected ? primary : context.appColors.surfaceMuted,
+              borderRadius: radius,
+              child: InkWell(
+                borderRadius: radius,
+                onTap: () => controller.setSubCategoryIndex(index, parentCategoryID),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: Dimensions.paddingSizeDefault,
+                    vertical: Dimensions.paddingSizeSmall,
                   ),
-                )),
+                  child: Center(child: Text(
+                    controller.subCategoryList![index].name ?? '',
+                    style: robotoMedium.copyWith(
+                      fontSize: Dimensions.fontSizeSmall,
+                      color: isSelected ? Colors.white : Theme.of(context).textTheme.bodyLarge?.color,
+                    ),
+                  )),
+                ),
               ),
             ),
           );
@@ -582,18 +603,16 @@ class _CatTypeFilterBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color divider = Theme.of(context).disabledColor.withAlpha(60);
-    final Color tinted = Color.alphaBlend(
-      Theme.of(context).disabledColor.withAlpha(30),
-      Theme.of(context).cardColor,
-    );
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final Color bar = isDark ? context.appColors.background : context.appColors.card;
+    final Color divider = context.appColors.border;
     final List<(_CatFilter, String)> tabs = <(_CatFilter, String)>[
       (_CatFilter.items, itemsLabel),
       (_CatFilter.stores, storesLabel),
     ];
 
     return Material(
-      color: tinted,
+      color: bar,
       child: Column(children: <Widget>[
         Expanded(child: Row(children: <Widget>[
           Padding(
@@ -616,24 +635,21 @@ class _CatTypeFilterBar extends StatelessWidget {
                     ),
                   ),
           ),
-          const Spacer(),
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: Dimensions.paddingSizeDefault,
-              vertical: Dimensions.paddingSizeSmall,
-            ),
-            child: Row(mainAxisSize: MainAxisSize.min,
-              children: List<Widget>.generate(tabs.length, (int index) {
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsetsDirectional.only(end: Dimensions.paddingSizeDefault),
+              child: Row(children: List<Widget>.generate(tabs.length, (int index) {
                 final (_CatFilter filter, String label) = tabs[index];
                 return Padding(
-                  padding: EdgeInsets.only(left: index == 0 ? 0 : Dimensions.paddingSizeSmall),
+                  padding: EdgeInsetsDirectional.only(start: index == 0 ? 0 : Dimensions.paddingSizeSmall),
                   child: _CatFilterChip(
                     label: label,
                     isSelected: filter == selected,
                     onTap: () => onSelected(filter),
                   ),
                 );
-              }),
+              })),
             ),
           ),
         ])),
@@ -656,24 +672,28 @@ class _CatFilterChip extends StatelessWidget {
     final Color textColor = isSelected
         ? Colors.white
         : Theme.of(context).textTheme.bodyLarge?.color ?? Colors.black;
+    final BorderRadius radius = BorderRadius.circular(50);
 
-    return InkWell(
-      borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Dimensions.paddingSizeDefault,
-          vertical: 7,
-        ),
-        decoration: BoxDecoration(
-          color: isSelected ? primary : Theme.of(context).disabledColor.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
-        ),
-        child: Text(
-          label,
-          style: robotoBold.copyWith(
-            fontSize: Dimensions.fontSizeSmall,
-            color: textColor,
+    return Material(
+      color: isSelected ? primary : context.appColors.surfaceMuted,
+      borderRadius: radius,
+      child: InkWell(
+        borderRadius: radius,
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 36),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: Dimensions.paddingSizeDefault,
+              vertical: 8,
+            ),
+            child: Text(
+              label,
+              style: robotoBold.copyWith(
+                fontSize: Dimensions.fontSizeSmall,
+                color: textColor,
+              ),
+            ),
           ),
         ),
       ),
@@ -693,15 +713,23 @@ class _LoadingPlaceholder extends StatelessWidget {
       color: Theme.of(context).cardColor,
       child: Padding(
         padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-        child: Column(
-          children: List<Widget>.generate(
-            isStore ? 4 : 6,
-            (int index) => Padding(
-              padding: EdgeInsets.only(bottom: index == (isStore ? 3 : 5) ? 0 : Dimensions.paddingSizeLarge),
-              child: isStore ? const _StoreShimmerBlock() : const _ItemShimmerRow(),
-            ),
-          ),
-        ),
+        child: isStore
+            ? Column(
+                children: List<Widget>.generate(3, (int index) => Padding(
+                  padding: EdgeInsets.only(bottom: index == 2 ? 0 : Dimensions.paddingSizeLarge),
+                  child: const _StoreShimmerBlock(),
+                )),
+              )
+            : Column(
+                children: List<Widget>.generate(3, (int index) => Padding(
+                  padding: EdgeInsets.only(bottom: index == 2 ? 0 : Dimensions.paddingSizeDefault),
+                  child: const Row(children: <Widget>[
+                    Expanded(child: _ItemShimmerCard()),
+                    SizedBox(width: Dimensions.paddingSizeDefault),
+                    Expanded(child: _ItemShimmerCard()),
+                  ]),
+                )),
+              ),
       ),
     );
   }
@@ -710,9 +738,9 @@ class _LoadingPlaceholder extends StatelessWidget {
 /// Grey placeholder box used as the base for the shimmer sweep.
 class _ShimmerBox extends StatelessWidget {
   final double? width;
-  final double height;
+  final double? height;
   final double radius;
-  const _ShimmerBox({this.width, required this.height, this.radius = Dimensions.radiusSmall});
+  const _ShimmerBox({this.width, this.height, this.radius = Dimensions.radiusSmall});
 
   @override
   Widget build(BuildContext context) {
@@ -727,66 +755,39 @@ class _ShimmerBox extends StatelessWidget {
   }
 }
 
-/// Mimics a full-width category item row (image + text lines).
-class _ItemShimmerRow extends StatelessWidget {
-  const _ItemShimmerRow();
+/// Square product placeholder, matching [FoodItemCard].
+class _ItemShimmerCard extends StatelessWidget {
+  const _ItemShimmerCard();
 
   @override
   Widget build(BuildContext context) {
-    return const Row(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-      _ShimmerBox(width: 90, height: 90, radius: Dimensions.radiusDefault),
-      SizedBox(width: Dimensions.paddingSizeDefault),
-      Expanded(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-          _ShimmerBox(width: 160, height: 14),
-          SizedBox(height: Dimensions.paddingSizeSmall),
-          _ShimmerBox(width: 110, height: 12),
-          SizedBox(height: Dimensions.paddingSizeSmall),
-          _ShimmerBox(width: 70, height: 12),
-          SizedBox(height: Dimensions.paddingSizeSmall),
-          _ShimmerBox(width: 90, height: 14),
-        ]),
+    return const Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+      AspectRatio(
+        aspectRatio: 1,
+        child: _ShimmerBox(radius: Dimensions.radiusLarge),
       ),
+      SizedBox(height: Dimensions.paddingSizeDefault),
+      _ShimmerBox(width: 90, height: 12),
+      SizedBox(height: Dimensions.paddingSizeSmall),
+      _ShimmerBox(width: 70, height: 12),
+      SizedBox(height: Dimensions.paddingSizeSmall),
+      _ShimmerBox(width: 48, height: 14),
     ]);
   }
 }
 
-/// Mimics a store summary row plus its horizontal item preview strip.
+/// Cover plus the name and meta lines under a restaurant card.
 class _StoreShimmerBlock extends StatelessWidget {
   const _StoreShimmerBlock();
 
   @override
   Widget build(BuildContext context) {
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-      const Row(children: <Widget>[
-        _ShimmerBox(width: 48, height: 48, radius: Dimensions.radiusDefault),
-        SizedBox(width: Dimensions.paddingSizeSmall),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-            _ShimmerBox(width: 150, height: 14),
-            SizedBox(height: Dimensions.paddingSizeSmall),
-            _ShimmerBox(width: 100, height: 12),
-          ]),
-        ),
-      ]),
-      const SizedBox(height: Dimensions.paddingSizeDefault),
-      SizedBox(
-        height: 150,
-        child: ListView.separated(
-          scrollDirection: Axis.horizontal,
-          primary: false,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: 4,
-          separatorBuilder: (BuildContext context, int index) => const SizedBox(width: Dimensions.paddingSizeSmall),
-          itemBuilder: (BuildContext context, int index) => const Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-            _ShimmerBox(width: 115, height: 110, radius: Dimensions.radiusDefault),
-            SizedBox(height: Dimensions.paddingSizeSmall),
-            _ShimmerBox(width: 90, height: 12),
-            SizedBox(height: Dimensions.paddingSizeExtraSmall),
-            _ShimmerBox(width: 60, height: 12),
-          ]),
-        ),
-      ),
+    return const Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+      _ShimmerBox(height: 190, radius: Dimensions.radiusLarge),
+      SizedBox(height: Dimensions.paddingSizeSmall),
+      _ShimmerBox(width: 180, height: 16),
+      SizedBox(height: Dimensions.paddingSizeExtraSmall),
+      _ShimmerBox(width: 120, height: 12),
     ]);
   }
 }

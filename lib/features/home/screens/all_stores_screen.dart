@@ -9,6 +9,7 @@ import 'package:sixam_mart/common/widgets/store_offer_group.dart';
 import 'package:sixam_mart/features/store/controllers/store_controller.dart';
 import 'package:sixam_mart/features/store/domain/models/store_model.dart';
 import 'package:sixam_mart/helper/route_helper.dart';
+import 'package:sixam_mart/theme/app_colors.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/styles.dart';
 
@@ -143,14 +144,12 @@ class _AllStoresScreenState extends State<AllStoresScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final Color tinted = Color.alphaBlend(
-      Theme.of(context).disabledColor.withAlpha(30),
-      Theme.of(context).cardColor,
-    );
-    const double bottomNavClearance = 10; //+ Dimensions.paddingSizeDefault + MediaQuery.of(context).padding.bottom + Dimensions.paddingSizeDefault;
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final Color pageColor = isDark ? context.appColors.background : context.appColors.card;
+    const double bottomNavClearance = 10;
 
     return Scaffold(
-      backgroundColor: tinted,
+      backgroundColor: pageColor,
       appBar: CustomAppBar(title: _title(), backButton: true),
       body: SafeArea(
         bottom: false,
@@ -214,15 +213,18 @@ class _AllStoresScreenState extends State<AllStoresScreen> {
                         itemBuilder: (context, index) {
                           final StoreOfferGroupData data = rows[index];
                           return Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: Dimensions.paddingSizeDefault,
-                              vertical: Dimensions.paddingSizeExtraSmall,
+                            padding: const EdgeInsets.fromLTRB(
+                              Dimensions.paddingSizeDefault,
+                              0,
+                              Dimensions.paddingSizeDefault,
+                              Dimensions.paddingSizeLarge,
                             ),
                             child: FeaturedStoreCard(
                               data: data.store,
                               width: double.infinity,
                               imageHeight: storeImageHeight,
                               isQuick: widget.mode == AllStoresMode.quickDelivery,
+                              showLogo: true,
                               onTap: () => _openStore(data),
                             ),
                           );
@@ -272,47 +274,64 @@ class _StoreSearchField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final BorderRadius radius = BorderRadius.circular(Dimensions.radiusLarge);
+    final Color hintColor = Theme.of(context).disabledColor;
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        Dimensions.paddingSizeDefault, Dimensions.paddingSizeSmall,
+        Dimensions.paddingSizeDefault, Dimensions.paddingSizeDefault,
         Dimensions.paddingSizeDefault, Dimensions.paddingSizeSmall,
       ),
-      child: TextField(
-        controller: controller,
-        onChanged: onChanged,
-        textInputAction: TextInputAction.search,
-        style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault),
-        decoration: InputDecoration(
-          hintText: 'search_stores'.tr,
-          hintStyle: robotoRegular.copyWith(
-            fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).disabledColor,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          boxShadow: [
+            BoxShadow(
+              color: Theme.of(context).shadowColor,
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: TextField(
+          controller: controller,
+          onChanged: onChanged,
+          textInputAction: TextInputAction.search,
+          style: robotoRegular.copyWith(
+            fontSize: Dimensions.fontSizeDefault,
+            color: Theme.of(context).textTheme.bodyLarge?.color,
           ),
-          prefixIcon: Icon(Icons.search, color: Theme.of(context).disabledColor),
-          suffixIcon: ValueListenableBuilder<TextEditingValue>(
-            valueListenable: controller,
-            builder: (BuildContext context, TextEditingValue value, Widget? child) {
-              if(value.text.isEmpty) return const SizedBox.shrink();
-              return IconButton(
-                icon: Icon(Icons.clear, color: Theme.of(context).disabledColor),
-                onPressed: onClear,
-              );
-            },
-          ),
-          isDense: true,
-          filled: true,
-          fillColor: Theme.of(context).cardColor,
-          contentPadding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
-            borderSide: BorderSide(color: Theme.of(context).disabledColor.withValues(alpha: 0.2)),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
-            borderSide: BorderSide(color: Theme.of(context).disabledColor.withValues(alpha: 0.2)),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
-            borderSide: BorderSide(color: Theme.of(context).primaryColor.withValues(alpha: 0.5)),
+          decoration: InputDecoration(
+            hintText: 'search_stores'.tr,
+            hintStyle: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: hintColor),
+            prefixIcon: Icon(Icons.search, color: Theme.of(context).primaryColor),
+            suffixIcon: ValueListenableBuilder<TextEditingValue>(
+              valueListenable: controller,
+              builder: (BuildContext context, TextEditingValue value, Widget? child) {
+                if(value.text.isEmpty) return const SizedBox.shrink();
+                return IconButton(
+                  tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
+                  icon: Icon(Icons.close, size: 20, color: hintColor),
+                  onPressed: onClear,
+                );
+              },
+            ),
+            isDense: true,
+            filled: true,
+            fillColor: Theme.of(context).cardColor,
+            contentPadding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault),
+            border: OutlineInputBorder(
+              borderRadius: radius,
+              borderSide: BorderSide(color: context.appColors.border),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: radius,
+              borderSide: BorderSide(color: context.appColors.border),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: radius,
+              borderSide: BorderSide(color: Theme.of(context).primaryColor, width: 1.2),
+            ),
           ),
         ),
       ),

@@ -30,12 +30,13 @@ import 'package:get/get.dart';
 import 'package:sixam_mart/features/home/widgets/cookies_view.dart';
 import 'helper/get_di.dart' as di;
 import 'package:flutter/foundation.dart' show kIsWeb, kDebugMode;
+import 'package:sixam_mart/helper/launch_cover.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  LaunchCover.hold(WidgetsFlutterBinding.ensureInitialized());
 
   if (kIsWeb) {
     usePathUrlStrategy();
