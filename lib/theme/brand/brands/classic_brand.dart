@@ -5,7 +5,7 @@ import 'package:sixam_mart/theme/brand/brand_config.dart';
 /// brand and a quick way to compare: `--dart-define=BRAND=classic`.
 abstract final class ClassicBrand {
   static const String id = 'classic';
-  static const String appName = '6amMart';
+  static const String appName = 'Maksab';
   static const String fontFamily = 'IBM Plex Sans Arabic';
   static const String logoAsset = 'assets/image/logo.png';
 

@@ -173,7 +173,7 @@ class _ForgetPassNewScreenState extends State<ForgetPassNewScreen> {
                 const SizedBox(height: Dimensions.paddingSizeLarge),
 
                 // Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                //   Text('new_to_6amMart'.tr, style: robotoRegular.copyWith(color: Theme.of(context).hintColor)),
+                //   Text('new_to_maksab'.tr, style: robotoRegular.copyWith(color: Theme.of(context).hintColor)),
                 //   InkWell(
                 //     onTap: () => Get.toNamed(RouteHelper.getSignUpRoute()),
                 //     child: Padding(

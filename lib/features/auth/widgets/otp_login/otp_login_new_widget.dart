@@ -111,7 +111,7 @@ class OtpLoginNewWidget extends StatelessWidget {
 
           if (Get.find<SplashController>().configModel!.centralizeLoginSetup!.manualLoginStatus!)
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Text('new_to_6amMart'.trParams({'appName': AppConstants.appName}), style: robotoRegular.copyWith(color: Theme.of(context).hintColor)),
+              Text('new_to_maksab'.trParams({'appName': AppConstants.appName}), style: robotoRegular.copyWith(color: Theme.of(context).hintColor)),
 
               InkWell(
                 onTap: authController.isLoading ? null : () {
